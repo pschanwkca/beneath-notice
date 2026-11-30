@@ -74,7 +74,7 @@ function toyHandOff() {
   trail = []; N.lastTrail.copy(N.pos); assignGaps(); STATE = 'play'; TOY.grace = 1.5; SND.sw(); refreshPartyHUD();
   toast(`${F.S.name}變成了玩具！現在操控：${N.S.name}`, 3.4);
 }
-function toyRevive(C, proto, by = leader) {
+function toyRevive(C, proto, by = leader, how = '') {
   TOY.fetchQ = TOY.fetchQ.filter(q => q !== C);
   if (TOY.fetch && TOY.fetch.C === C) { TOY.fetch = null; KM.mode = 'goto'; setTimeout(() => { if (LEVEL === 'kitchen') sayW('太太', '……咦？玩具呢？', '#f4bb72', 2.2); }, 300); }
   const L = by;
@@ -86,17 +86,23 @@ function toyRevive(C, proto, by = leader) {
   C.disp.copy(C.pos); C.queue = []; C.vel.set(0, 0, 0); C.state = 'idle'; C.qst = 'idle'; C.offK = 0; C.lastTrail = C.pos.clone();
   if (NET.on) { netUnlease([{ id: C.id, x: C.pos.x, y: C.pos.y, z: C.pos.z }]); nsend({ t: 'rev', id: C.id, x: C.pos.x, y: C.pos.y, z: C.pos.z, sm: C.stamMax, pr: proto ? 1 : 0 }); if (C === leader) { TOY.grace = 1.5; meter = 0; } }
   assignGaps(); refreshPartyHUD(); toyBurst(V3(C.pos.x, C.pos.y + C.h * .5, C.pos.z)); SND.pick();
-  toastW(proto ? `用 Prototype 救回了${C.S.name}！體力上限變成 ${C.stamMax}%` : `把${C.S.name}搖醒了！`, 3.2); C.toyPlace = null;
-  sayW(C.S.name, proto ? '……我回來了？身體好重。' : '謝了！差點就被收起來……', C.S.col, 2.4);
+  if (!how) toastW(proto ? `用 Prototype 救回了${C.S.name}！體力上限變成 ${C.stamMax}%` : `把${C.S.name}搖醒了！`, 3.2); C.toyPlace = null;
+  if (!how || C === by) sayW(C.S.name, how === 'camp' ? '……好暖。返嚟喇！' : proto ? '……我回來了？身體好重。' : '謝了！差點就被收起來……', C.S.col, 2.4);
 }
 function useProto() {
-  if (NET.on) { if (STATE !== 'play') return; if (leader.frozen) { toast('你變成了玩具，要等隊友救你'); return; } if (NET.host) hostProto(leader.id, null); else nsend({ t: 'proto', id: leader.id }, NET.hostId); return; }
+  if (NET.on) { if (STATE !== 'play') return; if (leader.frozen) { toast('你變成了玩具——等隊友用 Prototype，或者佢哋行到營火點就救到你'); return; } if (NET.host) hostProto(leader.id, null); else nsend({ t: 'proto', id: leader.id }, NET.hostId); return; }
   const fz = party.filter(C => C.frozen); if (STATE !== 'play') return;
   if (!fz.length) { toast(PROTO ? '隊友都好好的，Prototype 留着之後用' : '沒有 Prototype'); return; }
-  const tg = protoTarget(leader);
-  if (!tg) { const n = frozenNear(leader); toast(n && n.toyAt === 'hand' ? `${n.S.name}正被拿走——等放下了再救` : `要走到${n ? n.S.name : '隊友'}旁邊、面向他，才可以用 Prototype`, 3); return; }
-  if (!PROTO) { toast(tg.toyAt === 'box' ? '沒有 Prototype——要先找到 Prototype 藥水才救得回' : '沒有 Prototype——站在他旁邊一會就能把他搖醒', 3); return; }
-  PROTO--; toyRevive(tg, true);
+  if (!PROTO) { toast('沒有 Prototype——行到營火點就救得返全部人，或者企喺地上嗰個隊友旁邊搖醒佢', 3.4); return; }
+  PROTO--; protoAll(leader);
+}
+// one Prototype brings back EVERY teammate who's a toy — wherever they are (the toy box, her hand, the bin), round you
+function protoAll(by) {
+  const fz = party.filter(C => C.frozen && C !== by); if (!fz.length) return 0;
+  for (const C of fz) toyRevive(C, true, by, 'all');
+  toastW(fz.length > 1 ? `用 Prototype 救返晒 ${fz.length} 個隊友！（各自體力上限 -20%）` : `用 Prototype 救返${fz[0].S.name}！體力上限變成 ${fz[0].stamMax}%`, 3.4);
+  sayW(fz[0].S.name, '……我回來了？身體好重。', fz[0].S.col, 2.4);
+  return fz.length;
 }
 function toyUnfreezeAll() { for (const C of party) if (C.frozen) { C.frozen = false; C.toyAt = null; toyLook(C, false); C.root.rotation.set(0, C.yaw, 0); } TOY.fetch = null; TOY.fetchQ = []; }
 function toyHand() { const p = V3(); mom.arms[1].hand.getWorldPosition(p); return p; }

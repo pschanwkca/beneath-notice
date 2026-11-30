@@ -199,6 +199,10 @@ html.touch .bat .pk{display:none}
 .pm.toy small{color:#5ff2e6}
 .mk{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;opacity:0;transition:opacity .3s}
 .mk.on{opacity:1}
+/* the nearest 營火點 while someone's a toy */
+.mkc svg{width:22px;height:22px;fill:#ffb54a;filter:drop-shadow(0 0 6px rgba(255,170,70,.9)) drop-shadow(0 1px 2px rgba(0,0,0,.6));animation:mkcF 1.2s ease-in-out infinite}
+.mkc span{font:600 11px "Fredoka","Noto Sans TC";color:#ffc98a;text-shadow:0 1px 4px #000;white-space:nowrap}
+@keyframes mkcF{0%,100%{transform:scale(1)}50%{transform:scale(1.12) translateY(-1px)}}
 /* teammates' tags (online): face, name, where they are; on the screen's edge with an arrow when out of view */
 .tts{position:absolute;inset:0;pointer-events:none;z-index:1}
 .tt{position:absolute;left:0;top:0;margin:-20px 0 0 -20px;display:flex;align-items:center;gap:8px;padding:3px 12px 3px 3px;border-radius:999px;background:rgba(10,13,18,.6);backdrop-filter:blur(8px) saturate(1.2);-webkit-backdrop-filter:blur(8px) saturate(1.2);border:1px solid rgba(245,240,230,.14);box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap;opacity:0;transition:opacity .35s,border-color .3s;will-change:transform}
@@ -926,6 +930,7 @@ html.touch .chap.room .logo{font-size:13px}
   <div class="stam" id="stam"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="15"/><circle class="fg" id="stc" cx="20" cy="20" r="15"/><circle class="cap" id="stcap" cx="20" cy="20" r="15"/></svg></div>
   <div class="mk" id="mk"><div class="dia"></div><span id="mkd"></span></div>
   <div class="tts" id="tt"></div>
+  <div class="mk mkc" id="mkc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 3.4 5.5 5.6 5.5 10.6A5.5 5.5 0 0 1 6.5 13c0-2.6 1.4-4.2 2.6-5.3.2 1.7.9 2.9 2 3.5-.4-3 .1-6 .9-8.7z"/></svg><span id="mkcd"></span></div>
   <div class="cross" id="cross"></div>
   <div class="hint" id="hint"></div>
   <button class="unstk" id="unstk" hidden></button>

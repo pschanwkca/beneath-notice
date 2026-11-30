@@ -1,0 +1,5 @@
+[{"evalFile":"roof_h.js"},
+ {"eval": "(async()=>{ const b=window.__bn; window.__NODET=true; document.getElementById('chaps').hidden=true; await b.startChapter2(); for(let i=0;i<160 && b.state!=='play';i++) await new Promise(r=>setTimeout(r,250)); b.step(10); return 1; })()"},
+ {"eval": "(()=>{ const b=window.__bn, R=window.__R, L=b.leader; R.put(-40, 0, -380); const out=[L.pos.toArray().map(Math.round)]; for(let i=0;i<6;i++){ b.step(1); out.push(L.pos.toArray().map(v=>+v.toFixed(1))); } return out; })()"},
+ {"eval": "(()=>{ const b=window.__bn; return window.__R.put.toString().slice(0,400); })()"}
+]

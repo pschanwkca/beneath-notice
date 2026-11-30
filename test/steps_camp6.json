@@ -1,0 +1,3 @@
+[{"eval": "(async()=>{ const b=window.__bn; window.__NODET=true; document.getElementById('chaps').hidden=true; await b.startChapter2(); for(let i=0;i<160 && b.state!=='play';i++) await new Promise(r=>setTimeout(r,250)); b.step(10); return 1; })()"},
+ {"eval": "(()=>{ const b=window.__bn; const out=[]; for(const c of b.cols){ if(c.t==='b' && -40>c.x0&&-40<c.x1&&-380>c.z0&&-380<c.z1&&c.y1>-5&&c.y0<40) out.push([c.x0,c.x1,c.y0,c.y1,c.z0,c.z1,!!c.noRay,!!c.slick,c.zone||''].map(v=>typeof v==='number'?+v.toFixed(1):v)); if(c.t==='h' && -40>c.x0&&-40<c.x1&&-380>c.z0&&-380<c.z1) out.push(['h',c.x0,c.x1,c.z0,c.z1]); } return out; })()"}
+]
