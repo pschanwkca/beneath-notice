@@ -19,6 +19,7 @@ const CINE = { on: false, F: null, prev: 'play', t: 0, last: 0, ev: 0, shot: -1,
 function filmPlay(F) {
   if (CINE.on || !WORLD) return false;
   CINE.F = F; CINE.prev = STATE; STATE = 'cine';
+  for (const id of ['rcard', 'jcard', 'impCard', 'chap']) { const el = $(id); if (el) el.classList.remove('on'); } WC.banner = 0;   // (no cards or banners over a film)
   Object.assign(CINE, { on: true, t: 0, last: 0, ev: 0, shot: -1, mus: F.mus ?? 1, skipReq: false, subT: 0, shake: 0, tick: -1 });
   CINE.fov = camera.fov; CINE.ap = bokeh.uniforms.aperture.value; bokeh.uniforms.aperture.value = Math.min(CINE.ap * .22, .000035);   // (people-sized distances: a much smaller lens opening)
   CINE.hud = $('hud').classList.contains('off'); $('hud').classList.add('off'); if (TOUCH) $('touch').hidden = true;

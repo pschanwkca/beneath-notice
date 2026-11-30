@@ -199,6 +199,58 @@ html.touch .bat .pk{display:none}
 .pm.toy small{color:#5ff2e6}
 .mk{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;opacity:0;transition:opacity .3s}
 .mk.on{opacity:1}
+/* the guide: a chapter's goal under its banner, the 還原清單, the 角色卡, the flyover's labels, "用得着" on the quest card, ability marks */
+.chap .goal{text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere;max-width:min(560px,82vw);margin:12px auto 0;font:500 15px/1.55 "Noto Sans TC";color:var(--ink);letter-spacing:.02em}
+.chap .goal:empty,.chap.room .goal{display:none}
+#jcard{position:fixed;inset:0;z-index:69;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse at center,rgba(0,0,0,.32),transparent 70%)}
+#jcard.on{opacity:1;pointer-events:auto}
+#jcard .ic{width:min(420px,88vw);padding:22px 26px 16px;border-radius:22px;background:radial-gradient(120% 70% at 100% 0%,rgba(244,187,114,.13),transparent 60%),linear-gradient(160deg,rgba(26,30,38,.95),rgba(12,14,20,.97));border:1px solid rgba(245,240,230,.14);box-shadow:0 24px 70px rgba(0,0,0,.55);transform:translateY(12px) scale(.97);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+#jcard.on .ic{transform:none}
+@media (max-height:520px){#jcard .ic{width:min(400px,60vw);padding:14px 20px 10px;border-radius:18px}#jcard h2{font-size:21px;margin:3px 0 4px}#jcard p{font-size:12px;line-height:1.5}.jr{margin:6px 0 2px}.jr li{padding:3px 0;gap:10px}.jr li i{width:22px;height:22px;font-size:10.5px}.jr::before{left:10px;top:14px;bottom:14px}.jr li b{font-size:13.5px}.jr li span{font-size:11.5px}#jcard .x{margin-top:5px;font-size:10.5px}}
+#jcard .k{display:block;font:600 11px "Fredoka","Noto Sans TC";letter-spacing:.22em;color:var(--amber)}
+#jcard h2{margin:6px 0 8px;font:800 28px/1.15 "Noto Sans TC";color:var(--ink)}
+#jcard p{margin:0 0 4px;color:#d8d2c6;font:400 13.5px/1.6 "Noto Sans TC"}
+#jcard .x{margin-top:10px;font-size:11px;color:rgba(245,240,230,.38)}
+.jr{list-style:none;margin:12px 0 4px;padding:0;position:relative}
+.jr::before{content:'';position:absolute;left:13px;top:18px;bottom:18px;width:2px;border-radius:2px;background:linear-gradient(rgba(244,187,114,.75),rgba(244,187,114,.12))}
+.jr li{position:relative;display:flex;align-items:center;gap:12px;padding:6px 0}
+.jr li i{flex:none;position:relative;z-index:1;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 12px "Fredoka";font-style:normal;color:rgba(245,240,230,.6);background:#121620;border:1.5px solid rgba(245,240,230,.24)}
+.jr li b{font:700 15px "Noto Sans TC";color:var(--ink)}
+.jr li span{margin-left:auto;font:500 12.5px "Noto Sans TC";color:var(--dim)}
+.jr li.done i{background:var(--amber);border-color:var(--amber);color:#1a1208}
+.jr li.done b{color:rgba(245,240,230,.5);text-decoration:line-through;text-decoration-color:rgba(244,187,114,.55)}
+.jr li.now i{border-color:var(--amber);color:var(--amber);box-shadow:0 0 0 4px rgba(244,187,114,.15)}
+.jr li.now b{color:var(--amber)}
+#rcard{position:fixed;right:28px;top:50%;z-index:68;width:min(340px,84vw);pointer-events:none;opacity:0;transform:translate(14px,-50%);transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1)}
+#rcard.on{opacity:1;transform:translate(0,-50%);pointer-events:auto}
+#rcard .ic{padding:16px 18px 13px;border-radius:18px;background:linear-gradient(160deg,rgba(26,30,38,.94),rgba(12,14,20,.96));border:1px solid rgba(245,240,230,.14);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+#rcard .rh{display:flex;align-items:center;gap:12px;margin-bottom:11px}
+#rcard .rh img{width:52px;height:52px;border-radius:50%;border:2px solid var(--amber);object-fit:cover;background:#0d1117}
+#rcard .k{display:block;font:600 10.5px "Fredoka","Noto Sans TC";letter-spacing:.22em;color:var(--dim)}
+#rcard h3{margin:3px 0 0;font:800 22px/1.1 "Noto Sans TC";color:var(--ink)}
+#rcard h3 em{margin-left:8px;font:500 12px "Noto Sans TC";font-style:normal;color:var(--dim)}
+#rcard p{margin:0 0 6px;font:400 13.5px/1.55 "Noto Sans TC";color:#d8d2c6}
+#rcard p b{color:var(--amber);font-weight:700}
+#rcard p.only{font-size:14.5px;color:var(--ink)}
+#rcard .how{margin:10px 0 0;padding-top:9px;border-top:1px solid rgba(245,240,230,.1);font-size:12px;color:var(--dim)}
+html.touch #rcard{right:auto;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,10px)}
+html.touch #rcard.on{transform:translate(-50%,0)}
+.flab{position:fixed;left:0;top:0;z-index:80;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;background:rgba(12,14,20,.74);border:1px solid rgba(244,187,114,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transform:translate(-50%,-100%);opacity:0;transition:opacity .35s;pointer-events:none;white-space:nowrap}
+.flab.on{opacity:1}
+.flab i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--amber);color:#1a1208;font:700 12px "Fredoka";font-style:normal}
+.flab b{font:700 14px "Noto Sans TC";color:var(--ink)}
+.flab span{font:500 12px "Noto Sans TC";color:var(--dim)}
+.flab::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:14px;background:linear-gradient(rgba(244,187,114,.75),transparent)}
+.qneed{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}
+.qneed[hidden]{display:none}
+.qneed .l{margin-right:2px;font:600 11px "Noto Sans TC";color:var(--dim)}
+.qneed .c{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 2px;border-radius:999px;background:rgba(245,240,230,.07);border:1px solid rgba(245,240,230,.14);font:600 11.5px "Noto Sans TC";color:var(--ink)}
+.qneed .c img{width:18px;height:18px;border-radius:50%;object-fit:cover}
+.qneed .c em{font-style:normal;font-weight:500;color:var(--cyan)}
+.qneed .c.off{opacity:.5}
+html.touch .qneed{margin-top:5px}html.touch .qneed .l{display:none}html.touch .q:not(.open) #qneed{display:none}
+.abspot{position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;transform:translate(-50%,-50%);font:700 11px "Noto Sans TC";color:#fff;background:rgba(12,14,20,.55);border:1.5px solid var(--c);box-shadow:0 0 10px var(--c);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
+.abspot.on{opacity:.92}.abspot.on.far{opacity:.5;transform:translate(-50%,-50%) scale(.85)}
 /* 惡搞: the shout bubble (a comic burst over the head) and the phone's 惡搞 button */
 .ybub{position:absolute;left:0;top:0;transform:translate(-50%,-100%);pointer-events:none;opacity:0;transition:opacity .18s;filter:drop-shadow(1.6px 0 0 #17131a) drop-shadow(-1.6px 0 0 #17131a) drop-shadow(0 1.6px 0 #17131a) drop-shadow(0 -1.6px 0 #17131a) drop-shadow(0 4px 8px rgba(0,0,0,.35))}
 .ybub.on{opacity:1}
@@ -393,7 +445,8 @@ html.touch .csub{font-size:15px}
 .chap .logo{font-size:clamp(28px,4vw,46px);margin-top:6px}
 .chap i{display:block;width:72px;height:1px;margin:14px auto 0;background:linear-gradient(90deg,transparent,var(--amber),transparent)}
 /* online: a smaller, quieter place name (teammates are talking and moving — it shouldn't sit across the screen) */
-.net .chap{top:15%}
+.net .chap{top:max(15%,140px)}
+html.touch .chap .goal{max-width:min(440px,54vw);font-size:13px;margin-top:8px}
 .net .chap .zh{font-size:11px;letter-spacing:.3em}
 .net .chap .logo{font-size:clamp(17px,2.1vw,23px);margin-top:4px}
 .net .chap i{width:48px;margin-top:9px}
@@ -714,7 +767,7 @@ html.touch body:has(.unl.on) .chap{top:calc(10px + 74px + env(safe-area-inset-to
 html.touch .chap .logo{font-size:clamp(22px,4.6vw,34px)}
 html.touch .chap .zh{font-size:11px;margin-top:0}
 html.touch .chap i{margin-top:9px;width:54px}
-html.net.touch .chap{top:18%}html.net.touch .chap .logo{font-size:clamp(16px,3vw,21px)}html.net.touch .chap .zh{font-size:10px}
+html.net.touch .chap{top:max(22%,100px)}html.net.touch .chap .logo{font-size:clamp(16px,3vw,21px)}html.net.touch .chap .zh{font-size:10px}
 /* subtitles and hints: low, between the joystick and the buttons, and narrow enough to stay there */
 html.touch .sub{left:47%;bottom:calc(36px + env(safe-area-inset-bottom));max-width:min(440px,44vw);font-size:14px;line-height:1.42}
 html.touch .sub b{font-size:10.5px;margin-bottom:1px}
@@ -946,6 +999,8 @@ html.touch .chap.room .logo{font-size:13px}
 <div id="xtag" class="xtag" hidden></div>
 <div id="pflash" class="pflash" aria-hidden="true"></div>
 <div id="impCard" aria-live="polite"></div>
+<div id="jcard" aria-live="polite"></div>
+<div id="rcard" aria-live="polite"></div>
 <div id="hud" class="hud off">
   <div id="mpChip" class="mpchip" hidden></div>
   <div id="netbar" class="netbar" hidden></div>
@@ -956,6 +1011,7 @@ html.touch .chap.room .logo{font-size:13px}
     <div class="qh"><i></i><span>主線</span></div>
     <div id="qt">離開工作枱</div>
     <div id="qs">找路下到地面</div>
+    <div class="qneed" id="qneed" hidden></div>
     <div class="qck" id="qck" hidden></div>
     <div class="bat" id="batw">鈕扣電池 <b id="batn">0</b><b id="batt">/3</b></div>
     <div class="bat proto" id="protw" style="display:none"><i class="vial"></i>Prototype <b id="protn">0</b> <span class="pk">R 使用</span></div>
@@ -997,7 +1053,7 @@ html.touch .chap.room .logo{font-size:13px}
 
 <div id="rot"><div><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="52" rx="5" fill="none" stroke="#f5f0e6" stroke-width="3"/><circle cx="32" cy="51" r="2.5" fill="#f5f0e6"/></svg><div style="font-weight:700;font-size:18px">把手機轉成橫向</div><p style="color:var(--dim);font-size:14px;margin:6px 0 0">BENEATH NOTICE 只支援橫屏遊玩</p></div></div>
 
-<div class="chap" id="chap" aria-live="polite"><div class="zh" id="chapA"></div><div class="logo" id="chapB"></div><i></i></div>
+<div class="chap" id="chap" aria-live="polite"><div class="zh" id="chapA"></div><div class="logo" id="chapB"></div><i></i><div class="goal" id="chapG"></div></div>
 <div class="cineov" id="cine" hidden><div class="cbar"></div><div class="cbar b"></div><div class="cfade" id="cineFade"></div><div class="cflash" id="cineFlash"></div><div class="csub" id="cineSub"><b id="cineSubN"></b><span id="cineSubT"></span></div><div class="ctitle" id="cineTitle"><div><div class="logo">BENEATH <span>NOTICE</span></div><div class="zh">視線之下</div></div></div><button class="cskip" id="cineSkip">跳過 ›</button></div>
 <div class="lvl" id="lvl" hidden><div><div class="zh" id="lvlA"></div><div class="logo" id="lvlB" style="font-size:clamp(34px,5vw,60px);margin-top:8px"></div></div></div>
 
@@ -1083,6 +1139,7 @@ html.touch .chap.room .logo{font-size:13px}
       <div class="mpr-row3">
         <label class="mpname"><span>你的名字</span><input id="mpName2" maxlength="10" placeholder="輸入名字" autocomplete="nickname" spellcheck="false"></label>
         <div class="mpsave" id="mpSave" hidden><span>起點</span><div class="sel" id="mpSaveSel" role="group" aria-label="起點"><button data-s="new">由頭開始</button><button data-s="cont" class="on">繼續上次進度</button></div><small id="mpSaveTxt"></small></div>
+        <div class="mpsave" id="mpMode" hidden><span>模式</span><div class="sel" id="mpModeSel" role="group" aria-label="模式"><button data-m="imp" class="on">內鬼局</button><button data-m="coop">純合作</button></div><small id="mpModeTxt"></small></div>
         <div class="mpmsg"><div id="mpStatus" class="mpstatus">連線中…</div><div id="mpErr" class="mperr"></div></div>
         <button id="mpStart" disabled>開始</button>
       </div>
@@ -1118,6 +1175,7 @@ html.touch .chap.room .logo{font-size:13px}
     <div class="pmenu">
       <button class="ghost" id="pauseRoster"><b>角色</b><small id="pauseRosterN">已解鎖角色</small></button>
       <button class="ghost" id="pauseHelp"><b>操作說明</b><small>按鍵和每隻角色的能力</small></button>
+      <button class="ghost" id="pauseJourney" hidden><b>還原清單</b><small>變返大仲差咩、喺邊</small></button>
       <button class="ghost" id="pauseStuck"><b>我卡住了</b><small>送回剛才站得穩的位置（長按 K 也可以）</small></button>
       <button class="ghost" id="pauseMate" hidden><b>去隊友身邊</b><small>直接出現在最近的隊友旁邊</small></button>
       <button class="ghost" id="pauseCp"><b>回到存檔點</b><small>卡住了？由最近的存檔點再來</small></button>
@@ -1231,6 +1289,9 @@ Object.assign(I18N_ENT, {"{0}推咗你一下！": "{0} shoved you!", "{0}掟中�
 Object.assign(I18N_EN, {"操場": "Playground", "自家製 · 士多啤梨果醬": "Homemade · Strawberry Jam", "內鬼樽 →": "Impostor jar →", "你俾人捉到——你係內鬼！等呢局完": "Caught — you're the impostor! Wait for the round to end", "按「用」": "Tap \"Use\"", "按住「惡搞」": "Hold \"Prank\"", "按住 <kbd>Z</kbd>": "Hold <kbd>Z</kbd>", "……俾你哋發現咗。": "…You found me out.", "前拍檔嘅三件事做完咗": "The ex-partner's three jobs are done", "捉晒內鬼": "Every impostor caught", "神探": "Detective", "最佳演員": "Best Actor", "冤枉王": "Wrongly Accused", "推人王": "Shove King", "大聲公": "Loudmouth", "玩具收藏家": "Toy Collector", "俾人捉咗入樽": "Locked in a jar", "隊友變玩具": "Teammates made toys", "推／掟中隊友": "Shoves / hits on teammates", "掙甩咗！": "Wriggled free!"});
 Object.assign(I18N_ENT, {"樽蓋卡住咗（{0} 秒）": "The lid's jammed ({0} s)", "你被關咗入玻璃樽（冤枉！）——{0} 秒後放出嚟，或者等隊友開蓋": "Locked in the glass jar (wrongly!) — out in {0} s, or when a teammate opens the lid", "樽蓋卡住咗——{0} 秒後先用得": "The lids are jammed — usable in {0} s", "{0} 閂蓋：將{1}關入玻璃樽，揭佢係咪內鬼": "{0} close the lid: lock {1} in the glass jar and see if they're the impostor", "{0} 打開樽蓋放{1}出嚟": "{0} open the lid and let {1} out", "玻璃樽：{0} 捉住你懷疑嘅人，拖到樽口再 {1} 閂蓋": "Glass jar: {0} to grab who you suspect, drag them to the mouth, then {1} to close the lid", "捉到內鬼！{0}係內鬼": "Impostor caught! {0} was the impostor", "冤枉！{0}唔係內鬼——關佢 {1} 秒，所有樽蓋卡住 {2} 秒": "Wrong! {0} isn't the impostor — locked in for {1} s, and every lid jams for {2} s", "{0}打開樽蓋，放咗{1}出嚟": "{0} opened the lid and let {1} out", "<small class=\"k\">你嘅身份</small><h2>內鬼</h2>\n      <q>幫我拖住佢哋——唔好俾教授整好部機。<cite>—— 前拍檔（喺牆入面）</cite></q>\n      <p>目標：令其他人<b>全部變晒玩具</b>，或者做完前拍檔三件事：偷 2 支 Prototype、令 2 個隊友變玩具、推或者掟中隊友 4 次。唔好俾人捉入玻璃樽。</p>\n      {0}\n      <div class=\"ik\">{1} 搞破壞：喺隊友身邊＝偷一支 Prototype · 其他地方＝整跌嘢、引人過嚟（3 次，慢慢回復）</div>": "<small class=\"k\">YOUR ROLE</small><h2>Impostor</h2>\n      <q>Hold them up for me — don't let the professor fix his machine.<cite>— the ex-partner (in the wall)</cite></q>\n      <p>Goal: get <b>everyone else turned into toys</b>, or do the ex-partner's three jobs: pocket 2 Prototypes, get 2 teammates turned into toys, shove or hit teammates 4 times. Don't get locked in a glass jar.</p>\n      {0}\n      <div class=\"ik\">{1} to sabotage: next to a teammate = pocket a Prototype · anywhere else = knock something over and draw people in (3 charges, slowly refill)</div>", "<small class=\"k\">你嘅身份</small><h2>隊員</h2>\n      <p>呢局有 <b>{0} 個內鬼</b>扮成隊友。</p>\n      <p>Prototype 無端端少咗、突然有嘢跌落地引人過嚟……可能就係佢做。</p>\n      <p>懷疑邊個？{1} 捉住佢，拖入<b>玻璃樽</b>閂蓋就知。捉錯人：佢要關 30 秒，所有樽蓋卡住 90 秒。</p>\n      <p>目標：一齊去到下一章，或者捉晒內鬼。</p>": "<small class=\"k\">YOUR ROLE</small><h2>Crew</h2>\n      <p>There are <b>{0} impostors</b> posing as teammates.</p>\n      <p>A Prototype gone missing, something crashing to the floor out of nowhere… that might be them.</p>\n      <p>Suspect someone? {1} to grab them, drag them into a <b>glass jar</b> and close the lid to find out. Wrong one: they're stuck for 30 s and every lid jams for 90 s.</p>\n      <p>Goal: reach the next chapter together, or catch every impostor.</p>", "<small class=\"k\">{0}</small><h2>{1}</h2>\n      <p>內鬼係：<b>{2}</b></p>{3}\n      {4}\n      <p class=\"x\">幾秒後重新抽內鬼</p>": "<small class=\"k\">{0}</small><h2>{1}</h2>\n      <p>The impostors were: <b>{2}</b></p>{3}\n      {4}\n      <p class=\"x\">New impostors in a few seconds</p>", "{0}偷咗嘅 {1} 支 Prototype 拎返晒出嚟！": "The {1} Prototypes {0} stole are back!", "{0}捉住咗你！狂撳跳掣掙甩佢": "{0} grabbed you! Mash jump to wriggle free"});
 Object.assign(I18N_EN, {"捉住人拖走（按住；拖入玻璃樽揭內鬼）": "Grab someone and drag them (hold; into a glass jar to unmask an impostor)", "按住 ": "Hold ", "惡搞：撳＝推人／掟嘢，按住＝捉人（冇人就大叫）": "Pranks: tap = shove / throw, hold = grab (shout if nobody's near)", "惡搞：撳「惡搞」推人／掟嘢 · 按住捉人（冇人就大叫）": "Pranks: tap \"Prank\" to shove / throw · hold to grab (shout if nobody's near)", "惡搞：Z 推人（按住捉人）· X 掟嘢 · B 大叫（會引人過嚟）": "Pranks: Z shove (hold to grab) · X throw · B shout (draws people over)"});
+// guide (e54) · impostor safeguards
+Object.assign(I18N_EN, {"搵零件修好縮小機": "Find the parts to fix the shrinking machine", "喺太太煮好晚飯之前，搵齊三件零件同遙控器電池，再由車房狗門走出後園": "Before Mom finishes cooking dinner, find the three parts and the remote's battery, then get out through the garage dog flap", "攞控制晶片": "Get the control chip", "潛入陳伯嘅陽光房，攞走書枱上嘅控制晶片": "Sneak into Mr Chan's sunroom and take the control chip off his desk", "過馬路去公園": "Cross the road to the park", "按過路燈，全隊安全過馬路去公園": "Press the crossing button and get everyone safely across to the park", "幫晶片充電": "Charge the chip", "爬上滑梯塔頂，用陽光幫晶片充滿電": "Climb to the top of the slide tower and charge the chip in the sunlight", "搵備份密碼": "Find the backup password", "趁小息溜入課室，喺女兒儲物格搵備份密碼": "Slip into the classroom at break and find the backup password in the daughter's locker", "三件零件": "Three parts", "陳伯陽光房": "Mr Chan's sunroom", "陽光充電": "Sunlight charge", "公園滑梯塔": "Park slide tower", "備份密碼": "Backup password", "縮小機故障": "The shrinking machine failed", "還原清單": "Restore list", "變返大要 5 樣嘢": "5 things to get big again", "仲差咩先變得返大": "What we still need to get big again", "<p>部機還原失敗，大家仍然只有 4 厘米高。前拍檔喺牆腳等緊你哋——跟住佢上廚房。</p>": "<p>The machine couldn't restore anyone: you're all still 4 cm tall. The ex-partner is waiting by the foot of the wall — follow him up to the kitchen.</p>", "暫停選單隨時睇返呢張清單 · ": "Open this list any time from the pause menu · ", "撳一下就收埋": "Tap to close", "撳一下或者等一陣就收埋": "Click or wait to close", "爐頭旁邊": "Next to the stove", "洗手盆下面個櫃": "The cupboard under the sink", "廁所鏡櫃": "The bathroom mirror cabinet", "縮小機": "Shrinking machine", "警告：還原失敗。所有人仍然只有 4 厘米高。": "Warning: restore failed. Everyone is still 4 cm tall.", "還原需要三件零件。": "Restoring needs three parts.", "① 彈簧：爐頭旁邊。② 電容：洗手盆下面個櫃。③ 鏡片：廁所鏡櫃。": "① Spring: next to the stove. ② Capacitor: the cupboard under the sink. ③ Lens: the bathroom mirror cabinet.", "太太煮緊晚飯……佢煮完之前搞掂。唔好俾任何人見到你哋。": "Mom's cooking dinner… get it done before she's finished. Don't let anyone see you.", "序章 · 上去廚房": "Prologue · Up to the kitchen", "放大或者縮細嘢——連隊友都得": "Make things bigger or smaller — teammates too", "擋路嘅門擋、太細嘅窿、要墊腳嘅箱；射細隊友鑽窿，射大佢就易俾人見到": "Door wedges in the way, holes too small, boxes to stand on; shrink a teammate to fit a hole, grow them and they're easy to spot", "由高處滑翔落去，仲可以抱住隊友一齊飛": "Glide down from up high — and carry a teammate with you", "枱面、雪櫃頂、屋頂之間嘅大距離": "Big gaps between counters, the fridge top, the roofs", "推得郁重嘢，推人都最大力": "Push heavy things, and shoves the hardest", "門擋、木箱、監視鏡頭": "Door wedges, crates, the security camera", "企定唔郁就會變色隱形；伸脷攞遠處嘅細嘢": "Turn invisible by keeping still; grab small things far away with your tongue", "大人望過嚟嗰陣、攞唔到嘅零件": "When a grown-up looks over; parts out of reach", "縮成波衝出去，撞跌擋路嘅嘢": "Curl into a ball and charge, knocking things over", "架上嘅嘢、監視鏡頭、細件障礙物": "Things on shelves, the security camera, small obstacles", "跳到好高；育兒袋袋住幾件道具": "Jump really high; the pouch holds a few gadgets", "高嘅掣、門扣；放彈簧墊幫隊友上去": "High buttons, latches; drop a spring pad to get teammates up", "遠距離彈石仔整聲，引開大人": "Flick pebbles far away to make noise and lure grown-ups off", "大人望住你哋要經過嘅地方": "Places a grown-up is watching that you need to get past", "熄燈、關電器，大人會行過去睇": "Turn off lights and appliances: grown-ups go to check", "客廳電視、燈掣、插蘇": "The living-room TV, light switches, sockets", "喺枱底倒吊匿埋；回聲睇到牆後面": "Hang upside down under tables to hide; echolocation sees behind walls", "搵零件、睇大人喺邊": "Finding parts, seeing where the grown-ups are", "縮殼就唔會俾人見到，隊友可以踩住你上高": "Hide in your shell and nobody can see you; teammates can stand on you to reach higher", "開揚嘅地方、墊腳": "Open ground, giving a leg up", "喺草地同沙鑽落地底，冇人見到": "Dig into grass or sand and nobody can see you", "後園、公園、學校花槽": "The yard, the park, the school planters", "熊": "bear", "冇人揀": "Nobody picked", "尺": "⇕", "最後一章：大家齊心，冇內鬼": "Last chapter: all together, no impostors", "前拍檔今次放過你哋——呢段冇內鬼，行過咗先再抽": "The ex-partner's letting you off this time — no impostors on this stretch; new ones once you're past it", "目標：": "Goal: ", "4 人以上會秘密抽內鬼": "Impostors dealt in secret from 4 players", "冇內鬼，一齊打爆機": "No impostors — finish it together", "房間滿咗，請咗 ": "Room full — asked ", " 走": " to leave", "模式": "Mode", "內鬼局": "Impostors", "純合作": "Co-op only", "變返大仲差咩、喺邊": "What we still need, and where"});
+Object.assign(I18N_ENT, {"<div class=\"ic\"><div class=\"rh\">{0}<div><small class=\"k\">你嘅角色</small><h3>{1}<em>{2}</em></h3></div></div>\n    <p class=\"only\"><b>只有你：</b>{3}</p><p><b>用喺：</b>{4}</p><p class=\"how\">{5} · {6}</p></div>": "<div class=\"ic\"><div class=\"rh\">{0}<div><small class=\"k\">YOUR CHARACTER</small><h3>{1}<em>{2}</em></h3></div></div>\n    <p class=\"only\"><b>Only you: </b>{3}</p><p><b>Useful for: </b>{4}</p><p class=\"how\">{5} · {6}</p></div>", "<span class=\"l\">用得着</span>{0}": "<span class=\"l\">Useful</span>{0}", "<p>佢哋偷咗嘅 <b>{0} 支</b> Prototype 已經還返隊伍。</p>": "<p>The <b>{0}</b> Prototypes they stole have been given back.</p>", "{0}掙甩咗": "{0} wriggled free"});
 
 // =====================================================================
 //  Language: 中文 (default) or English.  ?lang=en / ?lang=zh in the address, or the button on the title
@@ -1692,8 +1753,9 @@ function updNpcWalk(dt) {
 // ---------- chapter title: fades in over the game, never stops it ----------
 // walking into a place: a new chapter only once you're outside the house; indoors, just the room's name
 function zoneTitle(D) { if (D.house) roomBanner(D.room || D.title); else chapterBanner(D.chapter, D.title); }
-function roomBanner(t) { chapterBanner(' ', t); $('chap').classList.add('room'); }
-function chapterBanner(a, b) { $('chap') && $('chap').classList.remove('room'); const el = $('chap'); if (!el || !a) return; $('chapA').textContent = a; $('chapB').textContent = b || ''; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); WC.banner = 4.2; }
+function roomBanner(t) { if (WC.banner > 2 && $('chapG') && $('chapG').textContent) return;   // (a chapter's goal is up: the room's name can wait)
+  chapterBanner(' ', t); $('chap').classList.add('room'); }
+function chapterBanner(a, b, g) { $('chap') && $('chap').classList.remove('room'); const el = $('chap'); if (!el || !a) return; $('chapA').textContent = a; $('chapB').textContent = b || ''; if ($('chapG')) $('chapG').textContent = g ? TR('目標：') + g : ''; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); WC.banner = g ? 7 : 4.2; }
 function updBanner(dt) { if (WC.banner > 0) { WC.banner -= dt; if (WC.banner <= 0) $('chap').classList.remove('on'); } }
 
 
@@ -3870,7 +3932,7 @@ function updHUD(dt) {
   $('stam').classList.toggle('on', showSt && L.id !== 'gecko'); $('stam').classList.toggle('low', L.stamina < 30);
   if (showSt) { project(V3(L.pos.x, L.pos.y + L.h * .9, L.pos.z), $('stam'), 46, -10); $('stc').style.strokeDashoffset = (94.25 * (1 - L.stamina / 100)).toFixed(1); }
   const mkp = LVL.marker && !GHOST.on ? LVL.marker() : null;   // (a toy can't do the objective: no marker while you're a soul)
-  teamTick(dt); protoHud(mkp); impTick(dt);
+  teamTick(dt); protoHud(mkp); impTick(dt); guideTick(dt);
   if (mkp) { const on = project(mkp, $('mk'), 0, -18, true); $('mk').classList.add('on'); $('mkd').textContent = (Math.hypot(L.pos.x - mkp.x, L.pos.z - mkp.z) / 100).toFixed(1) + ' m'; } else $('mk').classList.remove('on');
   $('cross').classList.toggle('on', L.id === 'dad' || L.id === 'cham'); $('cross').classList.toggle('t', !!aimRes || !!tongueAim);
   $('cells').innerHTML = Array.from({ length: cellMax }, (_, i) => `<i class="${i < cells ? 'f' : ''}"></i>`).join('');
@@ -10323,7 +10385,7 @@ function upIncident(id, o, on, M, K, mr, kr, look) {
 //  Transport: Trystero (WebRTC, signalling over public Nostr relays).
 //  Add ?net=local to the URL to use a BroadcastChannel instead (two tabs, same computer).
 // =====================================================================
-const NET = { on: false, host: false, client: false, me: '', hostId: '', code: '', tx: null, slots: { dad: null, sq: null, bear: null, cham: null }, peers: [], my: null, sendT: 0, worldT: 0, started: false, pend: {}, seenT: 0, npc: null, joinTimer: 0, order: [] };
+const NET = { impOn: true, on: false, host: false, client: false, me: '', hostId: '', code: '', tx: null, slots: { dad: null, sq: null, bear: null, cham: null }, peers: [], my: null, sendT: 0, worldT: 0, started: false, pend: {}, seenT: 0, npc: null, joinTimer: 0, order: [] };
 const APP_ID = 'pschanwkca/beneath-notice/coop-v1';
 // Players connect straight to each other over their own internet (no relay server in between).
 // The public STUN servers only help each player find their own address so most home networks can link up.
@@ -10376,7 +10438,7 @@ function mpLink() { return location.origin + location.pathname + '?room=' + NET.
 function mpConnect(code, host) {
   NET.code = code; NET.host = host; NET.client = !host; NET.slots = { dad: null, sq: null, bear: null, cham: null }; NET.peers = []; NET.hostId = ''; NET.order = [];
   $('mpHome').hidden = true; $('mpRoom').hidden = false; $('mp').classList.add('inroom'); $('mpRoomCode').textContent = code; $('mpStart').hidden = !host; $('mpErr').textContent = '';
-  NET.names = {}; const sv = host ? mpSaveLoad() : null; NET.save = sv; NET.useSave = !!sv; $('mpSave').hidden = !sv; if (sv) { $('mpSaveTxt').textContent = mpSaveWhere(sv); mpSaveSel(); }
+  NET.names = {}; const sv = host ? mpSaveLoad() : null; NET.save = sv; NET.useSave = !!sv; $('mpSave').hidden = !sv; if (sv) { $('mpSaveTxt').textContent = mpSaveWhere(sv); mpSaveSel(); } $('mpMode').hidden = !host; mpModeSel();
   try { history.replaceState(null, '', mpLink()); } catch (e) { }
   mpStatus(host ? TR('房間已開好。把房號或連結傳給朋友，然後各自揀角色。') : TR('正在尋找房間……'));
   nlog((host ? TR('開房 ') : TR('加入房間 ')) + code + (LOCALNET ? TR('（本機測試）') : ''));
@@ -10438,7 +10500,10 @@ function mpLeave() { vcCloseAll(); try { NET.tx && NET.tx.leave(); } catch (e) {
 function updChip() { const el = $('mpChip'); if (!NET.on) { el.hidden = true; return; } el.hidden = false; const n = 1 + NET.peers.length; el.innerHTML = TRT`<i></i>房號 <b>${NET.code}</b> · ${n} 位玩家<span class="vcmic"></span>`; vcUI(); }
 
 // ---------- starting ----------
-function mpStartGame() { if (!NET.host || $('mpStart').disabled) return; nlog(TR('開始遊戲（') + (1 + NET.peers.length) + TR(' 人') + (NET.useSave ? TR('，繼續上次進度') : '') + '）'); NET.started = true; NET.resume = NET.useSave ? NET.save : null; nsend({ t: 'start', slots: NET.slots, order: NET.order, names: NET.names, res: NET.resume }); netBegin(); }
+function mpStartGame() { if (!NET.host || $('mpStart').disabled) return; nlog(TR('開始遊戲（') + (1 + NET.peers.length) + TR(' 人') + (NET.useSave ? TR('，繼續上次進度') : '') + '）'); NET.started = true; NET.resume = NET.useSave ? NET.save : null; nsend({ t: 'start', slots: NET.slots, order: NET.order, names: NET.names, res: NET.resume, imp: NET.impOn ? 1 : 0 }); netBegin(); }
+// the host picks: 內鬼局 (impostors dealt in secret from 4 players) or 純合作 (just the crew) — e51_imp
+function mpModeSel() { $('mpModeSel').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.m === 'imp') === NET.impOn)); $('mpModeTxt').textContent = NET.impOn ? TR('4 人以上會秘密抽內鬼') : TR('冇內鬼，一齊打爆機'); }
+$('mpModeSel').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { NET.impOn = b.dataset.m === 'imp'; mpModeSel(); }));
 function mpSaveSel() { $('mpSaveSel').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.s === 'cont') === NET.useSave)); }
 $('mpSaveSel').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { NET.useSave = b.dataset.s === 'cont'; mpSaveSel(); }));
 function netBegin() {
@@ -10627,7 +10692,7 @@ function netMsg(d, from) {
     case 'pick': if (NET.host) { if (!NET.started) hostPick(from, d.id); else hostAssignLate(from, d.id, false); } break;
     case 'slot': if (NET.on && !NET.host) { NET.slots[d.id] = d.peer; NET.order = d.order; const C = chars[d.id]; C.baseOwner = d.peer; C.owner = d.own[d.id]; refreshPartyHUD(); updChip(); } break;
     case 'late': if (!NET.host && !NET.on) { NET.slots = d.slots; NET.order = d.order; NET.names = d.names || NET.names || {}; NET.late = d; netBegin(); loadLevel(d.lv); } break;
-    case 'start': if (!NET.host && !NET.started) { NET.slots = d.slots; NET.order = d.order || NET.order; NET.names = d.names || NET.names || {}; NET.resume = d.res || null; netBegin(); } break;
+    case 'start': if (!NET.host && !NET.started) { NET.impOn = d.imp !== 0; NET.slots = d.slots; NET.order = d.order || NET.order; NET.names = d.names || NET.names || {}; NET.resume = d.res || null; netBegin(); } break;
     case 'name': if (NET.host) hostName(from, d.n); break;
     case 'names': if (!NET.host) { NET.names = d.names || {}; refreshPartyHUD(); } break;
     case 'p': if (NET.on) netRecvChars(d, from); break;
@@ -10641,6 +10706,7 @@ function netMsg(d, from) {
     case 'call': if (NET.on) teamCallFx(d.id, false); break;
     case 'end': if (NET.on && !NET.host && STATE === 'play') { if (d.e) END_TXT = d.e; STATE = 'end'; endT = 0; } break;
     case 'ban': if (d.a) chapterBanner(d.a, d.b); else roomBanner(d.b); break;
+    case 'chb': guideChapterBanner(d.i); break;
     case 'xbtn': if (NET.host) pressButton(null); break;
     case 'drg': if (NET.host) { const r = resizables[d.i]; if (r && !r.gone) dragTo(r, d.x, d.z); } break;
     case 'fail': if (NET.on && !NET.host) { cp = d.cp; fail(); } break;
@@ -11438,7 +11504,7 @@ const EXIT_SX = [0, -3.5, 3.5, -6, 6, -1.8, 1.8, 0], EXIT_LX = [0, -6, 6, -11, 1
 function portalLand() {
   if (NET.on && NET.resume && !PORT.resumed) { PORT.resumed = true; portalResumeLand(NET.resume); return; }
   const mx = machine.x, mz = machine.z, my = machine.y - 22;   // the machine's ring stands on the bench
-  enterZone('basement', true); LP.snap = true; unstkReset();
+  enterZone('basement', true); LP.snap = true; unstkReset(); guideLanded();
   party.forEach(C => {
     if (!mine(C)) return; const i = slotOf(C), k = i % 8;
     const dx = i >= 8 ? 2.4 : 0, from = V3(mx + EXIT_SX[k] + dx, my + 7.4, mz - .6), to = V3(mx + EXIT_LX[k] + dx, my, mz + EXIT_LZ[k] + (i >= 8 ? 4 : 0));
@@ -11521,7 +11587,7 @@ function mpProTick(dt) {
 }
 function proEnd() {
   PRO.on = false; QUESTS = MP_QUESTS; LEVELS.kitchen.quests = MP_QUESTS; CPS = MP_CPS; cp = 0; setQuest(0);
-  chapterBanner(TR('第一章'), TR('屋企')); nsend({ t: 'ban', a: TR('第一章'), b: TR('屋企') });
+  guideKitchenFilm();   // (into the kitchen: where the three parts are, then the chapter's goal — e54_guide)
   if (NET.host) IMP.dealT = 1;   // (out of the prep area: the roles are dealt — e51_imp)
 }
 function proSend(w) { w.pro = [PRO.on ? 1 : 0, PORT.rdy, PORT.tot, Math.round(PORT.cd * 10), PORT.out]; }
@@ -11538,7 +11604,7 @@ function proSkip() {
   const P = [[-288, 0, -100], [-294, 0, -96], [-294, 0, -104], [-300, 0, -92], [-300, 0, -108], [-282, 0, -94], [-282, 0, -106], [-276, 0, -100]];
   party.forEach(C => { if (!mine(C)) return; C.ptw = null; C.pos.set(...P[slotOf(C) % 8]); C.vel.set(0, 0, 0); C.grounded = false; C.queue = []; if (C.disp) C.disp.copy(C.pos); });
   PORT.pend = 0; trail = []; if (leader) cam.tgt.copy(leader.pos); LP.snap = true; if (STATE === 'intro') STATE = 'play';
-  if (!NET.client && PRO.on) proEnd();
+  PRO.skipped = true; if (!NET.client && PRO.on) proEnd();
 }
 
 // =====================================================================
@@ -11712,9 +11778,10 @@ function unChip() {
 $('unstk').addEventListener('click', e => { e.stopPropagation(); if (TOUCH || !locked) unstuck('key'); });
 // the pause menu
 function unPauseRefresh() {
-  $('pauseMate').hidden = !NET.on;
+  $('pauseMate').hidden = !NET.on; $('pauseJourney').hidden = !(NET.on && QUESTS === MP_QUESTS);
   $('pauseStk').hidden = !UNSTK.last; $('pauseStkT').textContent = UNSTK.last;
 }
+$('pauseJourney').addEventListener('click', () => { resume(); setTimeout(() => journeyCard(false), 80); });
 $('pauseStuck').addEventListener('click', () => { resume(); setTimeout(() => unstuck('key'), 60); });
 $('pauseMate').addEventListener('click', () => { resume(); setTimeout(() => unstuck('mate'), 60); });
 $('pauseStkC').addEventListener('click', () => {
@@ -11913,7 +11980,7 @@ function portalResumeLand(S) {
 // who joined or dropped, how good each link is, frame rate, rescues and errors. One tap copies it as
 // plain text that a player can paste into a chat and send in.
 const NLOG = { t0: performance.now(), lines: [], fps: 0, sumT: 0, mode: '', lv: '', peer: {} };
-const NLOG_BUILD = '20261130-1654';
+const NLOG_BUILD = '20261130-1925';
 function nlog(s) {
   const d = new Date(), p2 = n => String(n).padStart(2, '0');   // the clock time, so "it broke around 9:30" can be matched
   NLOG.lines.push(`${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}  ${s}`); if (NLOG.lines.length > 500) NLOG.lines.splice(0, NLOG.lines.length - 500);
@@ -13724,6 +13791,7 @@ const CINE = { on: false, F: null, prev: 'play', t: 0, last: 0, ev: 0, shot: -1,
 function filmPlay(F) {
   if (CINE.on || !WORLD) return false;
   CINE.F = F; CINE.prev = STATE; STATE = 'cine';
+  for (const id of ['rcard', 'jcard', 'impCard', 'chap']) { const el = $(id); if (el) el.classList.remove('on'); } WC.banner = 0;   // (no cards or banners over a film)
   Object.assign(CINE, { on: true, t: 0, last: 0, ev: 0, shot: -1, mus: F.mus ?? 1, skipReq: false, subT: 0, shake: 0, tick: -1 });
   CINE.fov = camera.fov; CINE.ap = bokeh.uniforms.aperture.value; bokeh.uniforms.aperture.value = Math.min(CINE.ap * .22, .000035);   // (people-sized distances: a much smaller lens opening)
   CINE.hud = $('hud').classList.contains('off'); $('hud').classList.add('off'); if (TOUCH) $('touch').hidden = true;
@@ -17079,6 +17147,9 @@ function lfNet(G, x, z, yaw, sit, dt) {
 //      whoever lives there over to look (the noise ring shows where — and who was standing there).
 //  · Three secret jobs from the ex-partner: pocket 2 Prototypes, get 2 teammates turned into toys,
 //    shove or hit teammates 4 times. All three done → the impostors win the round.
+//  · Safeguards, so a game can always be finished: whatever was stolen comes back when a round ends;
+//    wiped twice in the same stretch → no impostors till you're past it (前拍檔放過你哋); none at the
+//    school, the last chapter; and the host can pick 純合作 in the lobby (no impostors at all).
 //  · The impostors also win when every other player is a toy. The crew wins the round when they reach the
 //    next chapter (the park, the school) or lock every impostor in a glass jar (e53_jar). Either way the
 //    roles are shown with a few awards (神探, 最佳演員, 冤枉王…), and after a few seconds dealt again.
@@ -17090,7 +17161,9 @@ function impCount(n) { if (window.__IMPN !== undefined) return window.__IMPN; re
 function impPlayers() { return IDS.filter(id => NET.slots[id]); }
 // ---------- the host deals ----------
 function impDeal() {
-  if (!NET.on || !NET.host) return;
+  if (!NET.on || !NET.host || !NET.impOn) return;
+  if (IMP.pauseCp !== null && IMP.pauseCp !== undefined && cp === IMP.pauseCp) return;   // (mercy: not on this stretch again)
+  if (quest >= MPQ_SCHOOL) { if (!IMP.lastTold) { IMP.lastTold = 1; const x = TR('最後一章：大家齊心，冇內鬼'); nsend({ t: 'toast', x, d: 3.2 }); toast(x, 3.2); } return; }
   const ps = impPlayers(), k = Math.min(impCount(ps.length), Math.max(0, ps.length - 1));
   const sh = ps.slice(); for (let i = sh.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sh[i], sh[j]] = [sh[j], sh[i]]; }
   IMP.host = sh.slice(0, k); IMP.stash = {}; IMP.round++; IMP.lastQ = quest; IMP.dealT = 0; IMP.st = {}; IMP.task = { s: 0, y: 0, p: 0 }; IMP.caught = []; IMP.catcher = null;
@@ -17127,7 +17200,7 @@ function impCard(kind, d) {
     const why = { wipe: TR('全隊變晒玩具'), tasks: TR('前拍檔嘅三件事做完咗'), chapter: TR('去到下一章'), caught: TR('捉晒內鬼') }[d.why] || (d.w === 'imp' ? TR('全隊變晒玩具') : TR('去到下一章'));
     const aw = (d.aw || []).map(([t, id]) => `<span><b>${impAwardName(t)}</b>${impName(id)}</span>`).join('');
     h = TRT`<small class="k">${why}</small><h2>${d.w === 'imp' ? TR('內鬼贏咗') : TR('隊員贏咗')}</h2>
-      <p>內鬼係：<b>${names || '——'}</b></p>${st ? TRT`<p>佢哋一共偷咗 <b>${st} 支</b> Prototype。</p>` : ''}
+      <p>內鬼係：<b>${names || '——'}</b></p>${st ? TRT`<p>佢哋偷咗嘅 <b>${st} 支</b> Prototype 已經還返隊伍。</p>` : ''}
       ${aw ? `<div class="aw">${aw}</div>` : ''}
       <p class="x">幾秒後重新抽內鬼</p>`;
   }
@@ -17139,6 +17212,9 @@ function impCardOff() { const el = $('impCard'); if (el) el.classList.remove('on
 function impEnd(w, why) {
   if (!NET.host || !IMP.host.length) return;
   const st = Object.values(IMP.stash).reduce((a, b) => a + b, 0), d = { t: 'impEnd', w, why: why || (w === 'imp' ? 'wipe' : 'chapter'), ids: IMP.host, st, aw: impAwards(w) };
+  if (st) { PROTO += st; IMP.stash = {}; }   // (whatever was stolen comes back to the team, caught or not)
+  if (d.why === 'wipe') { IMP.wipes = IMP.wipes || {}; IMP.wipes[cp] = (IMP.wipes[cp] || 0) + 1;   // (wiped twice on the same stretch: no impostors till it's behind you)
+    if (IMP.wipes[cp] >= 2) { IMP.pauseCp = cp; setTimeout(() => { const x = TR('前拍檔今次放過你哋——呢段冇內鬼，行過咗先再抽'); nsend({ t: 'toast', x, d: 4 }); toast(x, 4); }, 9500); } }
   nsend(d); impShowEnd(d); IMP.host = []; IMP.dealT = 9;   // (dealt again in a few seconds)
 }
 function impShowEnd(d) { IMP.n = 0; IMP.ids = []; IMP.me = false; IMP.tp = null; document.documentElement.classList.remove('imp'); jarFreeAll(); impCard('end', d); }
@@ -17210,6 +17286,7 @@ function impTick(dt) {
   if (IMP.cardT > 0 && (IMP.cardT -= dt) <= 0) impCardOff();
   if (NET.host) {
     if (IMP.dealT > 0 && (IMP.dealT -= dt) <= 0) { if (STATE === 'play') impDeal(); else IMP.dealT = 1; }   // (not mid-respawn: wait till everyone's back)
+    if (IMP.pauseCp !== null && IMP.pauseCp !== undefined && cp !== IMP.pauseCp) { IMP.pauseCp = null; IMP.wipes = {}; if (!IMP.host.length) IMP.dealT = 3; }   // (past that stretch: deal again)
     // the crew reached the next chapter: they win the round
     if (IMP.host.length && quest !== IMP.lastQ) { if (quest === MPQ_PARK || quest === MPQ_SCHOOL) impEnd('crew'); IMP.lastQ = quest; }
   }
@@ -17559,9 +17636,165 @@ function jarTick(dt) {
   }
 }
 
+// =====================================================================
+//  GUIDE — what's going on, what to do next, and who can do what (from the 10-player playtest:
+//  nobody knew where to go, or how their character differed from anyone else's)
+//  · 還原清單 (online): tumbling out of the machine, everyone sees what it needs to make them big again,
+//    and where — three parts in the kitchen, the remote's battery in the living room, the control chip
+//    next door, sunlight in the park, the backup password at school. It ticks itself off; the pause
+//    menu shows it any time.
+//  · Into the kitchen (online): a 16-second flyover — where the three parts are — then the chapter's goal.
+//  · Every online chapter: a banner with one line of goal when you reach it; the quest card's header
+//    keeps it.
+//  · 角色卡: in the prep area, what only your character can do and where it helps.
+//  · 需要: the characters the current task calls for, on the quest card (and who's playing them).
+//  · Ability marks: little marks on the nearest things your ability works on — 爸爸: anything his gun
+//    can resize; 老友: anything he can shove along; 阿蛙: lights and plugs he can short.
+// =====================================================================
+const GUIDE = { ch: -1, jT: 0, rT: 0, spots: [], spotT: 0, needK: '', told: {} };
+const MP_CH = [
+  { q: 0, n: TR('第一章'), t: TR('屋企'), s: TR('搵零件修好縮小機'), g: TR('喺太太煮好晚飯之前，搵齊三件零件同遙控器電池，再由車房狗門走出後園') },
+  { q: 8, n: TR('第二章'), t: TR('後園與鄰居家'), s: TR('攞控制晶片'), g: TR('潛入陳伯嘅陽光房，攞走書枱上嘅控制晶片') },
+  { q: 12, n: TR('第三章'), t: TR('馬路'), s: TR('過馬路去公園'), g: TR('按過路燈，全隊安全過馬路去公園') },
+  { q: 'park', n: TR('第四章'), t: TR('公園'), s: TR('幫晶片充電'), g: TR('爬上滑梯塔頂，用陽光幫晶片充滿電') },
+  { q: 'school', n: TR('第五章'), t: TR('學校'), s: TR('搵備份密碼'), g: TR('趁小息溜入課室，喺女兒儲物格搵備份密碼') }
+];
+function mpChStart(c) { return c.q === 'park' ? MPQ_PARK : c.q === 'school' ? MPQ_SCHOOL : c.q; }
+function mpChOf(q) { let i = 0; for (let k = 0; k < MP_CH.length; k++) if (q >= mpChStart(MP_CH[k])) i = k; return i; }
+const JOURNEY = [
+  { t: TR('三件零件'), w: TR('廚房'), done: () => LIV.parts.length > 0 && LIV.parts.every(p => p.got) },
+  { t: TR('遙控器電池'), w: TR('客廳'), done: q => q >= 4 },
+  { t: TR('控制晶片'), w: TR('陳伯陽光房'), done: q => q >= 11 },
+  { t: TR('陽光充電'), w: TR('公園滑梯塔'), done: q => q >= MPQ_PARK + 3 },
+  { t: TR('備份密碼'), w: TR('學校'), done: q => q >= MPQ_SCHOOL + 6 }
+];
+// ---------- 還原清單 ----------
+function journeyHTML() {
+  const q = QUESTS === MP_QUESTS ? quest : -1; let next = true;
+  return `<ol class="jr">${JOURNEY.map((J, i) => { const d = q >= 0 && J.done(q), now = !d && next; if (!d) next = false;
+    return `<li class="${d ? 'done' : now ? 'now' : ''}"><i>${d ? '✓' : i + 1}</i><b>${J.t}</b><span>${J.w}</span></li>`; }).join('')}</ol>`;
+}
+function journeyCard(first) {
+  const el = $('jcard'); if (!el) return;
+  el.innerHTML = `<div class="ic"><small class="k">${first ? TR('縮小機故障') : TR('還原清單')}</small><h2>${first ? TR('變返大要 5 樣嘢') : TR('仲差咩先變得返大')}</h2>
+    ${first ? TR('<p>部機還原失敗，大家仍然只有 4 厘米高。前拍檔喺牆腳等緊你哋——跟住佢上廚房。</p>') : ''}${journeyHTML()}
+    <p class="x">${first ? TR('暫停選單隨時睇返呢張清單 · ') : ''}${TOUCH ? TR('撳一下就收埋') : TR('撳一下或者等一陣就收埋')}</p></div>`;
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); GUIDE.jT = first ? 11 : 8;
+}
+function journeyOff() { const el = $('jcard'); if (el) el.classList.remove('on'); GUIDE.jT = 0; }
+// (online: out of the machine onto the bench — the moment it sinks in)
+function guideLanded() { if (!NET.on || PORT.resumed) return; setTimeout(() => { if (STATE === 'play' || STATE === 'intro') journeyCard(true); }, 1600); }
+// ---------- the kitchen flyover ----------
+function flabs(on) {
+  for (let i = 0; i < 3; i++) { let el = $('flab' + i); if (!el) { el = document.createElement('div'); el.id = 'flab' + i; el.className = 'flab'; document.body.appendChild(el); } if (!on) el.classList.remove('on'); }
+}
+const FLAB = [['spring', TR('彈簧'), TR('爐頭旁邊')], ['cap', TR('電容'), TR('洗手盆下面個櫃')], ['lens', TR('鏡片'), TR('廁所鏡櫃')]];
+function flabTick(show) {
+  FLAB.forEach(([kind, n, w], i) => { const el = $('flab' + i), P = LIV.parts.find(p => p.kind === kind); if (!el || !P) return;
+    if (!show.includes(i)) { el.classList.remove('on'); return; }
+    if (!el._s) { el._s = 1; el.innerHTML = `<i>${i + 1}</i><b>${n}</b><span>${w}</span>`; }
+    project(V3(P.x, P.y + 4, P.z), el, 0, -6, true); el.classList.add('on'); });
+}
+const FILM_MPKIT = { id: 'mpkit', len: 16.5, mus: .6,
+  begin() { flabs(true); FLAB.forEach((_, i) => { const el = $('flab' + i); if (el) el._s = 0; }); },
+  end() { flabs(false); guideChapterBanner(0); },
+  shots: [
+    // across the kitchen from the dining side: Mom at the stove, the counters, how big it all is
+    { t0: 0, fov: 40, set() { }, run(u) { const k = sstep(0, 6, u); flabTick(u > 1.6 ? [0, 1] : []); return [V3(-276, 119, 200).lerp(V3(-236, 104, 150), k), V3(-10, 70, -170), V3(0, 80, -170)]; } },
+    // lower, along the counters: the stove, the sink cupboard; the bathroom off past them
+    { t0: 6, fov: 44, set() { }, run(u) { const k = sstep(0, 5, u); flabTick([0, 1, 2]); return [V3(-170, 46, -30).lerp(V3(-90, 40, -50), k), V3(-20, 46, -200).lerp(V3(40, 60, -230), k), V3(-30, 40, -200)]; } },
+    // down at their height, by the mouse hole: the team, and the whole kitchen ahead of them
+    { t0: 11.2, fov: 46, set() { }, run(u) { flabTick([]); const k = sstep(0, 5, u), c = V3(-288, 3, -100); return [V3(-246, 8 + k * 3, -72 + k * 4), V3(-300, 6 + k * 4, -104), c]; } }
+  ],
+  ev: [[.5, () => cineSay(TR('縮小機'), TR('警告：還原失敗。所有人仍然只有 4 厘米高。'), '#9fd3ff', 3.4)],
+    [4.2, () => cineSay(TR('縮小機'), TR('還原需要三件零件。'), '#9fd3ff', 2)],
+    [6.4, () => cineSay(TR('縮小機'), TR('① 彈簧：爐頭旁邊。② 電容：洗手盆下面個櫃。③ 鏡片：廁所鏡櫃。'), '#9fd3ff', 4.6)],
+    [11.6, () => cineSay(TR('前拍檔'), TR('太太煮緊晚飯……佢煮完之前搞掂。唔好俾任何人見到你哋。'), '#b5d38a', 4.4)]]
+};
+SC_FILMS.mpkit = FILM_MPKIT;   // (the host plays it for everyone — e41 'film')
+function guideKitchenFilm() {
+  if (!NET.on || NET.client || PRO.skipped) { guideChapterBanner(0); if (NET.on && !NET.client) nsend({ t: 'chb', i: 0 }); return; }
+  nsend({ t: 'film', id: 'mpkit' }); filmPlay(FILM_MPKIT);
+}
+// ---------- each chapter's goal ----------
+function guideChapterBanner(i) {
+  const C = MP_CH[i]; if (!C) return; chapterBanner(C.n, C.t, C.g); GUIDE.ch = i; guideHeader();
+  if (i > 0) setTimeout(() => { if (STATE === 'play') journeyCard(false); }, 7000);
+}
+function guideHeader() {
+  const h = $('quest') && $('quest').querySelector('.qh span'); if (!h) return;
+  const mp = NET.on && QUESTS === MP_QUESTS, C = mp ? MP_CH[mpChOf(quest)] : null;
+  const txt = C ? `${C.n} · ${C.s}` : QUESTS === MP_PRO ? TR('序章 · 上去廚房') : TR('主線'); if (h.textContent !== txt) h.textContent = txt;
+}
+// ---------- 角色卡 ----------
+const ROLE = {
+  dad: [TR('放大或者縮細嘢——連隊友都得'), TR('擋路嘅門擋、太細嘅窿、要墊腳嘅箱；射細隊友鑽窿，射大佢就易俾人見到')],
+  sq: [TR('由高處滑翔落去，仲可以抱住隊友一齊飛'), TR('枱面、雪櫃頂、屋頂之間嘅大距離')],
+  bear: [TR('推得郁重嘢，推人都最大力'), TR('門擋、木箱、監視鏡頭')],
+  cham: [TR('企定唔郁就會變色隱形；伸脷攞遠處嘅細嘢'), TR('大人望過嚟嗰陣、攞唔到嘅零件')],
+  hog: [TR('縮成波衝出去，撞跌擋路嘅嘢'), TR('架上嘅嘢、監視鏡頭、細件障礙物')],
+  rab: [TR('跳到好高；育兒袋袋住幾件道具'), TR('高嘅掣、門扣；放彈簧墊幫隊友上去')],
+  coon: [TR('遠距離彈石仔整聲，引開大人'), TR('大人望住你哋要經過嘅地方')],
+  frog: [TR('熄燈、關電器，大人會行過去睇'), TR('客廳電視、燈掣、插蘇')],
+  bat: [TR('喺枱底倒吊匿埋；回聲睇到牆後面'), TR('搵零件、睇大人喺邊')],
+  tort: [TR('縮殼就唔會俾人見到，隊友可以踩住你上高'), TR('開揚嘅地方、墊腳')],
+  mole: [TR('喺草地同沙鑽落地底，冇人見到'), TR('後園、公園、學校花槽')]
+};
+function roleCard(C) {
+  const el = $('rcard'), R = C && ROLE[C.id]; if (!el || !R) return; const S = C.S;
+  el.innerHTML = TRT`<div class="ic"><div class="rh">${PORTRAITS[C.id] ? `<img alt="" src="${PORTRAITS[C.id]}">` : ''}<div><small class="k">你嘅角色</small><h3>${S.name}<em>${S.role || ''}</em></h3></div></div>
+    <p class="only"><b>只有你：</b>${R[0]}</p><p><b>用喺：</b>${R[1]}</p><p class="how">${S.abil || ''}${TOUCH ? '' : ' · ' + (S.desc || '')}</p></div>`;
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); GUIDE.rT = 9;
+}
+function guidePrep() { setTimeout(() => { if (leader && (STATE === 'play' || STATE === 'intro')) roleCard(leader); }, 2200); }
+// ---------- who the current task calls for ----------
+const NEED_ALIAS = { bear: [TR('熊'), TR('老友')] };
+function guideNeed() {
+  const el = $('qneed'); if (!el) return; const Q = QUESTS && QUESTS[quest], s = Q ? Q.t + ' ' + Q.s : '';
+  const ids = IDS.filter(id => SP[id] && [SP[id].name, ...(NEED_ALIAS[id] || [])].some(n => n && s.includes(n)));
+  const key = ids.join(',') + '|' + ids.map(id => partyName(id)).join(',') + '|' + ids.map(id => !!(chars[id] && party.includes(chars[id]))).join(',');
+  if (key === GUIDE.needK) return; GUIDE.needK = key;
+  if (!ids.length) { el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false;
+  el.innerHTML = TRT`<span class="l">用得着</span>${ids.map(id => { const here = chars[id] && party.includes(chars[id]), who = NET.on && NET.slots[id] ? nameOf(NET.slots[id]) : here ? '' : TR('冇人揀');
+    return `<span class="c${here ? '' : ' off'}">${PORTRAITS[id] ? `<img alt="" src="${PORTRAITS[id]}">` : ''}${SP[id].name}${who ? `<em>${who}</em>` : ''}</span>`; }).join('')}`;
+}
+// ---------- marks where your ability works ----------
+function abSpotsFind(L) {
+  const out = [], fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), add = (p, g, d) => { const dx = p.x - L.pos.x, dz = p.z - L.pos.z; if ((dx * fx + dz * fz) / (Math.hypot(dx, dz) || 1) < -.2) return; out.push({ p, g, d }); };
+  if (L.id === 'dad' || L.id === 'bear') for (const r of resizables) {
+    if (r.gone || !r.c || (L.id === 'bear' && !r.c.push)) continue; const c = r.c, p = V3((c.x0 + c.x1) / 2, c.y1 + 2, (c.z0 + c.z1) / 2);
+    const d = p.distanceTo(L.pos); if (d < 110 && d > 4 && Math.abs(p.y - L.pos.y) < 50) add(p, L.id === 'dad' ? TR('尺') : TR('推'), d);
+  }
+  if (L.id === 'frog') for (const s of CREW.sw) { const d = s.p.distanceTo(L.pos); if (d < 130 && d > 3) add(s.p.clone().add(V3(0, 3, 0)), TR('電'), d); }
+  return out.sort((a, b) => a.d - b.d).slice(0, 2);
+}
+function abSpotsTick(dt) {
+  const L = leader, on = L && STATE === 'play' && !L.frozen && !CINE.on && !(typeof GHOST !== 'undefined' && GHOST.on) && ['dad', 'bear', 'frog'].includes(L.id);
+  if ((GUIDE.spotT -= dt) <= 0) { GUIDE.spotT = .3; GUIDE.spots = on ? abSpotsFind(L) : []; }
+  for (let i = 0; i < 2; i++) {
+    let el = $('abs' + i); if (!el) { el = document.createElement('div'); el.id = 'abs' + i; el.className = 'abspot'; $('hud').appendChild(el); }
+    const S = GUIDE.spots[i]; if (!on || !S) { el.classList.remove('on'); continue; }
+    if (el.textContent !== S.g) el.textContent = S.g; el.style.setProperty('--c', L.S.col || '#f4bb72');
+    const vis = project(S.p, el, 0, 0); el.classList.toggle('on', vis); el.classList.toggle('far', S.d > 70);
+  }
+}
+// ---------- every frame ----------
+function guideTick(dt) {
+  if (LEVEL === 'portal' && !GUIDE.told.prep && STATE === 'play') { GUIDE.told.prep = true; guidePrep(); }
+  if (GUIDE.jT > 0 && (GUIDE.jT -= dt) <= 0) journeyOff();
+  if (GUIDE.rT > 0 && (GUIDE.rT -= dt) <= 0) { const el = $('rcard'); if (el) el.classList.remove('on'); }
+  if (NET.on && QUESTS === MP_QUESTS && STATE === 'play') {   // (reaching a new chapter: its banner and its goal)
+    const ch = mpChOf(quest); if (GUIDE.ch === -1) { GUIDE.ch = ch; } else if (ch > GUIDE.ch) guideChapterBanner(ch);
+  }
+  guideHeader(); guideNeed(); abSpotsTick(dt);
+}
+$('jcard') && $('jcard').addEventListener('pointerdown', journeyOff);
+$('rcard') && $('rcard').addEventListener('pointerdown', () => { $('rcard').classList.remove('on'); GUIDE.rT = 0; });
+
 requestAnimationFrame(frame);
 init().catch(e => { console.error(e); $('err').textContent = TR('載入失敗：') + (e && e.stack || e); });
-if (location.hash === '#dev') window.__VC = () => VC; if (location.hash === '#dev') window.__bn = { JAR, jarInput, jarJail, jarHint, prankGrab, prankRelease, impNote, THREE, knock, PRK, prankShove, prankThrow, prankYell, prankTarget, prankLaunch, IMP, impDeal, impPress, impCard, impCrewDown, LF, lfRoute, lfEligible, protoAll, protoGroup, protoTry, protoReach, TT, teamCallFx, ttPlace, OUT, outLean, WIN, winApply, supportAt, solidAt, PEST, CAGES, pestArrive, pestLeave, cageOpen, BK, zipInput, zipNear, inStore, linePt, get bDoor() { return door; }, ACD, abilCD, LOOSE, looseHeld, useHeld, primaryDown, pouchTakeOut, POUCH, looseInput, get T() { return T; }, CINE, cineStart, cineAt, cineSay, SC, scBell, filmPlay, filmEnd, FILM_RECESS, FILM_ESSAY, FILM_END, MPQ_SCHOOL, MPQ_PARK, scFilm, mpSchoolMarker, say, toast, chapterBanner, emoShow, GHOST, ghostPing, watchCycle, keys, grade, RL, REAL, ST, MAT, HUMANS, humanBody, humanAnim, humanGait, buildHuman, SOLID, POUCH, pouchUse, pouchOpen, pouchClose, PROPS, get party() { return party; }, get cols() { return cols; }, ZONES, ZL, STATIC, get LV() { return LV; }, dayCloudTex, camera, MOLE, moleDig, softAt, switchTo, LP, WARPS, PK, SLIDE, parkLit, moonShade, NLOG, netLogText, nlog, LOBBY, mpSaveLoad, mpApplySave, setMyName, hostFreeze, toyUnfreezeAll, UNSTK, unstuck, unInside, PORT, PRO, PO, portalOut, proSkip, prC, prPad, MP_PRO, WATCH, watchCycle, watchTarget, STICK, EMO, EMOTES, renderSticker, emoKit, emoKitDone, emoBuildAll, TTL, titleSetup, titleEnd, RoomEnvironment, livingGet, RF, RFH, RFG, rfHatch, rfTopAt, rfHip, rfGab, FILM_RIDGE, startRoof, birdSees, birdGrab, RF_NEST, get CPS() { return CPS; }, emoDo, emoShow, emoOpen, emoClose, UPS, humanFloor, roomOf, navNearest, ACTS, roomSteps, brainIncident, react, agentRoom, OLDB, YS, AGB, GS, camPowered, doorOpen, mpChecklist, HB, HX, hxSet, hxNear, navPath, NAVN, KM, KID, LIV, scene, THREE, MUS, ARR, BANK, AU, SET, toyFreeze, useProto, TAKE, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, ST, pressButton, LANES, pause, garageHear, TEST, testWarp, WARPS, testAll, startChapter2, NC, batPing, tortShell, crewJoin, hideK, startGame, startChapter, openChapters, step: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); return window.__bn.info(); }, press: c => { pressed[c] = true; }, respawn, batteries, applyQ, chars, party, cam, mom, startMomVisit, switchTo, setQuest, resizables, renderer, keys, get crackBox() { return crackBox; }, get leader() { return leader; }, get STK() { return STK; }, NET, mpConnect, mpPick, mpStartGame, get world() { return { quest, cp, PROTO, LEVEL }; }, TOY, toyFreeze, chamTongue, sqCarry, sqScout, get tongueAim() { return tongueAim; }, SCOUT, joinCham, IDS, roomFor, sizeNotice, useProto, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, VIALS, CRUMBS, stackPress, stackSolve, isBase, bearShove, pushTarget, loadLevel, get LEVEL() { return LEVEL; }, KS, KM, CAT, KID, joinGecko, get cp() { return cp; }, get state() { return STATE; }, set state(v) { STATE = v; }, get meter() { return meter; }, set meter(v) { meter = v; }, get quest() { return quest; }, pauseNow: () => pause(), UNL, unlockKey, openRoster, isUnlocked, buildPartyHUD, hogRoll, coonThrow, frogSwitch, inDark, pebN: () => CREW.peb.length, CREW, get W() { return { ZONES, ZL, BO, HO, LIV, LP, WC, NPCW, enterZone, zoneAt, applyResize, LEVELS, colsNear, cols, crackBox, END_TXT, GS, YS, DECK, GY, WC, ventOpen, latchOpen, mpMarker, zoneFloor, KS }; }, info: () => ({ fps: $('fps').textContent, state: STATE, lv: LEVEL, pos: leader && leader.pos.toArray().map(v => +v.toFixed(2)), st: leader && leader.state, climbing: leader && !!leader.climbing, mom: mom.mode, meter: +meter.toFixed(2), quest, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
+if (location.hash === '#dev') window.__VC = () => VC; if (location.hash === '#dev') window.__bn = { impEnd, PRO, setQuest, GUIDE, MP_CH, mpChOf, journeyCard, roleCard, guideKitchenFilm, FILM_MPKIT, abSpotsFind, JAR, jarInput, jarJail, jarHint, prankGrab, prankRelease, impNote, THREE, knock, PRK, prankShove, prankThrow, prankYell, prankTarget, prankLaunch, IMP, impDeal, impPress, impCard, impCrewDown, LF, lfRoute, lfEligible, protoAll, protoGroup, protoTry, protoReach, TT, teamCallFx, ttPlace, OUT, outLean, WIN, winApply, supportAt, solidAt, PEST, CAGES, pestArrive, pestLeave, cageOpen, BK, zipInput, zipNear, inStore, linePt, get bDoor() { return door; }, ACD, abilCD, LOOSE, looseHeld, useHeld, primaryDown, pouchTakeOut, POUCH, looseInput, get T() { return T; }, CINE, cineStart, cineAt, cineSay, SC, scBell, filmPlay, filmEnd, FILM_RECESS, FILM_ESSAY, FILM_END, MPQ_SCHOOL, MPQ_PARK, scFilm, mpSchoolMarker, say, toast, chapterBanner, emoShow, GHOST, ghostPing, watchCycle, keys, grade, RL, REAL, ST, MAT, HUMANS, humanBody, humanAnim, humanGait, buildHuman, SOLID, POUCH, pouchUse, pouchOpen, pouchClose, PROPS, get party() { return party; }, get cols() { return cols; }, ZONES, ZL, STATIC, get LV() { return LV; }, dayCloudTex, camera, MOLE, moleDig, softAt, switchTo, LP, WARPS, PK, SLIDE, parkLit, moonShade, NLOG, netLogText, nlog, LOBBY, mpSaveLoad, mpApplySave, setMyName, hostFreeze, toyUnfreezeAll, UNSTK, unstuck, unInside, PORT, PRO, PO, portalOut, proSkip, prC, prPad, MP_PRO, WATCH, watchCycle, watchTarget, STICK, EMO, EMOTES, renderSticker, emoKit, emoKitDone, emoBuildAll, TTL, titleSetup, titleEnd, RoomEnvironment, livingGet, RF, RFH, RFG, rfHatch, rfTopAt, rfHip, rfGab, FILM_RIDGE, startRoof, birdSees, birdGrab, RF_NEST, get CPS() { return CPS; }, emoDo, emoShow, emoOpen, emoClose, UPS, humanFloor, roomOf, navNearest, ACTS, roomSteps, brainIncident, react, agentRoom, OLDB, YS, AGB, GS, camPowered, doorOpen, mpChecklist, HB, HX, hxSet, hxNear, navPath, NAVN, KM, KID, LIV, scene, THREE, MUS, ARR, BANK, AU, SET, toyFreeze, useProto, TAKE, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, ST, pressButton, LANES, pause, garageHear, TEST, testWarp, WARPS, testAll, startChapter2, NC, batPing, tortShell, crewJoin, hideK, startGame, startChapter, openChapters, step: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); return window.__bn.info(); }, press: c => { pressed[c] = true; }, respawn, batteries, applyQ, chars, party, cam, mom, startMomVisit, switchTo, setQuest, resizables, renderer, keys, get crackBox() { return crackBox; }, get leader() { return leader; }, get STK() { return STK; }, NET, mpConnect, mpPick, mpStartGame, get world() { return { quest, cp, PROTO, LEVEL }; }, TOY, toyFreeze, chamTongue, sqCarry, sqScout, get tongueAim() { return tongueAim; }, SCOUT, joinCham, IDS, roomFor, sizeNotice, useProto, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, VIALS, CRUMBS, stackPress, stackSolve, isBase, bearShove, pushTarget, loadLevel, get LEVEL() { return LEVEL; }, KS, KM, CAT, KID, joinGecko, get cp() { return cp; }, get state() { return STATE; }, set state(v) { STATE = v; }, get meter() { return meter; }, set meter(v) { meter = v; }, get quest() { return quest; }, pauseNow: () => pause(), UNL, unlockKey, openRoster, isUnlocked, buildPartyHUD, hogRoll, coonThrow, frogSwitch, inDark, pebN: () => CREW.peb.length, CREW, get W() { return { ZONES, ZL, BO, HO, LIV, LP, WC, NPCW, enterZone, zoneAt, applyResize, LEVELS, colsNear, cols, crackBox, END_TXT, GS, YS, DECK, GY, WC, ventOpen, latchOpen, mpMarker, zoneFloor, KS }; }, info: () => ({ fps: $('fps').textContent, state: STATE, lv: LEVEL, pos: leader && leader.pos.toArray().map(v => +v.toFixed(2)), st: leader && leader.state, climbing: leader && !!leader.climbing, mom: mom.mode, meter: +meter.toFixed(2), quest, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
 
 </script>
 </body>

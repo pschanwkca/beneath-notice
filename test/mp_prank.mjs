@@ -50,7 +50,7 @@ await wait(1500);
 // B throws a pea at A
 await tp(A, 100, 0.6, 40); await tp(B, 100, 0.6, 0, 0); await wait(1200); await tp(A, 100, 0.6, 40);
 await ev(B, id => { const b = window.__bn, A = b.chars[id], L = b.leader; b.prankLaunch(new b.THREE.Vector3(L.pos.x, L.pos.y + 4, L.pos.z + 2), new b.THREE.Vector3(A.pos.x, A.pos.y + 2, A.pos.z), .45, 0, 'tst1', L.id, true); }, aId);
-log('A hit', await until(A, () => window.__bn.leader.tumble > 0, 4000), await ev(A, () => document.getElementById('toast').textContent));
+await B.bringToFront(); log('A hit', await until(A, () => window.__bn.leader.tumble > 0, 12000), await ev(A, () => document.getElementById('toast').textContent));
 await wait(1500);
 // B shouts: A sees the bubble; A's Mom (the host's) hears it
 const km0 = await ev(A, () => window.__bn.KM.mode);

@@ -119,9 +119,10 @@ function unChip() {
 $('unstk').addEventListener('click', e => { e.stopPropagation(); if (TOUCH || !locked) unstuck('key'); });
 // the pause menu
 function unPauseRefresh() {
-  $('pauseMate').hidden = !NET.on;
+  $('pauseMate').hidden = !NET.on; $('pauseJourney').hidden = !(NET.on && QUESTS === MP_QUESTS);
   $('pauseStk').hidden = !UNSTK.last; $('pauseStkT').textContent = UNSTK.last;
 }
+$('pauseJourney').addEventListener('click', () => { resume(); setTimeout(() => journeyCard(false), 80); });
 $('pauseStuck').addEventListener('click', () => { resume(); setTimeout(() => unstuck('key'), 60); });
 $('pauseMate').addEventListener('click', () => { resume(); setTimeout(() => unstuck('mate'), 60); });
 $('pauseStkC').addEventListener('click', () => {

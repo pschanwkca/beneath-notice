@@ -1,0 +1,4 @@
+[{"eval": "(async()=>{ const b=window.__bn; window.__NODET=true; document.getElementById('chaps').hidden=true; await b.startChapter2(); for(let i=0;i<160 && b.state!=='play';i++) await new Promise(r=>setTimeout(r,250)); b.step(10); document.documentElement.classList.add('net'); b.chapterBanner('第一章','屋企','喺太太煮好晚飯之前，搵齊三件零件同遙控器電池，再由車房狗門走出後園'); window.__NR=false; return [b.LEVEL, getComputedStyle(document.getElementById('chap')).top]; })()"},
+ {"wait": 2500},
+ {"shot": "banner_pos"}
+]

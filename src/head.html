@@ -199,6 +199,58 @@ html.touch .bat .pk{display:none}
 .pm.toy small{color:#5ff2e6}
 .mk{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;opacity:0;transition:opacity .3s}
 .mk.on{opacity:1}
+/* the guide: a chapter's goal under its banner, the 還原清單, the 角色卡, the flyover's labels, "用得着" on the quest card, ability marks */
+.chap .goal{text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere;max-width:min(560px,82vw);margin:12px auto 0;font:500 15px/1.55 "Noto Sans TC";color:var(--ink);letter-spacing:.02em}
+.chap .goal:empty,.chap.room .goal{display:none}
+#jcard{position:fixed;inset:0;z-index:69;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse at center,rgba(0,0,0,.32),transparent 70%)}
+#jcard.on{opacity:1;pointer-events:auto}
+#jcard .ic{width:min(420px,88vw);padding:22px 26px 16px;border-radius:22px;background:radial-gradient(120% 70% at 100% 0%,rgba(244,187,114,.13),transparent 60%),linear-gradient(160deg,rgba(26,30,38,.95),rgba(12,14,20,.97));border:1px solid rgba(245,240,230,.14);box-shadow:0 24px 70px rgba(0,0,0,.55);transform:translateY(12px) scale(.97);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+#jcard.on .ic{transform:none}
+@media (max-height:520px){#jcard .ic{width:min(400px,60vw);padding:14px 20px 10px;border-radius:18px}#jcard h2{font-size:21px;margin:3px 0 4px}#jcard p{font-size:12px;line-height:1.5}.jr{margin:6px 0 2px}.jr li{padding:3px 0;gap:10px}.jr li i{width:22px;height:22px;font-size:10.5px}.jr::before{left:10px;top:14px;bottom:14px}.jr li b{font-size:13.5px}.jr li span{font-size:11.5px}#jcard .x{margin-top:5px;font-size:10.5px}}
+#jcard .k{display:block;font:600 11px "Fredoka","Noto Sans TC";letter-spacing:.22em;color:var(--amber)}
+#jcard h2{margin:6px 0 8px;font:800 28px/1.15 "Noto Sans TC";color:var(--ink)}
+#jcard p{margin:0 0 4px;color:#d8d2c6;font:400 13.5px/1.6 "Noto Sans TC"}
+#jcard .x{margin-top:10px;font-size:11px;color:rgba(245,240,230,.38)}
+.jr{list-style:none;margin:12px 0 4px;padding:0;position:relative}
+.jr::before{content:'';position:absolute;left:13px;top:18px;bottom:18px;width:2px;border-radius:2px;background:linear-gradient(rgba(244,187,114,.75),rgba(244,187,114,.12))}
+.jr li{position:relative;display:flex;align-items:center;gap:12px;padding:6px 0}
+.jr li i{flex:none;position:relative;z-index:1;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 12px "Fredoka";font-style:normal;color:rgba(245,240,230,.6);background:#121620;border:1.5px solid rgba(245,240,230,.24)}
+.jr li b{font:700 15px "Noto Sans TC";color:var(--ink)}
+.jr li span{margin-left:auto;font:500 12.5px "Noto Sans TC";color:var(--dim)}
+.jr li.done i{background:var(--amber);border-color:var(--amber);color:#1a1208}
+.jr li.done b{color:rgba(245,240,230,.5);text-decoration:line-through;text-decoration-color:rgba(244,187,114,.55)}
+.jr li.now i{border-color:var(--amber);color:var(--amber);box-shadow:0 0 0 4px rgba(244,187,114,.15)}
+.jr li.now b{color:var(--amber)}
+#rcard{position:fixed;right:28px;top:50%;z-index:68;width:min(340px,84vw);pointer-events:none;opacity:0;transform:translate(14px,-50%);transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1)}
+#rcard.on{opacity:1;transform:translate(0,-50%);pointer-events:auto}
+#rcard .ic{padding:16px 18px 13px;border-radius:18px;background:linear-gradient(160deg,rgba(26,30,38,.94),rgba(12,14,20,.96));border:1px solid rgba(245,240,230,.14);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+#rcard .rh{display:flex;align-items:center;gap:12px;margin-bottom:11px}
+#rcard .rh img{width:52px;height:52px;border-radius:50%;border:2px solid var(--amber);object-fit:cover;background:#0d1117}
+#rcard .k{display:block;font:600 10.5px "Fredoka","Noto Sans TC";letter-spacing:.22em;color:var(--dim)}
+#rcard h3{margin:3px 0 0;font:800 22px/1.1 "Noto Sans TC";color:var(--ink)}
+#rcard h3 em{margin-left:8px;font:500 12px "Noto Sans TC";font-style:normal;color:var(--dim)}
+#rcard p{margin:0 0 6px;font:400 13.5px/1.55 "Noto Sans TC";color:#d8d2c6}
+#rcard p b{color:var(--amber);font-weight:700}
+#rcard p.only{font-size:14.5px;color:var(--ink)}
+#rcard .how{margin:10px 0 0;padding-top:9px;border-top:1px solid rgba(245,240,230,.1);font-size:12px;color:var(--dim)}
+html.touch #rcard{right:auto;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,10px)}
+html.touch #rcard.on{transform:translate(-50%,0)}
+.flab{position:fixed;left:0;top:0;z-index:80;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;background:rgba(12,14,20,.74);border:1px solid rgba(244,187,114,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transform:translate(-50%,-100%);opacity:0;transition:opacity .35s;pointer-events:none;white-space:nowrap}
+.flab.on{opacity:1}
+.flab i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--amber);color:#1a1208;font:700 12px "Fredoka";font-style:normal}
+.flab b{font:700 14px "Noto Sans TC";color:var(--ink)}
+.flab span{font:500 12px "Noto Sans TC";color:var(--dim)}
+.flab::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:14px;background:linear-gradient(rgba(244,187,114,.75),transparent)}
+.qneed{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}
+.qneed[hidden]{display:none}
+.qneed .l{margin-right:2px;font:600 11px "Noto Sans TC";color:var(--dim)}
+.qneed .c{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 2px;border-radius:999px;background:rgba(245,240,230,.07);border:1px solid rgba(245,240,230,.14);font:600 11.5px "Noto Sans TC";color:var(--ink)}
+.qneed .c img{width:18px;height:18px;border-radius:50%;object-fit:cover}
+.qneed .c em{font-style:normal;font-weight:500;color:var(--cyan)}
+.qneed .c.off{opacity:.5}
+html.touch .qneed{margin-top:5px}html.touch .qneed .l{display:none}html.touch .q:not(.open) #qneed{display:none}
+.abspot{position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;transform:translate(-50%,-50%);font:700 11px "Noto Sans TC";color:#fff;background:rgba(12,14,20,.55);border:1.5px solid var(--c);box-shadow:0 0 10px var(--c);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
+.abspot.on{opacity:.92}.abspot.on.far{opacity:.5;transform:translate(-50%,-50%) scale(.85)}
 /* 惡搞: the shout bubble (a comic burst over the head) and the phone's 惡搞 button */
 .ybub{position:absolute;left:0;top:0;transform:translate(-50%,-100%);pointer-events:none;opacity:0;transition:opacity .18s;filter:drop-shadow(1.6px 0 0 #17131a) drop-shadow(-1.6px 0 0 #17131a) drop-shadow(0 1.6px 0 #17131a) drop-shadow(0 -1.6px 0 #17131a) drop-shadow(0 4px 8px rgba(0,0,0,.35))}
 .ybub.on{opacity:1}
@@ -393,7 +445,8 @@ html.touch .csub{font-size:15px}
 .chap .logo{font-size:clamp(28px,4vw,46px);margin-top:6px}
 .chap i{display:block;width:72px;height:1px;margin:14px auto 0;background:linear-gradient(90deg,transparent,var(--amber),transparent)}
 /* online: a smaller, quieter place name (teammates are talking and moving — it shouldn't sit across the screen) */
-.net .chap{top:15%}
+.net .chap{top:max(15%,140px)}
+html.touch .chap .goal{max-width:min(440px,54vw);font-size:13px;margin-top:8px}
 .net .chap .zh{font-size:11px;letter-spacing:.3em}
 .net .chap .logo{font-size:clamp(17px,2.1vw,23px);margin-top:4px}
 .net .chap i{width:48px;margin-top:9px}
@@ -714,7 +767,7 @@ html.touch body:has(.unl.on) .chap{top:calc(10px + 74px + env(safe-area-inset-to
 html.touch .chap .logo{font-size:clamp(22px,4.6vw,34px)}
 html.touch .chap .zh{font-size:11px;margin-top:0}
 html.touch .chap i{margin-top:9px;width:54px}
-html.net.touch .chap{top:18%}html.net.touch .chap .logo{font-size:clamp(16px,3vw,21px)}html.net.touch .chap .zh{font-size:10px}
+html.net.touch .chap{top:max(22%,100px)}html.net.touch .chap .logo{font-size:clamp(16px,3vw,21px)}html.net.touch .chap .zh{font-size:10px}
 /* subtitles and hints: low, between the joystick and the buttons, and narrow enough to stay there */
 html.touch .sub{left:47%;bottom:calc(36px + env(safe-area-inset-bottom));max-width:min(440px,44vw);font-size:14px;line-height:1.42}
 html.touch .sub b{font-size:10.5px;margin-bottom:1px}
@@ -946,6 +999,8 @@ html.touch .chap.room .logo{font-size:13px}
 <div id="xtag" class="xtag" hidden></div>
 <div id="pflash" class="pflash" aria-hidden="true"></div>
 <div id="impCard" aria-live="polite"></div>
+<div id="jcard" aria-live="polite"></div>
+<div id="rcard" aria-live="polite"></div>
 <div id="hud" class="hud off">
   <div id="mpChip" class="mpchip" hidden></div>
   <div id="netbar" class="netbar" hidden></div>
@@ -956,6 +1011,7 @@ html.touch .chap.room .logo{font-size:13px}
     <div class="qh"><i></i><span>主線</span></div>
     <div id="qt">離開工作枱</div>
     <div id="qs">找路下到地面</div>
+    <div class="qneed" id="qneed" hidden></div>
     <div class="qck" id="qck" hidden></div>
     <div class="bat" id="batw">鈕扣電池 <b id="batn">0</b><b id="batt">/3</b></div>
     <div class="bat proto" id="protw" style="display:none"><i class="vial"></i>Prototype <b id="protn">0</b> <span class="pk">R 使用</span></div>
@@ -997,7 +1053,7 @@ html.touch .chap.room .logo{font-size:13px}
 
 <div id="rot"><div><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="52" rx="5" fill="none" stroke="#f5f0e6" stroke-width="3"/><circle cx="32" cy="51" r="2.5" fill="#f5f0e6"/></svg><div style="font-weight:700;font-size:18px">把手機轉成橫向</div><p style="color:var(--dim);font-size:14px;margin:6px 0 0">BENEATH NOTICE 只支援橫屏遊玩</p></div></div>
 
-<div class="chap" id="chap" aria-live="polite"><div class="zh" id="chapA"></div><div class="logo" id="chapB"></div><i></i></div>
+<div class="chap" id="chap" aria-live="polite"><div class="zh" id="chapA"></div><div class="logo" id="chapB"></div><i></i><div class="goal" id="chapG"></div></div>
 <div class="cineov" id="cine" hidden><div class="cbar"></div><div class="cbar b"></div><div class="cfade" id="cineFade"></div><div class="cflash" id="cineFlash"></div><div class="csub" id="cineSub"><b id="cineSubN"></b><span id="cineSubT"></span></div><div class="ctitle" id="cineTitle"><div><div class="logo">BENEATH <span>NOTICE</span></div><div class="zh">視線之下</div></div></div><button class="cskip" id="cineSkip">跳過 ›</button></div>
 <div class="lvl" id="lvl" hidden><div><div class="zh" id="lvlA"></div><div class="logo" id="lvlB" style="font-size:clamp(34px,5vw,60px);margin-top:8px"></div></div></div>
 
@@ -1083,6 +1139,7 @@ html.touch .chap.room .logo{font-size:13px}
       <div class="mpr-row3">
         <label class="mpname"><span>你的名字</span><input id="mpName2" maxlength="10" placeholder="輸入名字" autocomplete="nickname" spellcheck="false"></label>
         <div class="mpsave" id="mpSave" hidden><span>起點</span><div class="sel" id="mpSaveSel" role="group" aria-label="起點"><button data-s="new">由頭開始</button><button data-s="cont" class="on">繼續上次進度</button></div><small id="mpSaveTxt"></small></div>
+        <div class="mpsave" id="mpMode" hidden><span>模式</span><div class="sel" id="mpModeSel" role="group" aria-label="模式"><button data-m="imp" class="on">內鬼局</button><button data-m="coop">純合作</button></div><small id="mpModeTxt"></small></div>
         <div class="mpmsg"><div id="mpStatus" class="mpstatus">連線中…</div><div id="mpErr" class="mperr"></div></div>
         <button id="mpStart" disabled>開始</button>
       </div>
@@ -1118,6 +1175,7 @@ html.touch .chap.room .logo{font-size:13px}
     <div class="pmenu">
       <button class="ghost" id="pauseRoster"><b>角色</b><small id="pauseRosterN">已解鎖角色</small></button>
       <button class="ghost" id="pauseHelp"><b>操作說明</b><small>按鍵和每隻角色的能力</small></button>
+      <button class="ghost" id="pauseJourney" hidden><b>還原清單</b><small>變返大仲差咩、喺邊</small></button>
       <button class="ghost" id="pauseStuck"><b>我卡住了</b><small>送回剛才站得穩的位置（長按 K 也可以）</small></button>
       <button class="ghost" id="pauseMate" hidden><b>去隊友身邊</b><small>直接出現在最近的隊友旁邊</small></button>
       <button class="ghost" id="pauseCp"><b>回到存檔點</b><small>卡住了？由最近的存檔點再來</small></button>

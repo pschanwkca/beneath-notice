@@ -12,7 +12,7 @@
 //  Transport: Trystero (WebRTC, signalling over public Nostr relays).
 //  Add ?net=local to the URL to use a BroadcastChannel instead (two tabs, same computer).
 // =====================================================================
-const NET = { on: false, host: false, client: false, me: '', hostId: '', code: '', tx: null, slots: { dad: null, sq: null, bear: null, cham: null }, peers: [], my: null, sendT: 0, worldT: 0, started: false, pend: {}, seenT: 0, npc: null, joinTimer: 0, order: [] };
+const NET = { impOn: true, on: false, host: false, client: false, me: '', hostId: '', code: '', tx: null, slots: { dad: null, sq: null, bear: null, cham: null }, peers: [], my: null, sendT: 0, worldT: 0, started: false, pend: {}, seenT: 0, npc: null, joinTimer: 0, order: [] };
 const APP_ID = 'pschanwkca/beneath-notice/coop-v1';
 // Players connect straight to each other over their own internet (no relay server in between).
 // The public STUN servers only help each player find their own address so most home networks can link up.
@@ -65,7 +65,7 @@ function mpLink() { return location.origin + location.pathname + '?room=' + NET.
 function mpConnect(code, host) {
   NET.code = code; NET.host = host; NET.client = !host; NET.slots = { dad: null, sq: null, bear: null, cham: null }; NET.peers = []; NET.hostId = ''; NET.order = [];
   $('mpHome').hidden = true; $('mpRoom').hidden = false; $('mp').classList.add('inroom'); $('mpRoomCode').textContent = code; $('mpStart').hidden = !host; $('mpErr').textContent = '';
-  NET.names = {}; const sv = host ? mpSaveLoad() : null; NET.save = sv; NET.useSave = !!sv; $('mpSave').hidden = !sv; if (sv) { $('mpSaveTxt').textContent = mpSaveWhere(sv); mpSaveSel(); }
+  NET.names = {}; const sv = host ? mpSaveLoad() : null; NET.save = sv; NET.useSave = !!sv; $('mpSave').hidden = !sv; if (sv) { $('mpSaveTxt').textContent = mpSaveWhere(sv); mpSaveSel(); } $('mpMode').hidden = !host; mpModeSel();
   try { history.replaceState(null, '', mpLink()); } catch (e) { }
   mpStatus(host ? '房間已開好。把房號或連結傳給朋友，然後各自揀角色。' : '正在尋找房間……');
   nlog((host ? '開房 ' : '加入房間 ') + code + (LOCALNET ? '（本機測試）' : ''));
@@ -127,7 +127,10 @@ function mpLeave() { vcCloseAll(); try { NET.tx && NET.tx.leave(); } catch (e) {
 function updChip() { const el = $('mpChip'); if (!NET.on) { el.hidden = true; return; } el.hidden = false; const n = 1 + NET.peers.length; el.innerHTML = `<i></i>房號 <b>${NET.code}</b> · ${n} 位玩家<span class="vcmic"></span>`; vcUI(); }
 
 // ---------- starting ----------
-function mpStartGame() { if (!NET.host || $('mpStart').disabled) return; nlog('開始遊戲（' + (1 + NET.peers.length) + ' 人' + (NET.useSave ? '，繼續上次進度' : '') + '）'); NET.started = true; NET.resume = NET.useSave ? NET.save : null; nsend({ t: 'start', slots: NET.slots, order: NET.order, names: NET.names, res: NET.resume }); netBegin(); }
+function mpStartGame() { if (!NET.host || $('mpStart').disabled) return; nlog('開始遊戲（' + (1 + NET.peers.length) + ' 人' + (NET.useSave ? '，繼續上次進度' : '') + '）'); NET.started = true; NET.resume = NET.useSave ? NET.save : null; nsend({ t: 'start', slots: NET.slots, order: NET.order, names: NET.names, res: NET.resume, imp: NET.impOn ? 1 : 0 }); netBegin(); }
+// the host picks: 內鬼局 (impostors dealt in secret from 4 players) or 純合作 (just the crew) — e51_imp
+function mpModeSel() { $('mpModeSel').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.m === 'imp') === NET.impOn)); $('mpModeTxt').textContent = NET.impOn ? '4 人以上會秘密抽內鬼' : '冇內鬼，一齊打爆機'; }
+$('mpModeSel').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { NET.impOn = b.dataset.m === 'imp'; mpModeSel(); }));
 function mpSaveSel() { $('mpSaveSel').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.s === 'cont') === NET.useSave)); }
 $('mpSaveSel').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { NET.useSave = b.dataset.s === 'cont'; mpSaveSel(); }));
 function netBegin() {
@@ -316,7 +319,7 @@ function netMsg(d, from) {
     case 'pick': if (NET.host) { if (!NET.started) hostPick(from, d.id); else hostAssignLate(from, d.id, false); } break;
     case 'slot': if (NET.on && !NET.host) { NET.slots[d.id] = d.peer; NET.order = d.order; const C = chars[d.id]; C.baseOwner = d.peer; C.owner = d.own[d.id]; refreshPartyHUD(); updChip(); } break;
     case 'late': if (!NET.host && !NET.on) { NET.slots = d.slots; NET.order = d.order; NET.names = d.names || NET.names || {}; NET.late = d; netBegin(); loadLevel(d.lv); } break;
-    case 'start': if (!NET.host && !NET.started) { NET.slots = d.slots; NET.order = d.order || NET.order; NET.names = d.names || NET.names || {}; NET.resume = d.res || null; netBegin(); } break;
+    case 'start': if (!NET.host && !NET.started) { NET.impOn = d.imp !== 0; NET.slots = d.slots; NET.order = d.order || NET.order; NET.names = d.names || NET.names || {}; NET.resume = d.res || null; netBegin(); } break;
     case 'name': if (NET.host) hostName(from, d.n); break;
     case 'names': if (!NET.host) { NET.names = d.names || {}; refreshPartyHUD(); } break;
     case 'p': if (NET.on) netRecvChars(d, from); break;
@@ -330,6 +333,7 @@ function netMsg(d, from) {
     case 'call': if (NET.on) teamCallFx(d.id, false); break;
     case 'end': if (NET.on && !NET.host && STATE === 'play') { if (d.e) END_TXT = d.e; STATE = 'end'; endT = 0; } break;
     case 'ban': if (d.a) chapterBanner(d.a, d.b); else roomBanner(d.b); break;
+    case 'chb': guideChapterBanner(d.i); break;
     case 'xbtn': if (NET.host) pressButton(null); break;
     case 'drg': if (NET.host) { const r = resizables[d.i]; if (r && !r.gone) dragTo(r, d.x, d.z); } break;
     case 'fail': if (NET.on && !NET.host) { cp = d.cp; fail(); } break;

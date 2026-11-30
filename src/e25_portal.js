@@ -174,7 +174,7 @@ const EXIT_SX = [0, -3.5, 3.5, -6, 6, -1.8, 1.8, 0], EXIT_LX = [0, -6, 6, -11, 1
 function portalLand() {
   if (NET.on && NET.resume && !PORT.resumed) { PORT.resumed = true; portalResumeLand(NET.resume); return; }
   const mx = machine.x, mz = machine.z, my = machine.y - 22;   // the machine's ring stands on the bench
-  enterZone('basement', true); LP.snap = true; unstkReset();
+  enterZone('basement', true); LP.snap = true; unstkReset(); guideLanded();
   party.forEach(C => {
     if (!mine(C)) return; const i = slotOf(C), k = i % 8;
     const dx = i >= 8 ? 2.4 : 0, from = V3(mx + EXIT_SX[k] + dx, my + 7.4, mz - .6), to = V3(mx + EXIT_LX[k] + dx, my, mz + EXIT_LZ[k] + (i >= 8 ? 4 : 0));
@@ -257,7 +257,7 @@ function mpProTick(dt) {
 }
 function proEnd() {
   PRO.on = false; QUESTS = MP_QUESTS; LEVELS.kitchen.quests = MP_QUESTS; CPS = MP_CPS; cp = 0; setQuest(0);
-  chapterBanner('第一章', '屋企'); nsend({ t: 'ban', a: '第一章', b: '屋企' });
+  guideKitchenFilm();   // (into the kitchen: where the three parts are, then the chapter's goal — e54_guide)
   if (NET.host) IMP.dealT = 1;   // (out of the prep area: the roles are dealt — e51_imp)
 }
 function proSend(w) { w.pro = [PRO.on ? 1 : 0, PORT.rdy, PORT.tot, Math.round(PORT.cd * 10), PORT.out]; }
@@ -274,5 +274,5 @@ function proSkip() {
   const P = [[-288, 0, -100], [-294, 0, -96], [-294, 0, -104], [-300, 0, -92], [-300, 0, -108], [-282, 0, -94], [-282, 0, -106], [-276, 0, -100]];
   party.forEach(C => { if (!mine(C)) return; C.ptw = null; C.pos.set(...P[slotOf(C) % 8]); C.vel.set(0, 0, 0); C.grounded = false; C.queue = []; if (C.disp) C.disp.copy(C.pos); });
   PORT.pend = 0; trail = []; if (leader) cam.tgt.copy(leader.pos); LP.snap = true; if (STATE === 'intro') STATE = 'play';
-  if (!NET.client && PRO.on) proEnd();
+  PRO.skipped = true; if (!NET.client && PRO.on) proEnd();
 }

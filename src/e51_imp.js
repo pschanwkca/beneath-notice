@@ -10,6 +10,9 @@
 //      whoever lives there over to look (the noise ring shows where — and who was standing there).
 //  · Three secret jobs from the ex-partner: pocket 2 Prototypes, get 2 teammates turned into toys,
 //    shove or hit teammates 4 times. All three done → the impostors win the round.
+//  · Safeguards, so a game can always be finished: whatever was stolen comes back when a round ends;
+//    wiped twice in the same stretch → no impostors till you're past it (前拍檔放過你哋); none at the
+//    school, the last chapter; and the host can pick 純合作 in the lobby (no impostors at all).
 //  · The impostors also win when every other player is a toy. The crew wins the round when they reach the
 //    next chapter (the park, the school) or lock every impostor in a glass jar (e53_jar). Either way the
 //    roles are shown with a few awards (神探, 最佳演員, 冤枉王…), and after a few seconds dealt again.
@@ -21,7 +24,9 @@ function impCount(n) { if (window.__IMPN !== undefined) return window.__IMPN; re
 function impPlayers() { return IDS.filter(id => NET.slots[id]); }
 // ---------- the host deals ----------
 function impDeal() {
-  if (!NET.on || !NET.host) return;
+  if (!NET.on || !NET.host || !NET.impOn) return;
+  if (IMP.pauseCp !== null && IMP.pauseCp !== undefined && cp === IMP.pauseCp) return;   // (mercy: not on this stretch again)
+  if (quest >= MPQ_SCHOOL) { if (!IMP.lastTold) { IMP.lastTold = 1; const x = '最後一章：大家齊心，冇內鬼'; nsend({ t: 'toast', x, d: 3.2 }); toast(x, 3.2); } return; }
   const ps = impPlayers(), k = Math.min(impCount(ps.length), Math.max(0, ps.length - 1));
   const sh = ps.slice(); for (let i = sh.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sh[i], sh[j]] = [sh[j], sh[i]]; }
   IMP.host = sh.slice(0, k); IMP.stash = {}; IMP.round++; IMP.lastQ = quest; IMP.dealT = 0; IMP.st = {}; IMP.task = { s: 0, y: 0, p: 0 }; IMP.caught = []; IMP.catcher = null;
@@ -58,7 +63,7 @@ function impCard(kind, d) {
     const why = { wipe: '全隊變晒玩具', tasks: '前拍檔嘅三件事做完咗', chapter: '去到下一章', caught: '捉晒內鬼' }[d.why] || (d.w === 'imp' ? '全隊變晒玩具' : '去到下一章');
     const aw = (d.aw || []).map(([t, id]) => `<span><b>${impAwardName(t)}</b>${impName(id)}</span>`).join('');
     h = `<small class="k">${why}</small><h2>${d.w === 'imp' ? '內鬼贏咗' : '隊員贏咗'}</h2>
-      <p>內鬼係：<b>${names || '——'}</b></p>${st ? `<p>佢哋一共偷咗 <b>${st} 支</b> Prototype。</p>` : ''}
+      <p>內鬼係：<b>${names || '——'}</b></p>${st ? `<p>佢哋偷咗嘅 <b>${st} 支</b> Prototype 已經還返隊伍。</p>` : ''}
       ${aw ? `<div class="aw">${aw}</div>` : ''}
       <p class="x">幾秒後重新抽內鬼</p>`;
   }
@@ -70,6 +75,9 @@ function impCardOff() { const el = $('impCard'); if (el) el.classList.remove('on
 function impEnd(w, why) {
   if (!NET.host || !IMP.host.length) return;
   const st = Object.values(IMP.stash).reduce((a, b) => a + b, 0), d = { t: 'impEnd', w, why: why || (w === 'imp' ? 'wipe' : 'chapter'), ids: IMP.host, st, aw: impAwards(w) };
+  if (st) { PROTO += st; IMP.stash = {}; }   // (whatever was stolen comes back to the team, caught or not)
+  if (d.why === 'wipe') { IMP.wipes = IMP.wipes || {}; IMP.wipes[cp] = (IMP.wipes[cp] || 0) + 1;   // (wiped twice on the same stretch: no impostors till it's behind you)
+    if (IMP.wipes[cp] >= 2) { IMP.pauseCp = cp; setTimeout(() => { const x = '前拍檔今次放過你哋——呢段冇內鬼，行過咗先再抽'; nsend({ t: 'toast', x, d: 4 }); toast(x, 4); }, 9500); } }
   nsend(d); impShowEnd(d); IMP.host = []; IMP.dealT = 9;   // (dealt again in a few seconds)
 }
 function impShowEnd(d) { IMP.n = 0; IMP.ids = []; IMP.me = false; IMP.tp = null; document.documentElement.classList.remove('imp'); jarFreeAll(); impCard('end', d); }
@@ -141,6 +149,7 @@ function impTick(dt) {
   if (IMP.cardT > 0 && (IMP.cardT -= dt) <= 0) impCardOff();
   if (NET.host) {
     if (IMP.dealT > 0 && (IMP.dealT -= dt) <= 0) { if (STATE === 'play') impDeal(); else IMP.dealT = 1; }   // (not mid-respawn: wait till everyone's back)
+    if (IMP.pauseCp !== null && IMP.pauseCp !== undefined && cp !== IMP.pauseCp) { IMP.pauseCp = null; IMP.wipes = {}; if (!IMP.host.length) IMP.dealT = 3; }   // (past that stretch: deal again)
     // the crew reached the next chapter: they win the round
     if (IMP.host.length && quest !== IMP.lastQ) { if (quest === MPQ_PARK || quest === MPQ_SCHOOL) impEnd('crew'); IMP.lastQ = quest; }
   }

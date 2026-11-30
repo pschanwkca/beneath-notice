@@ -223,6 +223,7 @@ function updNpcWalk(dt) {
 // ---------- chapter title: fades in over the game, never stops it ----------
 // walking into a place: a new chapter only once you're outside the house; indoors, just the room's name
 function zoneTitle(D) { if (D.house) roomBanner(D.room || D.title); else chapterBanner(D.chapter, D.title); }
-function roomBanner(t) { chapterBanner(' ', t); $('chap').classList.add('room'); }
-function chapterBanner(a, b) { $('chap') && $('chap').classList.remove('room'); const el = $('chap'); if (!el || !a) return; $('chapA').textContent = a; $('chapB').textContent = b || ''; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); WC.banner = 4.2; }
+function roomBanner(t) { if (WC.banner > 2 && $('chapG') && $('chapG').textContent) return;   // (a chapter's goal is up: the room's name can wait)
+  chapterBanner(' ', t); $('chap').classList.add('room'); }
+function chapterBanner(a, b, g) { $('chap') && $('chap').classList.remove('room'); const el = $('chap'); if (!el || !a) return; $('chapA').textContent = a; $('chapB').textContent = b || ''; if ($('chapG')) $('chapG').textContent = g ? '目標：' + g : ''; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); WC.banner = g ? 7 : 4.2; }
 function updBanner(dt) { if (WC.banner > 0) { WC.banner -= dt; if (WC.banner <= 0) $('chap').classList.remove('on'); } }
