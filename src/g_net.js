@@ -347,7 +347,10 @@ function netMsg(d, from) {
     case 'sab': if (NET.host) impSab(d, from); break;
     case 'impEnd': if (!NET.host) impShowEnd(d); break;
     case 'ring': noiseRing(V3(...d.p)); if (d.v) { SND.clang(d.v); for (let i = 0; i < 16; i++) emit(V3(d.p[0], d.p[1] + 1, d.p[2]), V3(R(-30, 30), R(10, 40), R(-30, 30)), new THREE.Color(.5, .45, .4), R(.3, .8), R(.4, .9), 300, 1); } break;
-    case 'knock': if (NET.my === d.id && mine(leader)) knock(leader, V3(d.x, leader.pos.y, d.z), d.m); break;
+    case 'knock': { const C = chars[d.id]; if (!C) break; if (d.fx) prankFx(C, d.fx); if (d.th) prankDrop(d.th);   // (anyone shoved, hit, stepped on — whoever owns them applies it)
+      if (mine(C)) prankApply(C, V3(d.x, C.pos.y, d.z), NET.my === d.id ? d.m : null, d.pw || 1); } break;
+    case 'thr': prankLaunch(V3(...d.a), V3(...d.b), d.d, d.k, d.id, d.by, false); break;
+    case 'yell': { const C = chars[d.id]; prankYellFx(C, d.w); if (NET.host && C) noise(V3(C.pos.x, C.pos.y + 1, C.pos.z), 1.3); } break;
     case 'rev': netApplyRevive(d); break;
     case 'pull': { const C = chars[d.id]; if (C && mine(C) && !C.frozen) startPull(C, V3(...d.hang), V3(...d.to)); break; }
     case 'stam': { const C = chars[d.id]; if (C && mine(C)) { C.stamMax = d.max; C.stamina = Math.min(C.stamMax, C.stamina + (d.st || 0)); refreshPartyHUD(); } break; }

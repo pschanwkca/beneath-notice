@@ -160,7 +160,7 @@ function brainIncident(id, o, on, by) {
 // a noise somewhere (something knocked over, a pebble …)
 function brainHear(p, loud = 1) {
   if (NET.client || !HB.m) return; const M = HB.m;
-  if (HX.id.hood && HX.id.hood.on && roomOf(p.x, p.z, p.y) === 'k' && (loud < .7 || rnd() < .4)) return;   // the hood drowns small noises out
+  if (HX.id.hood && HX.id.hood.on && roomOf(p.x, p.z, p.y) === 'k' && (loud < .7 || (loud < 1.2 && rnd() < .4))) return;   // the hood drowns small noises out (not a shout)
   if (M.react >= 3 || (M.act === 'bath' && M.seat)) return;
   brainSus(.3, p, '聽到聲'); const n = navNearest(p.x, p.z, p.y);
   react(M, 2, [{ say: pick(['什麼聲音？', '咦？', '誰？']) }, { go: n }, { look: 2.8 + HB.sus * .7, at: [p.x, Math.max(p.y, 10), p.z], low: HB.sus >= 1.5 }, { fn: () => brainSay('mom', CAT.pos && CAT.pos.distanceTo(p) < 90 ? '小橘，又是你？' : pick(['……奇怪。', '是我聽錯了嗎……'])) }]);

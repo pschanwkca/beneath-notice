@@ -332,6 +332,7 @@ function pushTrail(L) {
 }
 function pathLen(F, L) { let s = 0, px = F.pos.x, py = F.pos.y, pz = F.pos.z; for (const q of F.queue) { s += Math.hypot(q.x - px, q.y - py, q.z - pz); px = q.x; py = q.y; pz = q.z; } return s + Math.hypot(L.pos.x - px, L.pos.y - py, L.pos.z - pz); }
 function updFollower(F, L, dt) {
+  if (F.kb) { folKbTick(F, dt); return; }   // (shoved, hit, or made to jump — e52_prank)
   if (F.dig) molePop(F, true);
   if (F.shell || F.roost) { F.spd = 0; F.state = F.shell ? 'shell' : 'roost'; F.disp && F.disp.copy(F.pos); return; }
   let Lp = pathLen(F, L);
@@ -568,11 +569,11 @@ function updMom(dt) {
     if (leader && STATE === 'play' && Math.hypot(leader.pos.x - fp.x, leader.pos.z - (fp.z + 4)) < 14 && Math.abs(leader.pos.y - fp.y) < 8) knock(leader, fp, '差點被踩扁！');
   }
 }
-function knock(C, from, msg) {
+function knock(C, from, msg, pw = 1) {   // (pw: how hard — 1 for a giant's foot, less for a friend's shove)
   if (NET.on && !mine(C)) return;
   C.on = null; C.hop = null;
   const dx = C.pos.x - from.x, dz = C.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
-  C.climbing = false; C.mantle = null; C.vel.set(dx / d * 42, 52, dz / d * 42); C.grounded = false; C.tumble = .9; C.crouch = false; if (msg) toast(msg);
+  C.climbing = false; C.mantle = null; C.vel.set(dx / d * 42 * pw, 18 + 34 * pw, dz / d * 42 * pw); C.grounded = false; C.tumble = .35 + .55 * Math.min(1, pw); C.crouch = false; if (msg) toast(msg);
 }
 
 // ---------- observer effect: being seen collapses the shrunken state ----------
@@ -748,6 +749,7 @@ function animChar(C, dt) {
   C.legs[0].rotation.set(-legA - legT, 0, -legZ); C.legs[1].rotation.set(legA - legT, 0, legZ);
   for (const a of C.arms) { const s = a.userData.s; const sw = s < 0 ? armA : -armA; a.rotation.set(sw + armX + (s < 0 ? armAlt : -armAlt), 0, s * (.22 + armZ)); }
   if (C.wave) { const a = C.arms[1]; a.rotation.set(0, 0, 2.55 + Math.sin(C.t * 9) * .32); }
+  if (C.thrT > 0) { C.thrT -= dt; const a = C.arms[1]; if (a) a.rotation.x = lerp(a.rotation.x, -2.7, Math.sin(clamp(1 - C.thrT / .32, 0, 1) * Math.PI)); }   // (a throw)
   if (C.id === 'dad' && C === leader && aimRes && st !== 'climb') { C.arms[0].rotation.x = damp(C.arms[0].rotation.x, -1.45, 12, dt); }
   C.neck.rotation.y = damp(C.neck.rotation.y, C.look || 0, 4, dt); C.head.rotation.x = -C.lean * .45 + Math.sin(C.t * 1.3) * .03;
   C.ears.forEach((e, i) => { e.rotation.x = clamp(-C.vel.y * .005, -.4, .4) + Math.sin(C.t * 1.9 + i * 2) * .035 + bob * .8; });
@@ -825,7 +827,7 @@ function update(dt) {
   if (LEVEL === 'basement') { machine.field.material.uniforms.uT.value = T;
   const fl = .75 + Math.sin(T * 13) * .08 + (rnd() < .04 ? R(-.5, .6) : 0); machine.light.intensity = 900 * fl; machine.field.material.uniforms.uK.value = .85 + (fl - .75);
   if (rnd() < dt * 1.3) { const a = R(0, 6.28); const p = V3(machine.x + Math.cos(a) * 17, machine.y + Math.sin(a) * 17, machine.z + 1); for (let i = 0; i < 14; i++) emit(p, V3(R(-25, 25), R(5, 40), R(-10, 25)), rnd() < .5 ? new THREE.Color(3, 1.6, .5) : new THREE.Color(.8, 3, 2.8), R(.12, .25), R(.3, .9), 220, .5); if (leader) SND.crack(clamp(1 - leader.pos.distanceTo(V3(machine.x, machine.y, machine.z)) / 200, 0, 1)); } }
-  updRings(dt); updPebbles(dt); pouchUpdate(dt); if (STATE === 'play') { bearHold(dt); if (!NET.client) { updSlides(dt); updPushFall(dt); } } updResizables(dt); if (LVL && LVL.toys && STATE !== 'loading') updToys(dt); updTongue(dt); updScout(dt); updWatch(); updBatteries(dt); updParticles(dt);
+  updRings(dt); updPebbles(dt); prankTick(dt); pouchUpdate(dt); if (STATE === 'play') { bearHold(dt); if (!NET.client) { updSlides(dt); updPushFall(dt); } } updResizables(dt); if (LVL && LVL.toys && STATE !== 'loading') updToys(dt); updTongue(dt); updScout(dt); updWatch(); updBatteries(dt); updParticles(dt);
   if (STATE === 'title') updTitle(dt);
   else if (STATE === 'cine') cineTick(dt);
   else if (STATE === 'intro') { updIntro(dt); for (const C of party) { C.state = 'idle'; C.spd = 0; } }
@@ -834,6 +836,7 @@ function update(dt) {
     if (!NET.on && !EMO.open && !POUCH.open) for (let i = 0; i < party.length; i++) if (pressed['Digit' + (i + 1)]) switchTo(party[i]);
     if (!NET.on) if (pressed.Tab) { const act = party.filter(C => !C.frozen); if (act.length > 1) switchTo(act[(act.indexOf(leader) + 1) % act.length]); }
     if (pressed.KeyR) useProto();
+    prankInput();   // (Z shove · X throw · B shout — e52_prank)
     if (!NET.on) for (const C of party) if (pressed['sw_' + C.id]) switchTo(C);
     if (pressed.KeyC || pressed.Tab) setTimeout(refreshPartyHUD, 30);
     if (pressed.KeyH) { hudOn = !hudOn; $('hud').classList.toggle('off', !hudOn); }
@@ -962,6 +965,7 @@ function setupTouch() {
   hold('tbStack', () => { pressed.KeyF = true; });
   hold('tbProto', () => { pressed.KeyR = true; });
   hold('tbImp', () => { pressed.ImpQ = true; });
+  hold('tbPrank', () => { PRK.tdown = T; PRK.tYell = false; }, () => { if (PRK.tdown && !PRK.tYell) pressed.PrankTap = true; PRK.tdown = 0; });
   hold('tbUse', () => { pressed.KeyE = true; });
   hold('tbAct', () => { if (looseHeld(leader)) { useHeld(leader); return; } const id = leader.id; if (id === 'cham') chamTongue(); else if (id === 'sq') sqCarry(); else if (id === 'hog') hogRoll(); else if (id === 'coon') coonThrow(); else if (id === 'rab' || id === 'frog') keys.Mouse0 = true; else if (id === 'bat') batPing(); else if (id === 'tort') tortShell(); else if (id === 'mole') moleDig(); }, () => { keys.Mouse0 = false; });
   hold('tbScout', () => { if (leader.id === 'frog') frogSwitch(); else sqScout(); });

@@ -199,6 +199,15 @@ html.touch .bat .pk{display:none}
 .pm.toy small{color:#5ff2e6}
 .mk{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;opacity:0;transition:opacity .3s}
 .mk.on{opacity:1}
+/* 惡搞: the shout bubble (a comic burst over the head) and the phone's 惡搞 button */
+.ybub{position:absolute;left:0;top:0;transform:translate(-50%,-100%);pointer-events:none;opacity:0;transition:opacity .18s;filter:drop-shadow(1.6px 0 0 #17131a) drop-shadow(-1.6px 0 0 #17131a) drop-shadow(0 1.6px 0 #17131a) drop-shadow(0 -1.6px 0 #17131a) drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.ybub.on{opacity:1}
+.ybub span{display:block;padding:12px 18px 13px;background:#fff6cf;color:#e0402f;font:800 17px/1 "Fredoka","Noto Sans TC";letter-spacing:.04em;white-space:nowrap;clip-path:polygon(50% 0%,58% 14%,72% 3%,74% 20%,92% 12%,86% 30%,100% 34%,88% 48%,100% 62%,84% 66%,92% 86%,72% 78%,66% 98%,54% 84%,42% 100%,36% 82%,18% 92%,20% 72%,0% 70%,12% 54%,0% 40%,16% 32%,6% 14%,26% 18%,30% 0%,42% 14%)}
+.ybub.pop span{animation:ybPop .5s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes ybPop{0%{transform:scale(.3) rotate(-14deg)}60%{transform:scale(1.12) rotate(4deg)}100%{transform:scale(1) rotate(-3deg)}}
+#tbPrank{display:none}
+html.touch .vctouch #tbPrank{display:block;border-color:rgba(255,196,92,.62);color:#ffd27a}
+html.touch .vctouch #tbPrank.on{transform:scale(1.08);border-color:#ffd27a}
 /* 內鬼: the secret role card, the impostor's own little status pill, their 破壞 button */
 #impCard{position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse at center,rgba(0,0,0,.35),transparent 70%)}
 #impCard.on{opacity:1;pointer-events:auto}
@@ -921,7 +930,7 @@ html.touch .chap.room .logo{font-size:13px}
     <button class="tb" id="tbPing"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg><b>我喺度</b></span></button>
     <button class="tb" id="tbScout"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg><b>偵察</b></span></button>
   </div>
-  <div class="vctouch"><button class="tb tbemo" id="tbEmo" aria-label="表情"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 14.2a4.2 4.2 0 0 0 7.2 0"/><path d="M9.2 9.6h.01M14.8 9.6h.01" stroke-width="2.6"/></svg><b>表情</b></span></button><button class="tb" id="tbImp" aria-label="破壞"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5 5.5 13.2h5.6L10 21.5l8.5-11.4h-5.8z"/></svg><b>破壞</b></span></button><button class="tb vcb" id="tbCall" aria-label="集合"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-10.8a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21z"/><circle cx="12" cy="10.2" r="2.3"/></svg><b>集合</b></span></button><button class="tb vcb" id="tbMic"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.6 11a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.4V21"/></svg><b>咪</b></span></button><button class="tb vcb" id="tbChat"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10.5H9.5L5 19.5v-4H4z"/></svg><b>聊天</b></span></button>
+  <div class="vctouch"><button class="tb tbemo" id="tbEmo" aria-label="表情"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 14.2a4.2 4.2 0 0 0 7.2 0"/><path d="M9.2 9.6h.01M14.8 9.6h.01" stroke-width="2.6"/></svg><b>表情</b></span></button><button class="tb" id="tbPrank" aria-label="惡搞"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2.1L13.8 7.8L19.1 4.9L16.2 10.2L21.9 13.2L16.2 13.8L19.1 19.1L13.8 16.2L10.8 21.9L10.2 16.2L4.9 19.1L7.8 13.8L2.1 10.8L7.8 10.2L4.9 4.9L10.2 7.8z"/></svg><b>惡搞</b></span></button><button class="tb" id="tbImp" aria-label="破壞"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5 5.5 13.2h5.6L10 21.5l8.5-11.4h-5.8z"/></svg><b>破壞</b></span></button><button class="tb vcb" id="tbCall" aria-label="集合"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-10.8a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21z"/><circle cx="12" cy="10.2" r="2.3"/></svg><b>集合</b></span></button><button class="tb vcb" id="tbMic"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.6 11a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.4V21"/></svg><b>咪</b></span></button><button class="tb vcb" id="tbChat"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10.5H9.5L5 19.5v-4H4z"/></svg><b>聊天</b></span></button>
   </div>
   <button class="tb" id="tbPause" aria-label="暫停"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="4" y="3" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="12" y="3" width="4" height="14" rx="1.5" fill="currentColor"/></svg></button>
 </div>
@@ -1025,6 +1034,7 @@ html.touch .chap.room .logo{font-size:13px}
       <div><span>角色能力</span><span>左鍵／右鍵</span></div>
       <div><span>疊羅漢</span><span><kbd>F</kbd></span></div>
       <div><span>用 Prototype 救隊友</span><span><kbd>R</kbd></span></div>
+      <div><span>惡搞：推人／掟嘢／大叫（會引人過嚟）</span><span><kbd>Z</kbd><kbd>X</kbd><kbd>B</kbd></span></div>
       <div><span>表情（按住揀）</span><span><kbd>T</kbd></span></div>
       <div><span>叫隊友過嚟集合（多人）</span><span><kbd>G</kbd></span></div>
       <div><span>隱藏介面</span><span><kbd>H</kbd></span></div>
@@ -1036,6 +1046,7 @@ html.touch .chap.room .logo{font-size:13px}
       <div><span>跳／潛行／換人／能力</span><span>右下按鈕</span></div>
       <div><span>疊羅漢</span><span>「疊」按鈕</span></div>
       <div><span>換角色</span><span>點右上頭像</span></div>
+      <div><span>惡搞：撳＝推人／掟嘢，按住＝大叫</span><span>左邊「惡搞」</span></div>
     </div>
     <div class="note"><span class="desk">第一章 · 屋企 · 走向牆壁按住前進就會攀爬</span><span class="mob">第一章 · 屋企 · 撞向牆壁並繼續前進就會攀爬</span></div>
   </div>
@@ -1205,6 +1216,9 @@ Object.assign(I18N_ENT, {"用 Prototype 救返晒 {0} 個隊友！（各自體�
 // 內鬼 (e51_imp)
 Object.assign(I18N_EN, {"內鬼：人數唔夠，今局冇": "Impostors: not enough players this round", "按「破壞」": "Tap \"Sabotage\"", "全隊變晒玩具": "The whole team became toys", "去到下一章": "Reached the next chapter", "內鬼贏咗": "Impostors win", "隊員贏咗": "Crew wins", "撳一下": "Tap", "撳一下或者等一陣": "Click or wait", "隊伍冇 Prototype 偷": "The team has no Prototype to steal", "乒——整跌咗嘢，有人會過嚟睇": "Crash — knocked something over; someone will come to look", "變咗玩具——等隊友救": "A toy — wait for a teammate", "偷 Prototype": "Steal Prototype", "整嘈引人": "Make a noise"});
 Object.assign(I18N_ENT, {"內鬼：今局 {0} 個": "Impostors this round: {0}", "<p>另一個內鬼：<b>{0}</b>（只有你哋兩個知）</p>": "<p>The other impostor: <b>{0}</b> (only you two know)</p>", "<small class=\"k\">你嘅身份</small><h2>內鬼</h2>\n      <q>幫我拖住佢哋——唔好俾教授整好部機。<cite>—— 前拍檔（喺牆入面）</cite></q>\n      <p>目標：令其他人<b>全部變晒玩具</b>，又唔好俾人發現係你。</p>\n      {0}\n      <div class=\"ik\">{1} 搞破壞：喺隊友身邊＝偷一支 Prototype · 其他地方＝整跌嘢、引人過嚟（3 次，慢慢回復）</div>": "<small class=\"k\">YOUR ROLE</small><h2>Impostor</h2>\n      <q>Hold them up for me — don't let the professor fix his machine.<cite>— the ex-partner (in the wall)</cite></q>\n      <p>Goal: get <b>everyone else turned into toys</b> without being found out.</p>\n      {0}\n      <div class=\"ik\">{1} to sabotage: next to a teammate = pocket a Prototype · anywhere else = knock something over and draw people in (3 charges, slowly refill)</div>", "<small class=\"k\">你嘅身份</small><h2>隊員</h2>\n      <p>呢局有 <b>{0} 個內鬼</b>扮成隊友。</p>\n      <p>Prototype 無端端少咗、突然有嘢跌落地引人過嚟……可能就係佢做。</p>\n      <p>目標：一齊去到下一章。</p>": "<small class=\"k\">YOUR ROLE</small><h2>Crew</h2>\n      <p>There are <b>{0} impostors</b> posing as teammates.</p>\n      <p>A Prototype gone missing, something crashing to the floor out of nowhere… that might be them.</p>\n      <p>Goal: reach the next chapter together.</p>", "<p>佢哋一共偷咗 <b>{0} 支</b> Prototype。</p>": "<p>They stole <b>{0}</b> Prototypes in all.</p>", "<small class=\"k\">{0}</small><h2>{1}</h2>\n      <p>內鬼係：<b>{2}</b></p>{3}\n      <p class=\"x\">幾秒後重新抽內鬼</p>": "<small class=\"k\">{0}</small><h2>{1}</h2>\n      <p>The impostors were: <b>{2}</b></p>{3}\n      <p class=\"x\">New impostors in a few seconds</p>", "<div class=\"ic\">{0}<p class=\"x\">{1}就收埋</p></div>": "<div class=\"ic\">{0}<p class=\"x\">{1} to close</p></div>", "破壞用晒——{0} 秒後回復一次": "Sabotage used up — one back in {0} s", "破壞冷卻緊（{0} 秒）": "Sabotage cooling down ({0} s)", "偷咗一支 Prototype，收埋咗（隊伍仲有 {0} 支）": "Pocketed a Prototype (the team has {0} left)", "咦？……Prototype 少咗一支（仲有 {0} 支）": "Huh? …A Prototype has gone missing ({0} left)", "用晒 · {0} 秒回復": "Used up · back in {0} s", "冷卻 {0} 秒": "Cooling {0} s"});
+// 惡搞 (e52_prank)
+Object.assign(I18N_EN, {"喂！！": "HEY!!", "嘩——！": "WHOA—!", "喂喂喂！": "Hey hey hey!", "呀——！": "AAAH—!", "睇住呀！": "Watch out!", "惡搞：撳「惡搞」推人／掟嘢 · 按住大叫": "Pranks: tap \"Prank\" to shove / throw · hold to shout", "惡搞：Z 推人 · X 掟嘢 · B 大叫（會引人過嚟）": "Pranks: Z shove · X throw · B shout (draws people over)", "惡搞：推人／掟嘢／大叫（會引人過嚟）": "Pranks: shove / throw / shout (draws people over)", "惡搞：撳＝推人／掟嘢，按住＝大叫": "Pranks: tap = shove / throw, hold = shout", "左邊「惡搞」": "\"Prank\" on the left", "惡搞": "Prank", "破壞": "Sabotage", "內鬼": "Impostor"});
+Object.assign(I18N_ENT, {"{0}推咗你一下！": "{0} shoved you!", "{0}掟中你！": "{0} hit you!", "把聲仲未返（{0} 秒）": "Voice not back yet ({0} s)"});
 
 // =====================================================================
 //  Language: 中文 (default) or English.  ?lang=en / ?lang=zh in the address, or the button on the title
@@ -3501,6 +3515,7 @@ function pushTrail(L) {
 }
 function pathLen(F, L) { let s = 0, px = F.pos.x, py = F.pos.y, pz = F.pos.z; for (const q of F.queue) { s += Math.hypot(q.x - px, q.y - py, q.z - pz); px = q.x; py = q.y; pz = q.z; } return s + Math.hypot(L.pos.x - px, L.pos.y - py, L.pos.z - pz); }
 function updFollower(F, L, dt) {
+  if (F.kb) { folKbTick(F, dt); return; }   // (shoved, hit, or made to jump — e52_prank)
   if (F.dig) molePop(F, true);
   if (F.shell || F.roost) { F.spd = 0; F.state = F.shell ? 'shell' : 'roost'; F.disp && F.disp.copy(F.pos); return; }
   let Lp = pathLen(F, L);
@@ -3737,11 +3752,11 @@ function updMom(dt) {
     if (leader && STATE === 'play' && Math.hypot(leader.pos.x - fp.x, leader.pos.z - (fp.z + 4)) < 14 && Math.abs(leader.pos.y - fp.y) < 8) knock(leader, fp, TR('差點被踩扁！'));
   }
 }
-function knock(C, from, msg) {
+function knock(C, from, msg, pw = 1) {   // (pw: how hard — 1 for a giant's foot, less for a friend's shove)
   if (NET.on && !mine(C)) return;
   C.on = null; C.hop = null;
   const dx = C.pos.x - from.x, dz = C.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
-  C.climbing = false; C.mantle = null; C.vel.set(dx / d * 42, 52, dz / d * 42); C.grounded = false; C.tumble = .9; C.crouch = false; if (msg) toast(msg);
+  C.climbing = false; C.mantle = null; C.vel.set(dx / d * 42 * pw, 18 + 34 * pw, dz / d * 42 * pw); C.grounded = false; C.tumble = .35 + .55 * Math.min(1, pw); C.crouch = false; if (msg) toast(msg);
 }
 
 // ---------- observer effect: being seen collapses the shrunken state ----------
@@ -3917,6 +3932,7 @@ function animChar(C, dt) {
   C.legs[0].rotation.set(-legA - legT, 0, -legZ); C.legs[1].rotation.set(legA - legT, 0, legZ);
   for (const a of C.arms) { const s = a.userData.s; const sw = s < 0 ? armA : -armA; a.rotation.set(sw + armX + (s < 0 ? armAlt : -armAlt), 0, s * (.22 + armZ)); }
   if (C.wave) { const a = C.arms[1]; a.rotation.set(0, 0, 2.55 + Math.sin(C.t * 9) * .32); }
+  if (C.thrT > 0) { C.thrT -= dt; const a = C.arms[1]; if (a) a.rotation.x = lerp(a.rotation.x, -2.7, Math.sin(clamp(1 - C.thrT / .32, 0, 1) * Math.PI)); }   // (a throw)
   if (C.id === 'dad' && C === leader && aimRes && st !== 'climb') { C.arms[0].rotation.x = damp(C.arms[0].rotation.x, -1.45, 12, dt); }
   C.neck.rotation.y = damp(C.neck.rotation.y, C.look || 0, 4, dt); C.head.rotation.x = -C.lean * .45 + Math.sin(C.t * 1.3) * .03;
   C.ears.forEach((e, i) => { e.rotation.x = clamp(-C.vel.y * .005, -.4, .4) + Math.sin(C.t * 1.9 + i * 2) * .035 + bob * .8; });
@@ -3994,7 +4010,7 @@ function update(dt) {
   if (LEVEL === 'basement') { machine.field.material.uniforms.uT.value = T;
   const fl = .75 + Math.sin(T * 13) * .08 + (rnd() < .04 ? R(-.5, .6) : 0); machine.light.intensity = 900 * fl; machine.field.material.uniforms.uK.value = .85 + (fl - .75);
   if (rnd() < dt * 1.3) { const a = R(0, 6.28); const p = V3(machine.x + Math.cos(a) * 17, machine.y + Math.sin(a) * 17, machine.z + 1); for (let i = 0; i < 14; i++) emit(p, V3(R(-25, 25), R(5, 40), R(-10, 25)), rnd() < .5 ? new THREE.Color(3, 1.6, .5) : new THREE.Color(.8, 3, 2.8), R(.12, .25), R(.3, .9), 220, .5); if (leader) SND.crack(clamp(1 - leader.pos.distanceTo(V3(machine.x, machine.y, machine.z)) / 200, 0, 1)); } }
-  updRings(dt); updPebbles(dt); pouchUpdate(dt); if (STATE === 'play') { bearHold(dt); if (!NET.client) { updSlides(dt); updPushFall(dt); } } updResizables(dt); if (LVL && LVL.toys && STATE !== 'loading') updToys(dt); updTongue(dt); updScout(dt); updWatch(); updBatteries(dt); updParticles(dt);
+  updRings(dt); updPebbles(dt); prankTick(dt); pouchUpdate(dt); if (STATE === 'play') { bearHold(dt); if (!NET.client) { updSlides(dt); updPushFall(dt); } } updResizables(dt); if (LVL && LVL.toys && STATE !== 'loading') updToys(dt); updTongue(dt); updScout(dt); updWatch(); updBatteries(dt); updParticles(dt);
   if (STATE === 'title') updTitle(dt);
   else if (STATE === 'cine') cineTick(dt);
   else if (STATE === 'intro') { updIntro(dt); for (const C of party) { C.state = 'idle'; C.spd = 0; } }
@@ -4003,6 +4019,7 @@ function update(dt) {
     if (!NET.on && !EMO.open && !POUCH.open) for (let i = 0; i < party.length; i++) if (pressed['Digit' + (i + 1)]) switchTo(party[i]);
     if (!NET.on) if (pressed.Tab) { const act = party.filter(C => !C.frozen); if (act.length > 1) switchTo(act[(act.indexOf(leader) + 1) % act.length]); }
     if (pressed.KeyR) useProto();
+    prankInput();   // (Z shove · X throw · B shout — e52_prank)
     if (!NET.on) for (const C of party) if (pressed['sw_' + C.id]) switchTo(C);
     if (pressed.KeyC || pressed.Tab) setTimeout(refreshPartyHUD, 30);
     if (pressed.KeyH) { hudOn = !hudOn; $('hud').classList.toggle('off', !hudOn); }
@@ -4131,6 +4148,7 @@ function setupTouch() {
   hold('tbStack', () => { pressed.KeyF = true; });
   hold('tbProto', () => { pressed.KeyR = true; });
   hold('tbImp', () => { pressed.ImpQ = true; });
+  hold('tbPrank', () => { PRK.tdown = T; PRK.tYell = false; }, () => { if (PRK.tdown && !PRK.tYell) pressed.PrankTap = true; PRK.tdown = 0; });
   hold('tbUse', () => { pressed.KeyE = true; });
   hold('tbAct', () => { if (looseHeld(leader)) { useHeld(leader); return; } const id = leader.id; if (id === 'cham') chamTongue(); else if (id === 'sq') sqCarry(); else if (id === 'hog') hogRoll(); else if (id === 'coon') coonThrow(); else if (id === 'rab' || id === 'frog') keys.Mouse0 = true; else if (id === 'bat') batPing(); else if (id === 'tort') tortShell(); else if (id === 'mole') moleDig(); }, () => { keys.Mouse0 = false; });
   hold('tbScout', () => { if (leader.id === 'frog') frogSwitch(); else sqScout(); });
@@ -9486,7 +9504,7 @@ function brainIncident(id, o, on, by) {
 // a noise somewhere (something knocked over, a pebble …)
 function brainHear(p, loud = 1) {
   if (NET.client || !HB.m) return; const M = HB.m;
-  if (HX.id.hood && HX.id.hood.on && roomOf(p.x, p.z, p.y) === 'k' && (loud < .7 || rnd() < .4)) return;   // the hood drowns small noises out
+  if (HX.id.hood && HX.id.hood.on && roomOf(p.x, p.z, p.y) === 'k' && (loud < .7 || (loud < 1.2 && rnd() < .4))) return;   // the hood drowns small noises out (not a shout)
   if (M.react >= 3 || (M.act === 'bath' && M.seat)) return;
   brainSus(.3, p, TR('聽到聲')); const n = navNearest(p.x, p.z, p.y);
   react(M, 2, [{ say: pick([TR('什麼聲音？'), TR('咦？'), TR('誰？')]) }, { go: n }, { look: 2.8 + HB.sus * .7, at: [p.x, Math.max(p.y, 10), p.z], low: HB.sus >= 1.5 }, { fn: () => brainSay('mom', CAT.pos && CAT.pos.distanceTo(p) < 90 ? TR('小橘，又是你？') : pick([TR('……奇怪。'), TR('是我聽錯了嗎……')])) }]);
@@ -10623,7 +10641,10 @@ function netMsg(d, from) {
     case 'sab': if (NET.host) impSab(d, from); break;
     case 'impEnd': if (!NET.host) impShowEnd(d); break;
     case 'ring': noiseRing(V3(...d.p)); if (d.v) { SND.clang(d.v); for (let i = 0; i < 16; i++) emit(V3(d.p[0], d.p[1] + 1, d.p[2]), V3(R(-30, 30), R(10, 40), R(-30, 30)), new THREE.Color(.5, .45, .4), R(.3, .8), R(.4, .9), 300, 1); } break;
-    case 'knock': if (NET.my === d.id && mine(leader)) knock(leader, V3(d.x, leader.pos.y, d.z), d.m); break;
+    case 'knock': { const C = chars[d.id]; if (!C) break; if (d.fx) prankFx(C, d.fx); if (d.th) prankDrop(d.th);   // (anyone shoved, hit, stepped on — whoever owns them applies it)
+      if (mine(C)) prankApply(C, V3(d.x, C.pos.y, d.z), NET.my === d.id ? d.m : null, d.pw || 1); } break;
+    case 'thr': prankLaunch(V3(...d.a), V3(...d.b), d.d, d.k, d.id, d.by, false); break;
+    case 'yell': { const C = chars[d.id]; prankYellFx(C, d.w); if (NET.host && C) noise(V3(C.pos.x, C.pos.y + 1, C.pos.z), 1.3); } break;
     case 'rev': netApplyRevive(d); break;
     case 'pull': { const C = chars[d.id]; if (C && mine(C) && !C.frozen) startPull(C, V3(...d.hang), V3(...d.to)); break; }
     case 'stam': { const C = chars[d.id]; if (C && mine(C)) { C.stamMax = d.max; C.stamina = Math.min(C.stamMax, C.stamina + (d.st || 0)); refreshPartyHUD(); } break; }
@@ -11866,7 +11887,7 @@ function portalResumeLand(S) {
 // who joined or dropped, how good each link is, frame rate, rescues and errors. One tap copies it as
 // plain text that a player can paste into a chat and send in.
 const NLOG = { t0: performance.now(), lines: [], fps: 0, sumT: 0, mode: '', lv: '', peer: {} };
-const NLOG_BUILD = '20261130-0701';
+const NLOG_BUILD = '20261130-1346';
 function nlog(s) {
   const d = new Date(), p2 = n => String(n).padStart(2, '0');   // the clock time, so "it broke around 9:30" can be matched
   NLOG.lines.push(`${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}  ${s}`); if (NLOG.lines.length > 500) NLOG.lines.splice(0, NLOG.lines.length - 500);
@@ -17136,9 +17157,166 @@ function impTick(dt) {
 
 $('impCard') && $('impCard').addEventListener('pointerdown', impCardOff);
 
+// =====================================================================
+//  惡搞 · tricks anyone can play on anyone — friendly fire is always on
+//  Z  推人  shove whoever's right in front of you: they tumble (off a ledge, if they were standing
+//          at one; into someone's sight, if they're looking). 老友 shoves twice as hard. A computer
+//          teammate just stumbles a step (it won't go over an edge).
+//  X  掟嘢  flick a pea / a paper ball / a bead where the crosshair points: a hit knocks them off
+//          their feet for a moment. Silent to the humans (that's 阿浣's slingshot's job).
+//  B  大叫  shout: everyone close by jumps, and the humans come to see what that was — the way to
+//          get a friend caught, or to pull the grown-ups off somewhere.
+//  Phone: 惡搞 — tap: shove if someone's in reach, otherwise throw · hold: shout.
+//  Online: the one doing it decides who got hit; whoever owns the one hit applies it (g_net 'knock').
+// =====================================================================
+const PRK = { cd: { shove: 0, throw: 0, yell: 0 }, items: [], n: 0, yb: {}, tdown: 0, tYell: false };
+const PRK_CD = { shove: 1.1, throw: 1.3, yell: 8 };
+const PRK_PITCH = { dad: 1, sq: 1.35, bear: .78, cham: 1.15, hog: 1.25, rab: 1.3, coon: 1.08, frog: 1.18, bat: 1.5, tort: .88, mole: 1.05 };
+const PRK_YELL = [TR('喂！！'), TR('嘩——！'), TR('喂喂喂！'), TR('呀——！'), TR('睇住呀！')];
+let _prkG = null;
+function prkItems() {
+  if (_prkG) return _prkG;
+  return (_prkG = [
+    { g: new THREE.SphereGeometry(.55, 12, 9), m: new THREE.MeshStandardMaterial({ color: 0x74c24e, roughness: .45 }) },                                  // a pea
+    { g: new THREE.IcosahedronGeometry(.8, 0), m: new THREE.MeshStandardMaterial({ color: 0xf2eee4, roughness: .95, flatShading: true }) },               // a paper ball
+    { g: new THREE.CylinderGeometry(.5, .5, .62, 12), m: new THREE.MeshPhysicalMaterial({ color: 0xe8463c, roughness: .3, clearcoat: .7 }) }            // a bead
+  ]);
+}
+function prkVol(p) { return clamp(1.15 - camera.position.distanceTo(p) / 520, .06, 1); }
+function prkWho(C) { return C ? partyName(C.id) : ''; }
+// who's right in front of you (and close enough to touch)
+function prankTarget(C) {
+  const fx = Math.sin(C.yaw), fz = Math.cos(C.yaw); let best = null, bd = 1e9;
+  for (const T of party) {
+    if (T === C || T.frozen || T.dig || !T.root.visible || T.carried) continue;
+    const dx = T.pos.x - C.pos.x, dz = T.pos.z - C.pos.z, d = Math.hypot(dx, dz);
+    if (d > C.r + T.r + 6 || Math.abs(T.pos.y - C.pos.y) > Math.max(C.h, T.h) * .8) continue;
+    if (d > .5 && (dx * fx + dz * fz) / d < .3) continue;
+    if (d < bd) { bd = d; best = T; }
+  }
+  return best;
+}
+// knocked about: a player's own character tumbles (e_game knock); a computer teammate stumbles
+function prankApply(C, from, msg, pw) { if (C === leader) knock(C, from, msg, pw); else folKnock(C, from, pw); }
+function prankHit(T, from, pw, msg, fx, th) {
+  prankFx(T, fx); if (mine(T)) prankApply(T, from, mine(T) && T === leader ? msg : null, pw);
+  if (NET.on) nsend({ t: 'knock', id: T.id, x: from.x, z: from.z, m: msg, pw, fx, th });
+}
+function prankFx(T, fx) {
+  const head = V3(T.pos.x, T.pos.y + T.h * .95, T.pos.z), v = prkVol(head);
+  if (fx === 'hit') { tone(620, 190, .13, .09 * v, 'square'); nz(.06, 2600, 2, .12 * v);
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28; emit(head, V3(Math.cos(a) * 9, R(6, 12), Math.sin(a) * 9), new THREE.Color(2.4, 2, .5), R(.25, .4), R(.5, .8), 60, 2); } }
+  else if (fx === 'shove') { SND.thud(.16 * v); for (let i = 0; i < 7; i++) emit(V3(T.pos.x, T.pos.y + .4, T.pos.z), V3(R(-9, 9), R(2, 7), R(-9, 9)), new THREE.Color(.32, .29, .26), R(.25, .5), R(.35, .6), 30, 2); }
+}
+// a computer teammate: a short stumble, kept on the level it's on
+function folKnock(F, from, pw) {
+  const dx = F.pos.x - from.x, dz = F.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
+  F.kb = { vx: dx / d * 30 * pw, vz: dz / d * 30 * pw, vy: 12 + 22 * pw, t: .3 + .4 * Math.min(1, pw) }; F.tumble = F.kb.t;
+}
+function folKbTick(F, dt) {
+  const K = F.kb; K.t -= dt; K.vy = Math.max(TERM, K.vy - G * dt);
+  const nx = F.pos.x + K.vx * dt, nz = F.pos.z + K.vz * dt, [s0] = supportAt(F.pos.x, F.pos.z, F.r * .55, F.pos.y + 1), [s1] = supportAt(nx, nz, F.r * .55, F.pos.y + 1);
+  if (s1 > s0 - 3 && s1 < F.pos.y + 1.2 && !solidAt(nx, F.pos.y + F.h * .5, nz)) { F.pos.x = nx; F.pos.z = nz; } else { K.vx *= -.2; K.vz *= -.2; }
+  const [sup] = supportAt(F.pos.x, F.pos.z, F.r * .55, F.pos.y + 1); F.pos.y += K.vy * dt; let gr = false;
+  if (F.pos.y <= sup) { F.pos.y = sup; K.vy = 0; gr = true; const k = Math.max(0, 1 - 7 * dt); K.vx *= k; K.vz *= k; }
+  F.tumble = Math.max(F.tumble || 0, .05); F.state = 'tumble'; F.spd = 0;
+  if (K.t <= 0 && gr) { F.kb = null; F.tumble = 0; }
+  return true;
+}
+// ---------- Z: shove ----------
+function prankShove(C) {
+  C.shoveT = .38; SND.push(); const T = prankTarget(C); if (!T) { SND.swish(); return; }
+  const fx = Math.sin(C.yaw), fz = Math.cos(C.yaw);
+  prankHit(T, V3(T.pos.x - fx * 4, T.pos.y, T.pos.z - fz * 4), C.id === 'bear' ? 1.3 : .72, TRT`${prkWho(C)}推咗你一下！`, 'shove');
+  cam.shake = Math.max(cam.shake, .1);
+}
+// ---------- X: throw ----------
+function prankThrow(C) {
+  ray.setFromCamera(_sc, camera); const o = ray.ray.origin.clone(), dir = ray.ray.direction.clone();
+  const [t] = rayHit(o, dir, 340); const to = o.addScaledVector(dir, Math.min(t, 340) - .3);
+  const from = V3(C.pos.x + Math.sin(C.yaw) * 1.2, C.pos.y + C.h * .8, C.pos.z + Math.cos(C.yaw) * 1.2);
+  if (from.distanceTo(to) > 280) to.copy(from).addScaledVector(V3().subVectors(to, from).normalize(), 280);
+  C.yaw = Math.atan2(to.x - from.x, to.z - from.z);
+  const k = Math.floor(rnd() * 3), id = `${NET.my || 'me'}:${++PRK.n}`, dur = clamp(from.distanceTo(to) / 150, .22, 1.7);
+  prankLaunch(from, to, dur, k, id, C.id, true); if (NET.on) nsend({ t: 'thr', a: from.toArray(), b: to.toArray(), d: dur, k, id, by: C.id });
+  C.thrT = .32; SND.swish();
+}
+function prankLaunch(a, b, dur, k, id, by, mineOne) {
+  const I = prkItems()[k] || prkItems()[0], m = new THREE.Mesh(I.g, I.m); m.castShadow = true; m.position.copy(a); fxGroup.add(m);
+  PRK.items.push({ m, a: a.clone(), b: b.clone(), t: 0, dur, h: Math.min(30, a.distanceTo(b) * .2) + 3, id, by, mine: mineOne, rest: 0, fall: 0 });
+}
+function prankDrop(id) { const i = PRK.items.findIndex(P => P.id === id); if (i >= 0) { const P = PRK.items[i]; fxGroup.remove(P.m); PRK.items.splice(i, 1); } }
+function prankItemsTick(dt) {
+  for (let i = PRK.items.length - 1; i >= 0; i--) {
+    const P = PRK.items[i], M = P.m;
+    if (P.rest) { if ((P.rest -= dt) <= 0) { fxGroup.remove(M); PRK.items.splice(i, 1); } continue; }   // (lies there a moment, then it's gone)
+    P.t += dt; const u = Math.min(1, P.t / P.dur);
+    if (u < 1) { M.position.lerpVectors(P.a, P.b, u); M.position.y += Math.sin(u * Math.PI) * P.h; }
+    else { const [s] = supportAt(M.position.x, M.position.z, .3, M.position.y + .5); if (M.position.y - s > .7) { P.fall = Math.max(TERM, P.fall - G * dt); M.position.y = Math.max(s + .55, M.position.y + P.fall * dt); } }
+    M.rotation.x += dt * 13; M.rotation.z += dt * 8;
+    if (P.mine) for (const T of party) {   // (only the thrower's game decides who it hit)
+      if (T.id === P.by || T.frozen || T.dig || !T.root.visible) continue; const p = M.position;
+      if (Math.hypot(p.x - T.pos.x, p.z - T.pos.z) < T.r + .9 && p.y > T.pos.y - .4 && p.y < T.pos.y + T.h + .6) {
+        prankHit(T, V3(p.x - (P.b.x - P.a.x) * .05, T.pos.y, p.z - (P.b.z - P.a.z) * .05), .42, TRT`${prkWho(chars[P.by])}掟中你！`, 'hit', P.id);
+        fxGroup.remove(M); PRK.items.splice(i, 1); break;
+      }
+    }
+    if (PRK.items[i] !== P) continue;
+    const [s] = supportAt(M.position.x, M.position.z, .3, M.position.y + .5);
+    if (u >= 1 && M.position.y - s <= .75) { P.rest = 3; M.rotation.set(R(0, 3), R(0, 6), 0); nz(.05, 3400, 2, .05 * prkVol(M.position));
+      for (let k = 0; k < 5; k++) emit(M.position.clone(), V3(R(-6, 6), R(3, 8), R(-6, 6)), new THREE.Color(.45, .42, .38), R(.12, .25), R(.25, .45), 200, 1); }
+  }
+}
+// ---------- B: shout ----------
+function prankYell(C) {
+  const w = Math.floor(rnd() * PRK_YELL.length); prankYellFx(C, w); if (NET.on) nsend({ t: 'yell', id: C.id, w });
+  if (!NET.client) noise(V3(C.pos.x, C.pos.y + 1, C.pos.z), 1.3);   // (a shout: the cooker hood doesn't drown it)
+}
+function prankYellFx(C, w) {
+  if (!C) return; PRK.yb[C.id] = { t: 0, x: PRK_YELL[w] || PRK_YELL[0] };
+  prankShoutSnd(PRK_PITCH[C.id] || 1, prkVol(C.pos));
+  // whoever's close jumps out of their skin (each game does its own)
+  for (const T of party) { if (T === C || T.frozen || !mine(T) || T.dig) continue; if (Math.hypot(T.pos.x - C.pos.x, T.pos.z - C.pos.z) > 34 || Math.abs(T.pos.y - C.pos.y) > 8) continue;
+    if (T === leader) { if (T.grounded && !T.climbing && !T.mantle && !T.on) { T.vel.y = Math.max(T.vel.y, 30); T.grounded = false; T.squash = -.6; } }
+    else if (!T.kb && !T.on && !T.hop) T.kb = { vx: 0, vz: 0, vy: 22, t: .25 }; }
+}
+function prankShoutSnd(pitch, vol) {
+  const A = AU.ctx; if (!A || vol < .02) return; const t = A.currentTime, f0 = 300 * pitch;
+  const o = A.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f0 * .85, t); o.frequency.linearRampToValueAtTime(f0 * 1.3, t + .08); o.frequency.exponentialRampToValueAtTime(f0 * .78, t + .46);
+  const g = A.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5 * vol, t + .035); g.gain.setValueAtTime(.5 * vol, t + .3); g.gain.exponentialRampToValueAtTime(.0001, t + .55);
+  const f1 = A.createBiquadFilter(); f1.type = 'bandpass'; f1.Q.value = 4; f1.frequency.setValueAtTime(640 * pitch, t); f1.frequency.linearRampToValueAtTime(520 * pitch, t + .45);
+  const f2 = A.createBiquadFilter(); f2.type = 'bandpass'; f2.Q.value = 6; f2.frequency.setValueAtTime(1850 * pitch, t); f2.frequency.linearRampToValueAtTime(2250 * pitch, t + .45);
+  o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); g.connect(AU.out); o.start(t); o.stop(t + .6);
+  nz(.07, 2800, .9, .07 * vol);
+}
+// ---------- input + every frame ----------
+function prankReady(k) { if (PRK.cd[k] > T) return false; PRK.cd[k] = T + PRK_CD[k]; return true; }
+function prankInput() {
+  const C = leader; const can = C && mine(C) && !C.frozen && !(typeof GHOST !== 'undefined' && GHOST.on) && !C.climbing && !C.mantle && !C.carried && !C.on && !(C.tumble > 0) && !EMO.open && !POUCH.open;
+  if (PRK.tdown && !PRK.tYell && T - PRK.tdown > .45) { PRK.tYell = true; pressed.KeyB = true; if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) { } }
+  if (!can) return;
+  if (pressed.PrankTap) { if (prankTarget(C)) pressed.KeyZ = true; else pressed.KeyX = true; }
+  if (pressed.KeyZ && prankReady('shove')) prankShove(C);
+  if (pressed.KeyX && prankReady('throw')) prankThrow(C);
+  if (pressed.KeyB) { if (PRK.cd.yell > T) toast(TRT`把聲仲未返（${Math.ceil(PRK.cd.yell - T)} 秒）`, 1.4); else if (prankReady('yell')) prankYell(C); }
+}
+function prankTick(dt) {
+  prankItemsTick(dt);
+  if (!PRK.told && STATE === 'play' && playT > 40) { PRK.told = true; toast(TOUCH ? TR('惡搞：撳「惡搞」推人／掟嘢 · 按住大叫') : TR('惡搞：Z 推人 · X 掟嘢 · B 大叫（會引人過嚟）'), 4.5); }
+  for (const id of IDS) {
+    const B = PRK.yb[id]; let el = $('yb-' + id);
+    if (!B) { if (el) el.classList.remove('on'); continue; }
+    B.t += dt; if (!el) { el = document.createElement('div'); el.id = 'yb-' + id; el.className = 'ybub'; el.innerHTML = '<span></span>'; $('hud').appendChild(el); }
+    if (el._x !== B.x) { el._x = B.x; el.firstChild.textContent = B.x; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+    const C = chars[id], p = V3(C.pos.x, C.pos.y + C.h * 1.25, C.pos.z);
+    const on = B.t < 1.5 && party.includes(C) && project(p, el, 0, -10) && camera.position.distanceTo(p) < 700;
+    el.classList.toggle('on', on); if (B.t > 1.7) { delete PRK.yb[id]; el._x = null; }
+  }
+}
+
 requestAnimationFrame(frame);
 init().catch(e => { console.error(e); $('err').textContent = TR('載入失敗：') + (e && e.stack || e); });
-if (location.hash === '#dev') window.__VC = () => VC; if (location.hash === '#dev') window.__bn = { IMP, impDeal, impPress, impCard, impCrewDown, LF, lfRoute, lfEligible, protoAll, protoGroup, protoTry, protoReach, TT, teamCallFx, ttPlace, OUT, outLean, WIN, winApply, supportAt, solidAt, PEST, CAGES, pestArrive, pestLeave, cageOpen, BK, zipInput, zipNear, inStore, linePt, get bDoor() { return door; }, ACD, abilCD, LOOSE, looseHeld, useHeld, primaryDown, pouchTakeOut, POUCH, looseInput, get T() { return T; }, CINE, cineStart, cineAt, cineSay, SC, scBell, filmPlay, filmEnd, FILM_RECESS, FILM_ESSAY, FILM_END, MPQ_SCHOOL, MPQ_PARK, scFilm, mpSchoolMarker, say, toast, chapterBanner, emoShow, GHOST, ghostPing, watchCycle, keys, grade, RL, REAL, ST, MAT, HUMANS, humanBody, humanAnim, humanGait, buildHuman, SOLID, POUCH, pouchUse, pouchOpen, pouchClose, PROPS, get party() { return party; }, get cols() { return cols; }, ZONES, ZL, STATIC, get LV() { return LV; }, dayCloudTex, camera, MOLE, moleDig, softAt, switchTo, LP, WARPS, PK, SLIDE, parkLit, moonShade, NLOG, netLogText, nlog, LOBBY, mpSaveLoad, mpApplySave, setMyName, hostFreeze, toyUnfreezeAll, UNSTK, unstuck, unInside, PORT, PRO, PO, portalOut, proSkip, prC, prPad, MP_PRO, WATCH, watchCycle, watchTarget, STICK, EMO, EMOTES, renderSticker, emoKit, emoKitDone, emoBuildAll, TTL, titleSetup, titleEnd, RoomEnvironment, livingGet, RF, RFH, RFG, rfHatch, rfTopAt, rfHip, rfGab, FILM_RIDGE, startRoof, birdSees, birdGrab, RF_NEST, get CPS() { return CPS; }, emoDo, emoShow, emoOpen, emoClose, UPS, humanFloor, roomOf, navNearest, ACTS, roomSteps, brainIncident, react, agentRoom, OLDB, YS, AGB, GS, camPowered, doorOpen, mpChecklist, HB, HX, hxSet, hxNear, navPath, NAVN, KM, KID, LIV, scene, THREE, MUS, ARR, BANK, AU, SET, toyFreeze, useProto, TAKE, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, ST, pressButton, LANES, pause, garageHear, TEST, testWarp, WARPS, testAll, startChapter2, NC, batPing, tortShell, crewJoin, hideK, startGame, startChapter, openChapters, step: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); return window.__bn.info(); }, press: c => { pressed[c] = true; }, respawn, batteries, applyQ, chars, party, cam, mom, startMomVisit, switchTo, setQuest, resizables, renderer, keys, get crackBox() { return crackBox; }, get leader() { return leader; }, get STK() { return STK; }, NET, mpConnect, mpPick, mpStartGame, get world() { return { quest, cp, PROTO, LEVEL }; }, TOY, toyFreeze, chamTongue, sqCarry, sqScout, get tongueAim() { return tongueAim; }, SCOUT, joinCham, IDS, roomFor, sizeNotice, useProto, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, VIALS, CRUMBS, stackPress, stackSolve, isBase, bearShove, pushTarget, loadLevel, get LEVEL() { return LEVEL; }, KS, KM, CAT, KID, joinGecko, get cp() { return cp; }, get state() { return STATE; }, set state(v) { STATE = v; }, get meter() { return meter; }, set meter(v) { meter = v; }, get quest() { return quest; }, pauseNow: () => pause(), UNL, unlockKey, openRoster, isUnlocked, buildPartyHUD, hogRoll, coonThrow, frogSwitch, inDark, pebN: () => CREW.peb.length, CREW, get W() { return { ZONES, ZL, BO, HO, LIV, LP, WC, NPCW, enterZone, zoneAt, applyResize, LEVELS, colsNear, cols, crackBox, END_TXT, GS, YS, DECK, GY, WC, ventOpen, latchOpen, mpMarker, zoneFloor, KS }; }, info: () => ({ fps: $('fps').textContent, state: STATE, lv: LEVEL, pos: leader && leader.pos.toArray().map(v => +v.toFixed(2)), st: leader && leader.state, climbing: leader && !!leader.climbing, mom: mom.mode, meter: +meter.toFixed(2), quest, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
+if (location.hash === '#dev') window.__VC = () => VC; if (location.hash === '#dev') window.__bn = { THREE, knock, PRK, prankShove, prankThrow, prankYell, prankTarget, prankLaunch, IMP, impDeal, impPress, impCard, impCrewDown, LF, lfRoute, lfEligible, protoAll, protoGroup, protoTry, protoReach, TT, teamCallFx, ttPlace, OUT, outLean, WIN, winApply, supportAt, solidAt, PEST, CAGES, pestArrive, pestLeave, cageOpen, BK, zipInput, zipNear, inStore, linePt, get bDoor() { return door; }, ACD, abilCD, LOOSE, looseHeld, useHeld, primaryDown, pouchTakeOut, POUCH, looseInput, get T() { return T; }, CINE, cineStart, cineAt, cineSay, SC, scBell, filmPlay, filmEnd, FILM_RECESS, FILM_ESSAY, FILM_END, MPQ_SCHOOL, MPQ_PARK, scFilm, mpSchoolMarker, say, toast, chapterBanner, emoShow, GHOST, ghostPing, watchCycle, keys, grade, RL, REAL, ST, MAT, HUMANS, humanBody, humanAnim, humanGait, buildHuman, SOLID, POUCH, pouchUse, pouchOpen, pouchClose, PROPS, get party() { return party; }, get cols() { return cols; }, ZONES, ZL, STATIC, get LV() { return LV; }, dayCloudTex, camera, MOLE, moleDig, softAt, switchTo, LP, WARPS, PK, SLIDE, parkLit, moonShade, NLOG, netLogText, nlog, LOBBY, mpSaveLoad, mpApplySave, setMyName, hostFreeze, toyUnfreezeAll, UNSTK, unstuck, unInside, PORT, PRO, PO, portalOut, proSkip, prC, prPad, MP_PRO, WATCH, watchCycle, watchTarget, STICK, EMO, EMOTES, renderSticker, emoKit, emoKitDone, emoBuildAll, TTL, titleSetup, titleEnd, RoomEnvironment, livingGet, RF, RFH, RFG, rfHatch, rfTopAt, rfHip, rfGab, FILM_RIDGE, startRoof, birdSees, birdGrab, RF_NEST, get CPS() { return CPS; }, emoDo, emoShow, emoOpen, emoClose, UPS, humanFloor, roomOf, navNearest, ACTS, roomSteps, brainIncident, react, agentRoom, OLDB, YS, AGB, GS, camPowered, doorOpen, mpChecklist, HB, HX, hxSet, hxNear, navPath, NAVN, KM, KID, LIV, scene, THREE, MUS, ARR, BANK, AU, SET, toyFreeze, useProto, TAKE, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, ST, pressButton, LANES, pause, garageHear, TEST, testWarp, WARPS, testAll, startChapter2, NC, batPing, tortShell, crewJoin, hideK, startGame, startChapter, openChapters, step: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); return window.__bn.info(); }, press: c => { pressed[c] = true; }, respawn, batteries, applyQ, chars, party, cam, mom, startMomVisit, switchTo, setQuest, resizables, renderer, keys, get crackBox() { return crackBox; }, get leader() { return leader; }, get STK() { return STK; }, NET, mpConnect, mpPick, mpStartGame, get world() { return { quest, cp, PROTO, LEVEL }; }, TOY, toyFreeze, chamTongue, sqCarry, sqScout, get tongueAim() { return tongueAim; }, SCOUT, joinCham, IDS, roomFor, sizeNotice, useProto, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, VIALS, CRUMBS, stackPress, stackSolve, isBase, bearShove, pushTarget, loadLevel, get LEVEL() { return LEVEL; }, KS, KM, CAT, KID, joinGecko, get cp() { return cp; }, get state() { return STATE; }, set state(v) { STATE = v; }, get meter() { return meter; }, set meter(v) { meter = v; }, get quest() { return quest; }, pauseNow: () => pause(), UNL, unlockKey, openRoster, isUnlocked, buildPartyHUD, hogRoll, coonThrow, frogSwitch, inDark, pebN: () => CREW.peb.length, CREW, get W() { return { ZONES, ZL, BO, HO, LIV, LP, WC, NPCW, enterZone, zoneAt, applyResize, LEVELS, colsNear, cols, crackBox, END_TXT, GS, YS, DECK, GY, WC, ventOpen, latchOpen, mpMarker, zoneFloor, KS }; }, info: () => ({ fps: $('fps').textContent, state: STATE, lv: LEVEL, pos: leader && leader.pos.toArray().map(v => +v.toFixed(2)), st: leader && leader.state, climbing: leader && !!leader.climbing, mom: mom.mode, meter: +meter.toFixed(2), quest, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
 
 </script>
 </body>
