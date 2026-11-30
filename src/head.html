@@ -199,6 +199,37 @@ html.touch .bat .pk{display:none}
 .pm.toy small{color:#5ff2e6}
 .mk{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;opacity:0;transition:opacity .3s}
 .mk.on{opacity:1}
+/* 內鬼: the secret role card, the impostor's own little status pill, their 破壞 button */
+#impCard{position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse at center,rgba(0,0,0,.35),transparent 70%)}
+#impCard.on{opacity:1;pointer-events:auto}
+#impCard .ic{width:min(420px,86vw);padding:24px 26px 18px;border-radius:22px;background:linear-gradient(160deg,rgba(26,30,38,.94),rgba(12,14,20,.96));border:1px solid rgba(245,240,230,.14);box-shadow:0 24px 70px rgba(0,0,0,.55);transform:translateY(12px) scale(.97);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+#impCard.on .ic{transform:none}
+#impCard .k{display:block;font:600 11px "Fredoka","Noto Sans TC";letter-spacing:.22em;color:var(--dim)}
+#impCard h2{margin:6px 0 14px;font:800 46px/1 "Noto Sans TC";letter-spacing:.08em;color:var(--ink)}
+#impCard.imp .ic{background:radial-gradient(120% 80% at 0% 0%,rgba(170,30,44,.5),transparent 62%),linear-gradient(160deg,rgba(32,14,18,.96),rgba(12,8,10,.97));border-color:rgba(240,84,96,.42);box-shadow:0 24px 90px rgba(140,10,24,.42),inset 0 0 0 1px rgba(240,84,96,.12)}
+#impCard.imp h2{color:#ff5c68;text-shadow:0 0 26px rgba(255,60,74,.5)}
+#impCard.end:not(.imp) h2{color:var(--cyan)}
+#impCard q{display:block;margin:0 0 14px;padding:2px 0 2px 12px;border-left:3px solid #b7d38a;color:#dbe8c6;font:500 14.5px/1.55 "Noto Sans TC";quotes:none}
+#impCard q cite{display:block;margin-top:4px;font-size:11.5px;color:#9fb08a;font-style:normal}
+#impCard p{margin:0 0 8px;color:#d8d2c6;font:400 14px/1.6 "Noto Sans TC"}
+#impCard p b{color:var(--ink);font-weight:700}
+#impCard.imp p b{color:#ffb1b7}
+#impCard .ik{margin-top:14px;padding-top:12px;border-top:1px solid rgba(245,240,230,.1);font:500 12.5px/1.6 "Noto Sans TC";color:var(--dim)}
+#impCard kbd{font:600 11px "Fredoka";background:#0d1117;border:1px solid var(--faint);border-radius:6px;padding:1px 6px;color:var(--ink)}
+#impCard .x{margin:12px 0 0;font-size:11px;color:rgba(245,240,230,.38)}
+#impCard .x+.x{margin-top:2px}
+.tt.mate{border-color:rgba(255,92,104,.55);background:rgba(34,10,14,.66)}.tt.mate .tp{border-color:#ff5c68}.tt.mate .tx b{color:#ffb1b7}
+.imph{position:absolute;right:22px;bottom:118px;display:flex;align-items:center;gap:9px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(30,10,14,.62);border:1px solid rgba(240,84,96,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .4s,border-color .3s;pointer-events:none}
+.imph.on{opacity:1}
+.imph b{font:700 12px "Noto Sans TC";letter-spacing:.12em;color:#ff6c77}
+.imph .it{font:500 11.5px "Noto Sans TC";color:rgba(255,220,222,.78)}
+.imph .ic{display:flex;gap:4px}.imph .ic i{width:7px;height:7px;border-radius:50%;border:1px solid rgba(255,108,119,.7)}.imph .ic i.f{background:#ff5c68;box-shadow:0 0 6px rgba(255,80,90,.8)}
+.imph.ready{border-color:rgba(255,108,119,.75)}
+.imph kbd{font:600 10px "Fredoka";background:#0d1117;border:1px solid rgba(255,108,119,.4);border-radius:5px;padding:0 5px;color:#ffb1b7}
+html.touch .imph{right:auto;left:50%;transform:translateX(-50%);bottom:auto;top:calc(96px + env(safe-area-inset-top))}
+html.touch .imph kbd{display:none}
+#tbImp{display:none}
+html.touch.net.imp .vctouch #tbImp{display:block;border-color:rgba(255,92,104,.7);color:#ff7680}
 /* where to bring the Prototype while a teammate's a toy */
 .mkr svg{width:20px;height:20px;overflow:visible;filter:drop-shadow(0 0 6px rgba(90,230,215,.85)) drop-shadow(0 1px 2px rgba(0,0,0,.6));animation:mkrB 1.6s ease-in-out infinite}
 .mkr svg .gl{fill:rgba(225,250,248,.18);stroke:#bff5ee;stroke-width:1.4;stroke-linejoin:round}
@@ -890,7 +921,7 @@ html.touch .chap.room .logo{font-size:13px}
     <button class="tb" id="tbPing"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg><b>我喺度</b></span></button>
     <button class="tb" id="tbScout"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg><b>偵察</b></span></button>
   </div>
-  <div class="vctouch"><button class="tb tbemo" id="tbEmo" aria-label="表情"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 14.2a4.2 4.2 0 0 0 7.2 0"/><path d="M9.2 9.6h.01M14.8 9.6h.01" stroke-width="2.6"/></svg><b>表情</b></span></button><button class="tb vcb" id="tbCall" aria-label="集合"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-10.8a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21z"/><circle cx="12" cy="10.2" r="2.3"/></svg><b>集合</b></span></button><button class="tb vcb" id="tbMic"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.6 11a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.4V21"/></svg><b>咪</b></span></button><button class="tb vcb" id="tbChat"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10.5H9.5L5 19.5v-4H4z"/></svg><b>聊天</b></span></button>
+  <div class="vctouch"><button class="tb tbemo" id="tbEmo" aria-label="表情"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 14.2a4.2 4.2 0 0 0 7.2 0"/><path d="M9.2 9.6h.01M14.8 9.6h.01" stroke-width="2.6"/></svg><b>表情</b></span></button><button class="tb" id="tbImp" aria-label="破壞"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5 5.5 13.2h5.6L10 21.5l8.5-11.4h-5.8z"/></svg><b>破壞</b></span></button><button class="tb vcb" id="tbCall" aria-label="集合"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-10.8a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21z"/><circle cx="12" cy="10.2" r="2.3"/></svg><b>集合</b></span></button><button class="tb vcb" id="tbMic"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.6 11a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.4V21"/></svg><b>咪</b></span></button><button class="tb vcb" id="tbChat"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10.5H9.5L5 19.5v-4H4z"/></svg><b>聊天</b></span></button>
   </div>
   <button class="tb" id="tbPause" aria-label="暫停"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="4" y="3" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="12" y="3" width="4" height="14" rx="1.5" fill="currentColor"/></svg></button>
 </div>
@@ -898,6 +929,7 @@ html.touch .chap.room .logo{font-size:13px}
 <div id="emoLayer" class="emolayer" aria-hidden="true"></div>
 <div id="xtag" class="xtag" hidden></div>
 <div id="pflash" class="pflash" aria-hidden="true"></div>
+<div id="impCard" aria-live="polite"></div>
 <div id="hud" class="hud off">
   <div id="mpChip" class="mpchip" hidden></div>
   <div id="netbar" class="netbar" hidden></div>
@@ -936,6 +968,7 @@ html.touch .chap.room .logo{font-size:13px}
   <div class="stam" id="stam"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="15"/><circle class="fg" id="stc" cx="20" cy="20" r="15"/><circle class="cap" id="stcap" cx="20" cy="20" r="15"/></svg></div>
   <div class="mk" id="mk"><div class="dia"></div><span id="mkd"></span></div>
   <div class="tts" id="tt"></div>
+  <div class="imph" id="imph"><b>內鬼</b><span class="ic"></span><kbd>Q</kbd><span class="it"></span></div>
   <div class="mk mkr" id="mkr"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="ck" x="9.2" y="1.6" width="5.6" height="2.6" rx=".8"/><path class="gl" d="M10 4.2h4v5.1l4.7 8.3a2.4 2.4 0 0 1-2.1 3.6H7.4a2.4 2.4 0 0 1-2.1-3.6L10 9.3z"/><path class="lq" d="M8.1 14.2h7.8l2 3.6a1.3 1.3 0 0 1-1.1 1.9H7.2a1.3 1.3 0 0 1-1.1-1.9z"/></svg><span id="mkrd"></span></div>
   <div class="cross" id="cross"></div>
   <div class="hint" id="hint"></div>

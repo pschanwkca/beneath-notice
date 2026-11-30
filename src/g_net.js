@@ -171,7 +171,7 @@ function hostAssignLate(peer, id, back) {
   const own = {}; for (const k of IDS) own[k] = chars[k].owner;
   nsend({ t: 'slot', id, peer, order: NET.order, own });
   nsend({ t: 'late', names: NET.names, slots: NET.slots, order: NET.order, lv: PRO.on ? 'portal' : ['portal', 'basement', 'wall'].includes(LEVEL) ? 'kitchen' : LEVEL, own, me: [C.pos.x, C.pos.y, C.pos.z, C.yaw, C.stamMax || 100], back }, peer);
-  C.queue = []; refreshPartyHUD(); updChip(); toastW(back ? `${C.S.name}的玩家回來了！` : `有新玩家加入，操控${C.S.name}`, 3);
+  impTell(peer, id); C.queue = []; refreshPartyHUD(); updChip(); toastW(back ? `${C.S.name}的玩家回來了！` : `有新玩家加入，操控${C.S.name}`, 3);
 }
 
 // ---------- leases ----------
@@ -343,6 +343,9 @@ function netMsg(d, from) {
     case 'chat': chatAdd(from, d.x); break;
     case 'emo': emoRecv(d); break;
     case 'toast': toast(d.x, d.d); break;
+    case 'imp': if (!NET.host) impGot(d); break;
+    case 'sab': if (NET.host) impSab(d, from); break;
+    case 'impEnd': if (!NET.host) impShowEnd(d); break;
     case 'ring': noiseRing(V3(...d.p)); if (d.v) { SND.clang(d.v); for (let i = 0; i < 16; i++) emit(V3(d.p[0], d.p[1] + 1, d.p[2]), V3(R(-30, 30), R(10, 40), R(-30, 30)), new THREE.Color(.5, .45, .4), R(.3, .8), R(.4, .9), 300, 1); } break;
     case 'knock': if (NET.my === d.id && mine(leader)) knock(leader, V3(d.x, leader.pos.y, d.z), d.m); break;
     case 'rev': netApplyRevive(d); break;
@@ -433,7 +436,7 @@ function hostFreeze(C, who) {
   const inK = zoneAt(C.pos, 4); if (!inK || inK.id === 'kitchen') { if (KM.mode === 'sus') KM.mode = 'goto'; if (toyReachable(C)) TOY.fetchQ.push(C); } else takeQueue(C);
   toastW(`${C.S.name}被看見，變成了玩具！`, 3);
   refreshPartyHUD();
-  if (playerChars().every(q => q.frozen)) { fail(); nsend({ t: 'fail', cp }); }
+  if (playerChars().every(q => q.frozen) || impCrewDown()) { if (impCrewDown()) impEnd('imp'); fail(); nsend({ t: 'fail', cp }); }   // (every other player a toy: the impostors win the round)
 }
 function hostProto(id, from) {
   const x = protoTry(chars[id]);   // (only at the toy box or by the toy — one vial frees everyone there)
