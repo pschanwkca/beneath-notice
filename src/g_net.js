@@ -32,7 +32,7 @@ function playerLabel(id) { const p = NET.slots[id]; if (!p) return '電腦'; if 
 // ---------- transports ----------
 function trysteroTransport(code) {
   if (!window.Trystero) throw new Error('連線模組載入失敗');
-  const room = window.Trystero.joinRoom({ appId: APP_ID, identity: 'none', maxUsers: 10, relayRedundancy: 5, rtcConfig: { iceServers: STUN_SERVERS } }, 'room-' + code);
+  const room = window.Trystero.joinRoom({ appId: APP_ID, identity: 'none', maxUsers: MP_MAX + 2, relayRedundancy: 5, rtcConfig: { iceServers: STUN_SERVERS } }, 'room-' + code);
   const act = room.makeAction('m');
   const T = { send: (d, to) => act.send(d, to ? { target: to } : undefined), leave: () => room.leave(), ping: id => room.ping(id), peers: () => room.getPeers() };
   act.onMessage((d, ctx) => T.onMsg && T.onMsg(d, ctx.peerId));
@@ -58,6 +58,7 @@ function localTransport(code) {
 
 // ---------- lobby ----------
 const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const MP_MAX = 10;   // players in one room (each plays their own character; there are 11)
 function mpStatus(t) { $('mpStatus').textContent = t; }
 function mpOpen(code) { $('start').hidden = true; $('mp').hidden = false; $('mpHome').hidden = false; $('mpRoom').hidden = true; $('mpCode').value = code || ''; if (code) $('mpCode').focus(); }
 function mpLink() { return location.origin + location.pathname + '?room=' + NET.code + (LOCALNET ? '&net=local' : ''); }
@@ -100,9 +101,9 @@ function mpRender() {
   }).join('');
   box.querySelectorAll('.mps').forEach(b => { b.addEventListener('click', () => mpPick(b.dataset.id)); b.addEventListener('pointerenter', () => { LOBBY.hover = b.dataset.id; mpInfoRender(); }); b.addEventListener('pointerleave', () => { LOBBY.hover = null; mpInfoRender(); }); });
   mpInfoRender();
-  const n = (NET.me ? 1 : 0) + NET.peers.length; $('mpCount').textContent = $('mpCount2').textContent = `${n} / 8 人在房間`;
+  const n = (NET.me ? 1 : 0) + NET.peers.length; $('mpCount').textContent = $('mpCount2').textContent = `${n} / ${MP_MAX} 人在房間`;
   if (NET.host) { const everyone = [NET.me, ...NET.peers]; const ok = everyone.every(p => IDS.some(k => NET.slots[k] === p)); $('mpStart').disabled = !ok; $('mpStart').textContent = ok ? '開始' : '等大家揀好角色'; }
-  else if (NET.hostId && NET.remoteStarted && !NET.on) mpStatus(IDS.some(k => !NET.slots[k]) ? '遊戲進行中：揀一隻「電腦控制」的角色加入。之前斷了線的話，會自動拿回原本的角色。' : '房間已滿，八隻角色都有人玩。');
+  else if (NET.hostId && NET.remoteStarted && !NET.on) mpStatus(IDS.some(k => !NET.slots[k]) ? '遊戲進行中：揀一隻「電腦控制」的角色加入。之前斷了線的話，會自動拿回原本的角色。' : '房間已滿：最多 10 人一齊玩。');
   else if (NET.hostId && !NET.started) mpStatus(IDS.some(k => NET.slots[k] === NET.me) ? '已揀好，等房主開始。' : '揀一隻角色。');
 }
 function mpPeerLeft(id) {
@@ -224,6 +225,7 @@ function netInterp(dt) {
     if (dx * dx + dy * dy + dz * dz > 900) C.pos.set(tx, ty, tz); else { C.pos.x += dx * k; C.pos.y += dy * k; C.pos.z += dz * k; }
     C.yaw = angDamp(C.yaw, n.yaw, 14, dt); if (!C.frozen) C.state = n.st; C.spd = n.spd;
     C.crouch = !!(n.fl & 1); C.gliding = !!(n.fl & 4); if ((n.fl & 8) && !(C.shoveT > 0)) C.shoveT = .38; C.pushing = !!(n.fl & 16);
+    if (C.id === 'mole') C.dig = n.st === 'dig'; if (C.id === 'tort') C.shell = n.st === 'shell';   // (now everyone can play them online: hidden underground, or in the shell, on every screen — the people looking for you see it too)
     if (C.disp) C.disp.copy(C.pos);
   }
   if (NET.client) for (const r of resizables) if (r.net) {
@@ -304,8 +306,13 @@ function netTags() {
 // ---------- messages ----------
 function netMsg(d, from) {
   switch (d.t) {
-    case 'hi': if (NET.host) { if (d.tok) NET.tokOf[from] = d.tok; NET.names = NET.names || {}; NET.names[from] = cleanName(d.n); if (NET.started && hostRejoin(from)) break; mpBroadcastLobby(from); } break;
-    case 'lobby': if (NET.host) break; NET.hostId = d.host; NET.slots = d.slots; NET.order = d.order || []; NET.names = d.names || {}; clearTimeout(NET.joinTimer); NET.remoteStarted = !!d.started; mpRender(); syncParty(); break;
+    case 'hi': if (NET.host) {
+      // a full room: ten playing already, and this isn't one of them coming back
+      const back = d.tok && (Object.values(NET.reserved || {}).includes(d.tok) || Object.entries(NET.tokOf).some(([p, t]) => p !== from && t === d.tok));
+      if (!back && 1 + NET.peers.length > MP_MAX) { nlog('房間滿咗，請咗 ' + nlId(from) + ' 走'); NET.order = NET.order.filter(p => p !== from); nsend({ t: 'full' }, from); break; }
+      if (d.tok) NET.tokOf[from] = d.tok; NET.names = NET.names || {}; NET.names[from] = cleanName(d.n); if (NET.started && hostRejoin(from)) break; mpBroadcastLobby(from); } break;
+    case 'full': if (!NET.host && !NET.on) { NET.full = true; clearTimeout(NET.joinTimer); mpStatus('房間已滿：最多 10 人一齊玩。'); try { NET.tx && NET.tx.leave(); } catch (e) { } } break;
+    case 'lobby': if (NET.host || NET.full) break; NET.hostId = d.host; NET.slots = d.slots; NET.order = d.order || []; NET.names = d.names || {}; clearTimeout(NET.joinTimer); NET.remoteStarted = !!d.started; mpRender(); syncParty(); break;
     case 'pick': if (NET.host) { if (!NET.started) hostPick(from, d.id); else hostAssignLate(from, d.id, false); } break;
     case 'slot': if (NET.on && !NET.host) { NET.slots[d.id] = d.peer; NET.order = d.order; const C = chars[d.id]; C.baseOwner = d.peer; C.owner = d.own[d.id]; refreshPartyHUD(); updChip(); } break;
     case 'late': if (!NET.host && !NET.on) { NET.slots = d.slots; NET.order = d.order; NET.names = d.names || NET.names || {}; NET.late = d; netBegin(); loadLevel(d.lv); } break;

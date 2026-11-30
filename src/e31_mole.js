@@ -45,8 +45,15 @@ function softAt(p) {
   if (!WORLD) return false; const Z = zoneAt(p, 2); if (!Z) return false;
   if (Z.id === 'park') return parkSoft(p);
   if (Z.id === 'yard') return p.y <= GY + 2 && p.x > 1470 && p.x < 2550 && p.z > -430 && p.z < 630;   // 陳伯's lawn (not the sunroom deck)
-  if (Z.id === 'road') return p.y <= GY + 2 && p.x > -320 && p.x < 900 && p.z > 266 && p.z < 626;      // our front lawn
+  if (Z.id === 'garden') return gardenSoft(p);                                                         // our lawns and flower beds, all round the house
   return false;
+}
+// the garden: lawn and beds are soft; the driveway, the front path, the patio, the paving round the back door aren't
+function gardenSoft(p) {
+  if (p.y > GY + 2 || p.y < GY - 30) return false; const x = p.x, z = p.z, inR = (x0, x1, z0, z1) => x > x0 && x < x1 && z > z0 && z < z1;
+  if (inR(912, 1460, 312, 646) || inR(474, 538, 262, 626) || inR(560, 840, -796, -672) || inR(630, 750, -690, -624)) return false;
+  if (PLANT && inR(PLANT.X0 - 2, PLANT.X1, PLANT.Z0 - 2, PLANT.Z1 + 2)) return false;   // (the brick planter)
+  return x > -640 && x < 1452 && z > -960 && z < 626;
 }
 // ---------- dig in / pop out ----------
 function moleDig() {

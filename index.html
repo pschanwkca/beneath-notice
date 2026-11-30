@@ -961,7 +961,7 @@ html.touch .chap.room .logo{font-size:13px}
     <div class="row">
       <button id="go">開始：第一章</button>
       <button id="goCh" class="ghost">選擇章節</button>
-      <button id="goMP" class="ghost mpbtn">多人連線 · 最多 8 人</button>
+      <button id="goMP" class="ghost mpbtn">多人連線 · 最多 10 人</button>
       <button id="goRoster" class="ghost">角色</button>
       <span class="brk"></span>
       <div class="sel" id="qsel" role="group" aria-label="畫質">
@@ -1154,6 +1154,8 @@ Object.assign(I18N_EN, {"喺坑渠度跳落去就係屋後嘅斜屋頂——條�
 Object.assign(I18N_EN, {"地庫": "Basement", "牆身入面": "Inside the wall", "車房": "Garage", "後園": "Back yard", "馬路": "Road", "公園": "Park", "學校": "School", "斜屋頂": "Lean-to roof", "前院": "Front garden", "屋側": "Side of the house", "後花園": "Back garden", "屋頂": "Roof", "坑渠": "Gutter", "車房閣樓": "Garage attic", "閣樓": "Attic", "屋後": "Back of the house", "屋入面": "Indoors", "變咗玩具": "Turned into a toy", "叫你過去集合！": "Calling you over!", "叫咗隊友過嚟集合": "Called the team over", "集合": "Regroup", "叫隊友過嚟集合（多人）": "Call the team over (online)", "叫隊友過嚟集合": "Call the team over", "左邊「集合」": "\"Regroup\" on the left"});
 Object.assign(I18N_ENT, {"{0}：嚟呢度集合！": "{0}: over here, everyone!"});
 Object.assign(I18N_EN, {"彈簧在爐頭旁、電容在洗手盆下面的櫃、鏡片在廁所的鏡櫃。次序隨意，分頭行動最快——客廳門、遙控器電池都可以隨時先做（門未開？由後門貓門出花園，兜去前門貓門入客廳）": "The spring's by the stove, the capacitor's in the cabinet under the sink, the lens is in the bathroom mirror cabinet. Any order — split up to be quickest. The living-room door and the remote batteries can be done any time (door still stuck? Out through the back door's cat flap, round the garden, in through the front door's)", "全隊去車房": "Everyone to the garage", "電池到手，通風口的蓋打開了——一齊爬過去。或者行遠路：女兒房天花嘅閣樓活門都開咗，上閣樓、出屋頂，由車房屋頂嘅通風口落車房": "Got the batteries and the vent cover's open — crawl through together. Or take the long way: the attic hatch in her bedroom ceiling is open too — up into the attic, out onto the roof, and down the garage roof's vent"});
+Object.assign(I18N_EN, {"多人連線 · 最多 10 人": "Online · up to 10 players", "房間已滿：最多 10 人一齊玩。": "The room is full — up to 10 play together."});
+Object.assign(I18N_ENT, {"{0} / {1} 人在房間": "{0} / {1} in the room"});
 
 // =====================================================================
 //  Language: 中文 (default) or English.  ?lang=en / ?lang=zh in the address, or the button on the title
@@ -5173,14 +5175,14 @@ function crewHint(L) {
 // =====================================================================
 const ROSTER = [
   { id: 'dad' }, { id: 'sq' }, { id: 'bear' }, { id: 'cham' },
-  // mp: free to pick online from the start (online play takes up to 8 players, so 8 characters are always open)
+  // mp: free to pick online from the start — all of them: up to 10 play together, each their own character
   { id: 'hog', key: 'prologue', how: TR('第一章：離開地庫實驗室'), mp: true },
   { id: 'rab', key: 'ch1', how: TR('完成第一章（把核心帶回牆腳）'), mp: true },
   { id: 'coon', key: 'ch2', how: TR('第一章：拿到客廳的電池'), mp: true },
-  { id: 'frog', key: 'bat6', how: TR('單人模式集齊全部鈕扣電池') },
+  { id: 'frog', key: 'bat6', how: TR('單人模式集齊全部鈕扣電池'), mp: true },
   { id: 'bat', key: 'bat', how: TR('單人第一章：在車房找到阿蝠'), mp: true },
-  { id: 'tort', key: 'tort', how: TR('單人第二章：在陳伯的後園找到阿龜') },
-  { id: 'mole', key: 'mole', how: TR('單人第四章：在公園的沙池找到阿鼴') },
+  { id: 'tort', key: 'tort', how: TR('單人第二章：在陳伯的後園找到阿龜'), mp: true },
+  { id: 'mole', key: 'mole', how: TR('單人第四章：在公園的沙池找到阿鼴'), mp: true },
   { id: 'f2', future: true, how: TR('第六章：屋頂（製作中）') },
   { id: 'f3', future: true, how: TR('第七章（製作中）') }
 ];
@@ -10225,7 +10227,7 @@ function playerLabel(id) { const p = NET.slots[id]; if (!p) return TR('電腦');
 // ---------- transports ----------
 function trysteroTransport(code) {
   if (!window.Trystero) throw new Error(TR('連線模組載入失敗'));
-  const room = window.Trystero.joinRoom({ appId: APP_ID, identity: 'none', maxUsers: 10, relayRedundancy: 5, rtcConfig: { iceServers: STUN_SERVERS } }, 'room-' + code);
+  const room = window.Trystero.joinRoom({ appId: APP_ID, identity: 'none', maxUsers: MP_MAX + 2, relayRedundancy: 5, rtcConfig: { iceServers: STUN_SERVERS } }, 'room-' + code);
   const act = room.makeAction('m');
   const T = { send: (d, to) => act.send(d, to ? { target: to } : undefined), leave: () => room.leave(), ping: id => room.ping(id), peers: () => room.getPeers() };
   act.onMessage((d, ctx) => T.onMsg && T.onMsg(d, ctx.peerId));
@@ -10251,6 +10253,7 @@ function localTransport(code) {
 
 // ---------- lobby ----------
 const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const MP_MAX = 10;   // players in one room (each plays their own character; there are 11)
 function mpStatus(t) { $('mpStatus').textContent = t; }
 function mpOpen(code) { $('start').hidden = true; $('mp').hidden = false; $('mpHome').hidden = false; $('mpRoom').hidden = true; $('mpCode').value = code || ''; if (code) $('mpCode').focus(); }
 function mpLink() { return location.origin + location.pathname + '?room=' + NET.code + (LOCALNET ? '&net=local' : ''); }
@@ -10293,9 +10296,9 @@ function mpRender() {
   }).join('');
   box.querySelectorAll('.mps').forEach(b => { b.addEventListener('click', () => mpPick(b.dataset.id)); b.addEventListener('pointerenter', () => { LOBBY.hover = b.dataset.id; mpInfoRender(); }); b.addEventListener('pointerleave', () => { LOBBY.hover = null; mpInfoRender(); }); });
   mpInfoRender();
-  const n = (NET.me ? 1 : 0) + NET.peers.length; $('mpCount').textContent = $('mpCount2').textContent = TRT`${n} / 8 人在房間`;
+  const n = (NET.me ? 1 : 0) + NET.peers.length; $('mpCount').textContent = $('mpCount2').textContent = TRT`${n} / ${MP_MAX} 人在房間`;
   if (NET.host) { const everyone = [NET.me, ...NET.peers]; const ok = everyone.every(p => IDS.some(k => NET.slots[k] === p)); $('mpStart').disabled = !ok; $('mpStart').textContent = ok ? TR('開始') : TR('等大家揀好角色'); }
-  else if (NET.hostId && NET.remoteStarted && !NET.on) mpStatus(IDS.some(k => !NET.slots[k]) ? TR('遊戲進行中：揀一隻「電腦控制」的角色加入。之前斷了線的話，會自動拿回原本的角色。') : TR('房間已滿，八隻角色都有人玩。'));
+  else if (NET.hostId && NET.remoteStarted && !NET.on) mpStatus(IDS.some(k => !NET.slots[k]) ? TR('遊戲進行中：揀一隻「電腦控制」的角色加入。之前斷了線的話，會自動拿回原本的角色。') : TR('房間已滿：最多 10 人一齊玩。'));
   else if (NET.hostId && !NET.started) mpStatus(IDS.some(k => NET.slots[k] === NET.me) ? TR('已揀好，等房主開始。') : TR('揀一隻角色。'));
 }
 function mpPeerLeft(id) {
@@ -10417,6 +10420,7 @@ function netInterp(dt) {
     if (dx * dx + dy * dy + dz * dz > 900) C.pos.set(tx, ty, tz); else { C.pos.x += dx * k; C.pos.y += dy * k; C.pos.z += dz * k; }
     C.yaw = angDamp(C.yaw, n.yaw, 14, dt); if (!C.frozen) C.state = n.st; C.spd = n.spd;
     C.crouch = !!(n.fl & 1); C.gliding = !!(n.fl & 4); if ((n.fl & 8) && !(C.shoveT > 0)) C.shoveT = .38; C.pushing = !!(n.fl & 16);
+    if (C.id === 'mole') C.dig = n.st === 'dig'; if (C.id === 'tort') C.shell = n.st === 'shell';   // (now everyone can play them online: hidden underground, or in the shell, on every screen — the people looking for you see it too)
     if (C.disp) C.disp.copy(C.pos);
   }
   if (NET.client) for (const r of resizables) if (r.net) {
@@ -10497,8 +10501,13 @@ function netTags() {
 // ---------- messages ----------
 function netMsg(d, from) {
   switch (d.t) {
-    case 'hi': if (NET.host) { if (d.tok) NET.tokOf[from] = d.tok; NET.names = NET.names || {}; NET.names[from] = cleanName(d.n); if (NET.started && hostRejoin(from)) break; mpBroadcastLobby(from); } break;
-    case 'lobby': if (NET.host) break; NET.hostId = d.host; NET.slots = d.slots; NET.order = d.order || []; NET.names = d.names || {}; clearTimeout(NET.joinTimer); NET.remoteStarted = !!d.started; mpRender(); syncParty(); break;
+    case 'hi': if (NET.host) {
+      // a full room: ten playing already, and this isn't one of them coming back
+      const back = d.tok && (Object.values(NET.reserved || {}).includes(d.tok) || Object.entries(NET.tokOf).some(([p, t]) => p !== from && t === d.tok));
+      if (!back && 1 + NET.peers.length > MP_MAX) { nlog(TR('房間滿咗，請咗 ') + nlId(from) + TR(' 走')); NET.order = NET.order.filter(p => p !== from); nsend({ t: 'full' }, from); break; }
+      if (d.tok) NET.tokOf[from] = d.tok; NET.names = NET.names || {}; NET.names[from] = cleanName(d.n); if (NET.started && hostRejoin(from)) break; mpBroadcastLobby(from); } break;
+    case 'full': if (!NET.host && !NET.on) { NET.full = true; clearTimeout(NET.joinTimer); mpStatus(TR('房間已滿：最多 10 人一齊玩。')); try { NET.tx && NET.tx.leave(); } catch (e) { } } break;
+    case 'lobby': if (NET.host || NET.full) break; NET.hostId = d.host; NET.slots = d.slots; NET.order = d.order || []; NET.names = d.names || {}; clearTimeout(NET.joinTimer); NET.remoteStarted = !!d.started; mpRender(); syncParty(); break;
     case 'pick': if (NET.host) { if (!NET.started) hostPick(from, d.id); else hostAssignLate(from, d.id, false); } break;
     case 'slot': if (NET.on && !NET.host) { NET.slots[d.id] = d.peer; NET.order = d.order; const C = chars[d.id]; C.baseOwner = d.peer; C.owner = d.own[d.id]; refreshPartyHUD(); updChip(); } break;
     case 'late': if (!NET.host && !NET.on) { NET.slots = d.slots; NET.order = d.order; NET.names = d.names || NET.names || {}; NET.late = d; netBegin(); loadLevel(d.lv); } break;
@@ -11618,7 +11627,14 @@ for (const id of ['mpName', 'mpName2']) {
 // ---------- the lineup in the prep area ----------
 function lobbyActive() { return STATE === 'title' && !NET.on && !$('mp').hidden && !$('mpRoom').hidden && WORLD; }
 function lobbyIds() { return IDS.filter(id => chars[id] && (CORE.includes(id) || (NET.slots && NET.slots[id]))); }
-function lobbySlot(i, n) { const x = -(i - (n - 1) / 2) * 8.8; return V3(x, 0, 15 + Math.abs(x) * .12).add(PO); }   // seen from the front: first on the left
+// seen from the front: first on the left. Up to 8 in one line; more (online takes 10) stand in two staggered rows,
+// zig-zagging back and front so they still read left to right and everyone's face shows between the ones in front
+const LOBBY_ROW = 8;
+function lobbySlot(i, n) {
+  if (n <= LOBBY_ROW) { const x = -(i - (n - 1) / 2) * 8.8; return V3(x, 0, 15 + Math.abs(x) * .12).add(PO); }
+  const x = -(i - (n - 1) / 2) * 5.8; return V3(x, 0, 15 + (i % 2 ? 3.2 : -3.2) + Math.abs(x) * .12).add(PO);
+}
+function lobbyHalf(n) { return (n - 1) / 2 * (n <= LOBBY_ROW ? 8.8 : 5.8) + 4.5; }   // (half the line's width, pads and all: for the camera)
 function updLobby(dt) {
   if (!LOBBY.on) { LOBBY.on = true; LOBBY.seen = null; LP.snap = true; for (const id in chars) { const C = chars[id]; C.root.visible = false; C.emo = null; C.tumble = 0; C.spin = 0; C.lieK = 0; C.shell = false; C.roost = null; C.squash = 0; C.root.rotation.set(0, C.yaw, 0); } LOBBY.pos = {}; }
   const ids = lobbyIds(), n = ids.length, t = TTL.t;
@@ -11641,9 +11657,11 @@ function updLobby(dt) {
   });
   for (let i = ids.length; i < 12; i++) if (LOBBY.stage) LOBBY.stage.children[i].visible = false;
   // camera: low, in front of them, the glowing exit behind
-  const wide = innerWidth / innerHeight, dist = clamp(16 + n * 2.9, 25, 44) * (wide < 1.5 ? 1.25 : 1);
-  // with the info card on the left (wide screens), the line sits a little right of centre
-  const card = $('mpInfo'), shift = card && card.offsetParent && card.innerHTML ? clamp((card.getBoundingClientRect().right / innerWidth - .15) * dist * .9, 0, 14) : 0;
+  // with the info card on the left (wide screens), the line sits in the open part of the screen right of it: far enough
+  // back for the whole line to fit there, and turned that way
+  const wide = innerWidth / innerHeight, card = $('mpInfo'), f = card && card.offsetParent && card.innerHTML ? clamp(card.getBoundingClientRect().right / innerWidth, 0, .45) : 0;
+  const tanH = Math.tan(camera.fov * Math.PI / 360) * camera.aspect;
+  const dist = Math.min(70, Math.max(clamp(16 + Math.min(n, LOBBY_ROW) * 2.9, 25, 44) * (wide < 1.5 ? 1.25 : 1), (lobbyHalf(n) + 2) / ((1 - f) * tanH))), shift = f * dist * tanH;
   LOBBY.sx = damp(LOBBY.sx || 0, shift, 3, dt);
   camera.position.set(PO.x + LOBBY.sx + Math.sin(t * .15) * 1.5, PO.y + 6.8, PO.z + 15 - dist);
   camera.lookAt(PO.x + LOBBY.sx, PO.y + 1.6, PO.z + 15);
@@ -11656,9 +11674,9 @@ function lobbyTags(ids) {
     let el = LOBBY.tags[id]; const on = ids.includes(id) && chars[id].root.visible;
     if (!el) { if (!on) continue; el = LOBBY.tags[id] = document.createElement('div'); el.className = 'lbtag'; box.appendChild(el); }
     if (!on) { el.style.opacity = 0; continue; }
-    const C = chars[id], p = V3(C.pos.x, C.pos.y + C.h * 1.08, C.pos.z).project(camera);
+    const C = chars[id], p = V3(C.pos.x, C.pos.y + C.h * 1.08, C.pos.z).project(camera), back = ids.length > LOBBY_ROW && ids.indexOf(id) % 2 ? 30 : 0;   // (in two rows, the back row's tags sit higher: no two on top of each other)
     el.style.opacity = p.z < 1 ? 1 : 0;
-    el.style.transform = `translate(${((p.x * .5 + .5) * innerWidth).toFixed(1)}px, ${((-p.y * .5 + .5) * innerHeight).toFixed(1)}px) translate(-50%, -100%)`;
+    el.style.transform = `translate(${((p.x * .5 + .5) * innerWidth).toFixed(1)}px, ${((-p.y * .5 + .5) * innerHeight - back).toFixed(1)}px) translate(-50%, -100%)`;
     const peer = NET.slots[id], me = peer && peer === NET.me, label = peer ? (nameOf(peer) || (me ? TR('你') : TR('玩家 ') + (NET.order.indexOf(peer) + 1))) : TR('電腦');
     const sig = label + '|' + me + '|' + !!peer;
     if (el.dataset.sig !== sig) { el.dataset.sig = sig; el.className = 'lbtag' + (me ? ' me' : '') + (peer ? '' : ' ai'); el.style.setProperty('--c', me ? '#f4bb72' : peer ? '#6ff6ee' : '#fff'); el.innerHTML = `<b>${label.replace(/</g, '')}</b><small>${C.S.name}</small>`; }
@@ -11765,7 +11783,7 @@ function portalResumeLand(S) {
 // who joined or dropped, how good each link is, frame rate, rescues and errors. One tap copies it as
 // plain text that a player can paste into a chat and send in.
 const NLOG = { t0: performance.now(), lines: [], fps: 0, sumT: 0, mode: '', lv: '', peer: {} };
-const NLOG_BUILD = '20261127-1807';
+const NLOG_BUILD = '20261130-0221';
 function nlog(s) {
   const d = new Date(), p2 = n => String(n).padStart(2, '0');   // the clock time, so "it broke around 9:30" can be matched
   NLOG.lines.push(`${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}  ${s}`); if (NLOG.lines.length > 500) NLOG.lines.splice(0, NLOG.lines.length - 500);
@@ -12756,8 +12774,15 @@ function softAt(p) {
   if (!WORLD) return false; const Z = zoneAt(p, 2); if (!Z) return false;
   if (Z.id === 'park') return parkSoft(p);
   if (Z.id === 'yard') return p.y <= GY + 2 && p.x > 1470 && p.x < 2550 && p.z > -430 && p.z < 630;   // 陳伯's lawn (not the sunroom deck)
-  if (Z.id === 'road') return p.y <= GY + 2 && p.x > -320 && p.x < 900 && p.z > 266 && p.z < 626;      // our front lawn
+  if (Z.id === 'garden') return gardenSoft(p);                                                         // our lawns and flower beds, all round the house
   return false;
+}
+// the garden: lawn and beds are soft; the driveway, the front path, the patio, the paving round the back door aren't
+function gardenSoft(p) {
+  if (p.y > GY + 2 || p.y < GY - 30) return false; const x = p.x, z = p.z, inR = (x0, x1, z0, z1) => x > x0 && x < x1 && z > z0 && z < z1;
+  if (inR(912, 1460, 312, 646) || inR(474, 538, 262, 626) || inR(560, 840, -796, -672) || inR(630, 750, -690, -624)) return false;
+  if (PLANT && inR(PLANT.X0 - 2, PLANT.X1, PLANT.Z0 - 2, PLANT.Z1 + 2)) return false;   // (the brick planter)
+  return x > -640 && x < 1452 && z > -960 && z < 626;
 }
 // ---------- dig in / pop out ----------
 function moleDig() {

@@ -31,7 +31,14 @@ for (const id of ['mpName', 'mpName2']) {
 // ---------- the lineup in the prep area ----------
 function lobbyActive() { return STATE === 'title' && !NET.on && !$('mp').hidden && !$('mpRoom').hidden && WORLD; }
 function lobbyIds() { return IDS.filter(id => chars[id] && (CORE.includes(id) || (NET.slots && NET.slots[id]))); }
-function lobbySlot(i, n) { const x = -(i - (n - 1) / 2) * 8.8; return V3(x, 0, 15 + Math.abs(x) * .12).add(PO); }   // seen from the front: first on the left
+// seen from the front: first on the left. Up to 8 in one line; more (online takes 10) stand in two staggered rows,
+// zig-zagging back and front so they still read left to right and everyone's face shows between the ones in front
+const LOBBY_ROW = 8;
+function lobbySlot(i, n) {
+  if (n <= LOBBY_ROW) { const x = -(i - (n - 1) / 2) * 8.8; return V3(x, 0, 15 + Math.abs(x) * .12).add(PO); }
+  const x = -(i - (n - 1) / 2) * 5.8; return V3(x, 0, 15 + (i % 2 ? 3.2 : -3.2) + Math.abs(x) * .12).add(PO);
+}
+function lobbyHalf(n) { return (n - 1) / 2 * (n <= LOBBY_ROW ? 8.8 : 5.8) + 4.5; }   // (half the line's width, pads and all: for the camera)
 function updLobby(dt) {
   if (!LOBBY.on) { LOBBY.on = true; LOBBY.seen = null; LP.snap = true; for (const id in chars) { const C = chars[id]; C.root.visible = false; C.emo = null; C.tumble = 0; C.spin = 0; C.lieK = 0; C.shell = false; C.roost = null; C.squash = 0; C.root.rotation.set(0, C.yaw, 0); } LOBBY.pos = {}; }
   const ids = lobbyIds(), n = ids.length, t = TTL.t;
@@ -54,9 +61,11 @@ function updLobby(dt) {
   });
   for (let i = ids.length; i < 12; i++) if (LOBBY.stage) LOBBY.stage.children[i].visible = false;
   // camera: low, in front of them, the glowing exit behind
-  const wide = innerWidth / innerHeight, dist = clamp(16 + n * 2.9, 25, 44) * (wide < 1.5 ? 1.25 : 1);
-  // with the info card on the left (wide screens), the line sits a little right of centre
-  const card = $('mpInfo'), shift = card && card.offsetParent && card.innerHTML ? clamp((card.getBoundingClientRect().right / innerWidth - .15) * dist * .9, 0, 14) : 0;
+  // with the info card on the left (wide screens), the line sits in the open part of the screen right of it: far enough
+  // back for the whole line to fit there, and turned that way
+  const wide = innerWidth / innerHeight, card = $('mpInfo'), f = card && card.offsetParent && card.innerHTML ? clamp(card.getBoundingClientRect().right / innerWidth, 0, .45) : 0;
+  const tanH = Math.tan(camera.fov * Math.PI / 360) * camera.aspect;
+  const dist = Math.min(70, Math.max(clamp(16 + Math.min(n, LOBBY_ROW) * 2.9, 25, 44) * (wide < 1.5 ? 1.25 : 1), (lobbyHalf(n) + 2) / ((1 - f) * tanH))), shift = f * dist * tanH;
   LOBBY.sx = damp(LOBBY.sx || 0, shift, 3, dt);
   camera.position.set(PO.x + LOBBY.sx + Math.sin(t * .15) * 1.5, PO.y + 6.8, PO.z + 15 - dist);
   camera.lookAt(PO.x + LOBBY.sx, PO.y + 1.6, PO.z + 15);
@@ -69,9 +78,9 @@ function lobbyTags(ids) {
     let el = LOBBY.tags[id]; const on = ids.includes(id) && chars[id].root.visible;
     if (!el) { if (!on) continue; el = LOBBY.tags[id] = document.createElement('div'); el.className = 'lbtag'; box.appendChild(el); }
     if (!on) { el.style.opacity = 0; continue; }
-    const C = chars[id], p = V3(C.pos.x, C.pos.y + C.h * 1.08, C.pos.z).project(camera);
+    const C = chars[id], p = V3(C.pos.x, C.pos.y + C.h * 1.08, C.pos.z).project(camera), back = ids.length > LOBBY_ROW && ids.indexOf(id) % 2 ? 30 : 0;   // (in two rows, the back row's tags sit higher: no two on top of each other)
     el.style.opacity = p.z < 1 ? 1 : 0;
-    el.style.transform = `translate(${((p.x * .5 + .5) * innerWidth).toFixed(1)}px, ${((-p.y * .5 + .5) * innerHeight).toFixed(1)}px) translate(-50%, -100%)`;
+    el.style.transform = `translate(${((p.x * .5 + .5) * innerWidth).toFixed(1)}px, ${((-p.y * .5 + .5) * innerHeight - back).toFixed(1)}px) translate(-50%, -100%)`;
     const peer = NET.slots[id], me = peer && peer === NET.me, label = peer ? (nameOf(peer) || (me ? '你' : '玩家 ' + (NET.order.indexOf(peer) + 1))) : '電腦';
     const sig = label + '|' + me + '|' + !!peer;
     if (el.dataset.sig !== sig) { el.dataset.sig = sig; el.className = 'lbtag' + (me ? ' me' : '') + (peer ? '' : ' ai'); el.style.setProperty('--c', me ? '#f4bb72' : peer ? '#6ff6ee' : '#fff'); el.innerHTML = `<b>${label.replace(/</g, '')}</b><small>${C.S.name}</small>`; }

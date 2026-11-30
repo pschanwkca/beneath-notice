@@ -8,14 +8,14 @@
 // =====================================================================
 const ROSTER = [
   { id: 'dad' }, { id: 'sq' }, { id: 'bear' }, { id: 'cham' },
-  // mp: free to pick online from the start (online play takes up to 8 players, so 8 characters are always open)
+  // mp: free to pick online from the start — all of them: up to 10 play together, each their own character
   { id: 'hog', key: 'prologue', how: '第一章：離開地庫實驗室', mp: true },
   { id: 'rab', key: 'ch1', how: '完成第一章（把核心帶回牆腳）', mp: true },
   { id: 'coon', key: 'ch2', how: '第一章：拿到客廳的電池', mp: true },
-  { id: 'frog', key: 'bat6', how: '單人模式集齊全部鈕扣電池' },
+  { id: 'frog', key: 'bat6', how: '單人模式集齊全部鈕扣電池', mp: true },
   { id: 'bat', key: 'bat', how: '單人第一章：在車房找到阿蝠', mp: true },
-  { id: 'tort', key: 'tort', how: '單人第二章：在陳伯的後園找到阿龜' },
-  { id: 'mole', key: 'mole', how: '單人第四章：在公園的沙池找到阿鼴' },
+  { id: 'tort', key: 'tort', how: '單人第二章：在陳伯的後園找到阿龜', mp: true },
+  { id: 'mole', key: 'mole', how: '單人第四章：在公園的沙池找到阿鼴', mp: true },
   { id: 'f2', future: true, how: '第六章：屋頂（製作中）' },
   { id: 'f3', future: true, how: '第七章（製作中）' }
 ];
