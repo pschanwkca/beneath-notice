@@ -5,11 +5,12 @@
 //  yard    : 陳伯's dog carries it to its kennel; in the sunroom 陳伯 picks it up with his
 //            reacher grabber and puts it on his desk
 //  street  : the man walking his dog drops it in the blue recycling bin
+//  school  : the guard drops it in the lost-and-found box in his booth
 //  A toy still lying where it fell can be shaken awake by a teammate standing next to it.
 //  Once it has been put away, only a Prototype brings it back — used there, at that box (e3_toy).
 // =====================================================================
 const TAKE = { job: null, q: [] };
-const PLACES = ['', '玩具箱', '證物箱', '狗屋', '書枱', '回收桶', '狗玩具桶'];
+const PLACES = ['', '玩具箱', '證物箱', '狗屋', '書枱', '回收桶', '狗玩具桶', '失物認領箱'];
 function takeEligible(C) {
   const p = C.pos, Z = zoneAt(p, 4), id = Z && Z.id;
   if (id === 'garage' && GS.agent) {
@@ -23,6 +24,8 @@ function takeEligible(C) {
   }
   if (id === 'road' && ST.walker && p.z > 640 && p.z < 796 && p.y < GY + 30 && p.x > 1400 && p.x < 3000) return { who: 'walker', place: '回收桶' };
   // park: the retriever thinks it's a new toy and brings it to the owners' toy bucket (it can't reach the tower deck or the swing bar)
+  // school: the guard takes it to the lost-and-found box in his booth (e50_lostfound)
+  if (id === 'school') return lfEligible(p) ? { who: 'grd', place: '失物認領箱' } : null;
   if (id === 'park' && PK.dogs[0] && p.y < GY + 24 && p.z < 3700) return { who: 'pdog', place: '狗玩具桶', dog: 0 };
   return null;
 }

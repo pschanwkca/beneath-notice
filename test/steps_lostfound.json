@@ -1,0 +1,63 @@
+[
+{
+"eval": "window.__bn.startChapter('school')",
+"wait": 6000
+},
+{
+"evalFile": "shothelp.js"
+},
+{
+"eval": "(async()=>{ const b=window.__bn; window.__NODET=true; b.SC.films={recess:1,essay:1,end:1}; for(let i=0;i<60 && b.state!=='play';i++) await new Promise(r=>setTimeout(r,250)); b.step(30); window.__P={ put(x,y,z){ const L=b.leader; L.pos.set(x,y,z); L.vel.set(0,0,0); L.climbing=false; L.mantle=null; L.grounded=false; for (const C of b.party) if (C!==L && !C.frozen) { C.pos.set(x+3,y,z+3); C.vel.set(0,0,0); C.climbing=false; C.mantle=null; } b.step(2); } }; return [b.LEVEL, b.state, b.party.map(c=>c.id), b.SC.grd.mode, b.SC.grd.H.pos.toArray().map(Math.round)]; })()"
+},
+{
+"eval": "(()=>{ const b=window.__bn; Object.defineProperty(b.W.LEVELS.school, 'toys', { get: () => true, configurable: true }); return [JSON.stringify(b.lfRoute([2300,4472],[1300,4790])), JSON.stringify(b.LF.rects), b.SC.bush.length, JSON.stringify(b.lfRoute([2300,4472],[2100,4380])), b.lfEligible({x:1800,y:-19.5,z:4600}), b.lfEligible({x:1800,y:-30,z:4875}), b.lfEligible({x:2000,y:-19.5,z:5300})]; })()"
+},
+{
+"eval": "(async()=>{ const b=window.__bn, R=window.__P; R.put(1300, -19.5, 4800); b.step(5); const C=b.leader; b.toyFreeze('skid0'); for(let i=0;i<40 && b.state!=='play';i++) await new Promise(r=>setTimeout(r,150)); R.put(1700, -19.5, 4420); window.__C=C; const log=[]; for (let k=0;k<60;k++){ b.step(30); const G=b.SC.grd; log.push([k, G.f?G.f.st:G.mode, G.H.pos.toArray().map(Math.round), C.toyAt]); if (G.f && G.f.st==='carry' && !window.__shotDone) break; } return [C.id, b.TAKE.job && b.TAKE.job.who, log.filter((x,i)=>i%3===0 || i===log.length-1)]; })()"
+},
+{
+"eval": "(()=>{ const b=window.__bn, G=b.SC.grd.H.pos; window.__S.hud(false); window.__S.abs([G.x+120, G.y+70, G.z+90],[G.x, G.y+50, G.z]); return 1; })()"
+},
+{
+"frame": 1
+},
+{
+"frame": 1
+},
+{
+"frame": 1,
+"shot": "lf_carry"
+},
+{
+"eval": "(()=>{ const b=window.__bn, C=window.__C; window.__S.game(); const log=[]; for (let k=0;k<60;k++){ b.step(30); const G=b.SC.grd; log.push([G.f?G.f.st:G.mode, G.H.pos.toArray().map(Math.round), C.toyAt]); if (!G.f) break; } return [log.filter((x,i)=>i%3===0 || i===log.length-1), C.toyAt, C.toyPlace, C.pos.toArray().map(Math.round), b.SC.grd.mode, b.SC.grd.paper.visible]; })()"
+},
+{
+"eval": "(()=>{ const b=window.__bn; window.__S.hud(false); window.__S.abs([2306, 16, 4436],[2296, -16, 4366]); return 1; })()"
+},
+{
+"frame": 1
+},
+{
+"frame": 1
+},
+{
+"frame": 1,
+"shot": "lf_box"
+},
+{
+"eval": "(()=>{ window.__S.abs([2302, 24, 4560],[2292, -12, 4400]); return 1; })()"
+},
+{
+"frame": 1
+},
+{
+"frame": 1
+},
+{
+"frame": 1,
+"shot": "lf_door"
+},
+{
+"eval": "(()=>{ const b=window.__bn, R=window.__P, C=window.__C; window.__S.game(); b.PROTO=1; R.put(2342, -19.5, 4368); b.step(5); const out1=b.protoTry(b.leader); const hint1=document.getElementById('hint').textContent; R.put(2300, -18.8, 4394); b.step(5); const L=b.leader; const dbg=[L.id, L.pos.toArray().map(Math.round), b.protoReach(L, C), C.toyAt, C.toyPlace, b.SC.booth]; const hint2=document.getElementById('hint').textContent; b.useProto(); b.step(5); return [out1, hint1, dbg, hint2, C.frozen, b.PROTO, C.pos.toArray().map(Math.round)]; })()"
+}
+]

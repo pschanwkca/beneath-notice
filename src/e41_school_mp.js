@@ -59,14 +59,14 @@ function mpSchoolMarker() {
 }
 
 // ---------- the host tells everyone about the school day ----------
-const SCK_M = ['seat', 'path', 'tag', 'ball', 'chat', 'hop', 'chase', 'alert'], SCT_M = ['write', 'face', 'path', 'duty', 'alert'], SCG_M = ['news', 'look', 'tea', 'alert'];
+const SCK_M = ['seat', 'path', 'tag', 'ball', 'chat', 'hop', 'chase', 'alert'], SCT_M = ['write', 'face', 'path', 'duty', 'alert'], SCG_M = ['news', 'look', 'tea', 'alert', 'fetch'];
 function schoolNetOut(w) {
   if (!SC.kids.length || !SC.tch || !SC.grd || !playerChars().some(C => C.pos.z > 3500)) return;   // (only once someone's on the school side of the park)
   const r1 = v => Math.round(v * 10) / 10, r = Math.round, B = SC.ball.m.position, D = SC.doors;
   const a = [SC_PH.indexOf(SC.phase), r1(SC.pt), SC.cycle, D.main ? D.main.want : 0, D.back ? D.back.want : 0, r1(B.x), r1(B.y), r1(B.z)];
   for (const k of SC.kids) { const H = k.H; a.push(r1(H.pos.x), r1(H.pos.z), +H.yaw.toFixed(2), Math.max(0, SCK_M.indexOf(k.mode)), (k.sit ? 1 : 0) | (k.glance > 0 ? 2 : 0), r(H.aimT.x), r(H.aimT.y), r(H.aimT.z)); }
   { const S = SC.tch, H = S.H; a.push(r1(H.pos.x), r1(H.pos.z), +H.yaw.toFixed(2), Math.max(0, SCT_M.indexOf(S.mode)), r(H.aimT.x), r(H.aimT.y), r(H.aimT.z)); }
-  { const G = SC.grd; a.push(Math.max(0, SCG_M.indexOf(G.mode)), r(G.look.x), r(G.look.y), r(G.look.z)); }
+  { const G = SC.grd, H = G.H; a.push(Math.max(0, SCG_M.indexOf(G.mode)), r(G.look.x), r(G.look.y), r(G.look.z), r1(H.pos.x), r1(H.pos.z), +H.yaw.toFixed(2), G.f ? r1(G.f.sit) : 1); }
   w.sc = a;
 }
 function schoolNetIn(w) { if (w.sc) SC.net = w.sc; }
@@ -83,7 +83,9 @@ function schoolNetNPC(dt) {
   if (Math.hypot(B.position.x - bx, B.position.z - bz) > .05) B.rotation.x += dt * 9;
   let i = 8; for (const k of SC.kids) { scKidNet(k, a, i, dt); i += 8; }
   scTeacherNet(a, i, dt); i += 7;
-  { const G = SC.grd; G.mode = SCG_M[a[i]] || 'news'; G.look.set(a[i + 1], a[i + 2], a[i + 3]); G.t = 99; scGuardTick(dt); }
+  { const G = SC.grd, m = SCG_M[a[i]] || 'news';   // (out of his booth fetching a toy: follow him; back in his chair: sit him down)
+    if (m === 'fetch' && a[i + 4] !== undefined) { G.mode = 'fetch'; lfNet(G, a[i + 4], a[i + 5], a[i + 6], a[i + 7], dt); }
+    else { if (G.netF) { G.netF = false; lfSeat(G); } G.mode = m === 'fetch' ? 'news' : m; G.look.set(a[i + 1], a[i + 2], a[i + 3]); G.t = 99; scGuardTick(dt); } }
   if (KID.root) KID.root.visible = true;   // (she's at school: her place and pose come with the family's snapshot)
   scDecoTick(dt);
 }

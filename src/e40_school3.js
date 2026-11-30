@@ -78,7 +78,7 @@ LEVELS.school = {
     if (quest === 5) return V3(SC.cubby.x0 + 6, GY + 14, SC_CUBBY.z); if (quest === 6) return V3(2410, GY + 98, 5826); return null;
   },
   reset() { },
-  eyeText: () => meter > .3 ? '被看見了！' : SC.phase === 'recess' || SC.phase === 'out' ? '小息：同學和老師都在操場' : SC.phase === 'in' ? '同學排隊回課室' : inClass(leader.pos) ? (SC.tch && SC.tch.mode === 'write' ? '老師在寫黑板——同學仍然看得到前面' : '老師面向全班') : (SC.grd && SC.grd.mode === 'news' ? '保安伯伯在看報紙' : '上課時間'),
+  eyeText: () => meter > .3 ? '被看見了！' : SC.phase === 'recess' || SC.phase === 'out' ? '小息：同學和老師都在操場' : SC.phase === 'in' ? '同學排隊回課室' : inClass(leader.pos) ? (SC.tch && SC.tch.mode === 'write' ? '老師在寫黑板——同學仍然看得到前面' : '老師面向全班') : (SC.grd && SC.grd.mode === 'fetch' ? '保安伯伯行咗出嚟執玩具——看更亭冇人' : SC.grd && SC.grd.mode === 'news' ? '保安伯伯在看報紙' : '上課時間'),
   hint(L) {
     const h = scHidden(L.pos);
     if (h <= 0) return '坑渠蓋下面——沒有人看得見你';

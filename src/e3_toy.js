@@ -101,6 +101,8 @@ function useProto() {
 const PROTO_BOX = 44, PROTO_FLOOR = 18;
 function protoReach(by, C) {
   if (!C.frozen || C === by || C.toyAt === 'hand') return false;
+  const rm = C.toyAt === 'box' && C.toyPlace === PLACES[7] && SC.booth;   // (the lost-and-found box: from inside the guard's booth only, not through its wall)
+  if (rm && !(by.pos.x > rm.x0 && by.pos.x < rm.x1 && by.pos.z > rm.z0 && by.pos.z < rm.z1)) return false;
   const d = Math.hypot(C.pos.x - by.pos.x, C.pos.z - by.pos.z), dy = Math.abs(C.pos.y - by.pos.y);
   return C.toyAt === 'box' ? d < PROTO_BOX && dy < 40 : d < PROTO_FLOOR && dy < 12;
 }

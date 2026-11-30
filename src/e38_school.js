@@ -224,7 +224,7 @@ function buildSchool() {
     box(bx0 - 10, bx1 + 10, GY + H, GY + H + 12, bz0 - 14, bz1 + 10, conc);
     box(bx0 + 10, bx0 + 60, GY, GY + 74, bz0 + 30, bz1 - 20, desk); box(bx0 + 10, bx0 + 60, GY + 74, GY + 76, bz0 + 30, bz1 - 20, deskEdge);   // his desk under the window
     { const s = mesh(new THREE.PlaneGeometry(60, 22), new THREE.MeshStandardMaterial({ map: classSignTex('保安室', LANG_EN ? '' : 'SECURITY'), roughness: .6 }), bx0 + 66, GY + 214, bz0 - .5, { cast: false }); s.rotation.y = Math.PI; }
-    SC.booth = { x0: bx0, x1: bx1, z0: bz0, z1: bz1 }; }
+    SC.booth = { x0: bx0, x1: bx1, z0: bz0, z1: bz1 }; buildLostFound(); }
 
   // ================= the playground =================
   box(920, 3200, GY - 22, GY - 1, SC_YARD.z0, SC_YARD.z1, conc, { uv: 90, cast: false, col: false });   // (concrete under the painted court: the drain's side shows it)

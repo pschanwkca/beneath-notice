@@ -137,7 +137,10 @@ function scTeacherTick(dt) {
 }
 // ---------- the guard: newspaper, a look out of the window, tea ----------
 function scGuardTick(dt) {
-  const S = SC.grd; if (!S) return; const H = S.H; S.t -= dt;
+  const S = SC.grd; if (!S) return; const H = S.H;
+  if (!NET.client && !S.f && TAKE.job && TAKE.job.who === 'grd') lfStart(TAKE.job);   // (a toy out in the grounds: off to fetch it)
+  if (S.f) { lfTick(S, dt); return; } if (S.mode === 'fetch') return;
+  S.t -= dt;
   if (S.mode === 'news' && S.t <= 0) { S.mode = 'look'; S.t = R(4, 6); }
   else if (S.mode === 'look' && S.t <= 0) { S.mode = rnd() < .3 ? 'tea' : 'news'; S.t = S.mode === 'news' ? R(7, 12) : R(3, 4); }
   else if ((S.mode === 'tea' || S.mode === 'alert') && S.t <= 0) { S.mode = 'news'; S.t = R(7, 11); }
@@ -237,11 +240,11 @@ function scHear(p, loud) {
   if (loud < .25) return;
   for (const k of SC.kids) if (Math.hypot(p.x - k.H.pos.x, p.z - k.H.pos.z) < 260 && k.mode !== 'path') { if (k.mode !== 'alert') k.prev = k.mode; k.mode = 'alert'; k.t = 2.2; k.look.set(p.x, GY + 4, p.z); }
   const S = SC.tch; if (S && Math.hypot(p.x - S.H.pos.x, p.z - S.H.pos.z) < 420 && S.mode !== 'path') { if (S.mode !== 'alert') S.prev = S.mode === 'write' ? 'face' : S.mode; S.mode = 'alert'; S.t = 2.6; S.look.set(p.x, GY + 4, p.z); }
-  const G = SC.grd; if (G && Math.hypot(p.x - G.H.pos.x, p.z - G.H.pos.z) < 360) { G.mode = 'alert'; G.t = 3; G.look.set(p.x, GY + 4, p.z); }
+  const G = SC.grd; if (G && !G.f && Math.hypot(p.x - G.H.pos.x, p.z - G.H.pos.z) < 360) { G.mode = 'alert'; G.t = 3; G.look.set(p.x, GY + 4, p.z); }
 }
 function scSeen(tp, who) {
   if (!who) return;
   if (who.startsWith('skid')) { const k = SC.kids[+who.slice(4)]; if (k && k.mode !== 'path') { if (k.mode !== 'alert') k.prev = k.mode; k.mode = 'alert'; k.t = 2.6; k.look.copy(tp); if (T - k.said > 8) { k.said = T; sayW(k.name, rnd() < .5 ? '咦？嗰度有嘢郁……' : '你睇！係咪有隻老鼠？', k.col, 2.4); } } }
   else if (who === 'tch') { const S = SC.tch; if (S.mode !== 'path') { if (S.mode !== 'alert') S.prev = S.mode === 'write' ? 'face' : S.mode; S.mode = 'alert'; S.t = 3; S.look.copy(tp); if (!SC.said.tl || T - SC.said.tl > 12) { SC.said.tl = T; sayW(S.name, '……嗯？', S.col, 1.8); } } }
-  else if (who === 'grd') { const G = SC.grd; G.mode = 'alert'; G.t = 3.4; G.look.copy(tp); if (!SC.said.gl || T - SC.said.gl > 12) { SC.said.gl = T; sayW(G.name, '……乜嘢嚟㗎？', G.col, 2); } }
+  else if (who === 'grd') { const G = SC.grd; if (G.f) return; G.mode = 'alert'; G.t = 3.4; G.look.copy(tp); if (!SC.said.gl || T - SC.said.gl > 12) { SC.said.gl = T; sayW(G.name, '……乜嘢嚟㗎？', G.col, 2); } }
 }
