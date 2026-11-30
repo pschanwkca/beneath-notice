@@ -177,7 +177,7 @@ function land(C, imp) {
   else if (imp > 45) { C.squash = clamp(imp / 160, .25, .75); SND.land(clamp(imp / 130, .2, .8)); }
   else SND.step(.6);
 }
-function speedOf(C, run) { return (C.crouch ? 6.5 : run && !C.drag ? 25 : 13.5) * (C.drag ? C.drag.slow : 1) * C.S.spd * (C.slow || 1) * (C.sugarT > T ? 1.22 : 1) * (C.carry ? 1 - .22 * carryWeight(C) : 1) * (C.stackN ? (C.stackN > 1 ? .6 : .76) : 1); }
+function speedOf(C, run) { return (C.crouch ? 6.5 : run && !C.drag ? 25 : 13.5) * (C.drag ? C.drag.slow : 1) * C.S.spd * (C.slow || 1) * (C.grabbing ? .62 : 1) * (C.sugarT > T ? 1.22 : 1) * (C.carry ? 1 - .22 * carryWeight(C) : 1) * (C.stackN ? (C.stackN > 1 ? .6 : .76) : 1); }
 const joy = { id: null, x: 0, y: 0, ox: 0, oy: 0, on: false };
 function readMove() {
   if (joy.on && Math.hypot(joy.x, joy.y) > .1) { const m = Math.min(1, Math.hypot(joy.x, joy.y)); return { x: joy.x, y: joy.y, m, run: m > .93 }; }
@@ -333,6 +333,7 @@ function pushTrail(L) {
 function pathLen(F, L) { let s = 0, px = F.pos.x, py = F.pos.y, pz = F.pos.z; for (const q of F.queue) { s += Math.hypot(q.x - px, q.y - py, q.z - pz); px = q.x; py = q.y; pz = q.z; } return s + Math.hypot(L.pos.x - px, L.pos.y - py, L.pos.z - pz); }
 function updFollower(F, L, dt) {
   if (F.kb) { folKbTick(F, dt); return; }   // (shoved, hit, or made to jump — e52_prank)
+  if (F.grabBy) { grabVictimTick(F, dt); F.state = 'idle'; F.spd = 0; return; } if (F.jail) { jailTick(F, dt); return; }
   if (F.dig) molePop(F, true);
   if (F.shell || F.roost) { F.spd = 0; F.state = F.shell ? 'shell' : 'roost'; F.disp && F.disp.copy(F.pos); return; }
   let Lp = pathLen(F, L);
@@ -682,6 +683,7 @@ function updHUD(dt) {
   const ph = L.id === 'bear' && !STK ? pushTarget(L) : null;
   if (NET.on && L.frozen) h = L.toyAt === 'box' ? `你被收在${L.toyPlace || '某處'}裡——要隊友帶 Prototype 走過來救你` : L.toyAt === 'hand' ? '你正被拿走……' : (TOUCH ? '靈魂出竅：搖桿飄 · 「我喺度」叫隊友 · 撳上面頭像換鏡頭' : '靈魂出竅：WASD 飄 · Space／C 上落 · F 叫隊友 · 撳上面頭像或 Tab 換鏡頭');
   else if (NET.on && !mine(L)) h = '隊友正在帶着你行動……';
+  else if (jarHint(L)) h = jarHint(L);
   else if (stackHintK && stackHintText()) h = stackHintText();
   else if (TOY.rescuing) h = `正在搖醒${TOY.rescuing.S.name}…… ${Math.min(99, Math.round(TOY.rescuing.rescueT / 1.4 * 100))}%`;
   else if (pg.length && PROTO > 0 && !L.climbing) h = `${TOUCH ? '按「復活」' : '<kbd>R</kbd>'} 用 Prototype 救返${pg.length > 1 ? `呢度 ${pg.length} 個隊友` : pg[0].S.name}（體力上限 -20%）`;
@@ -749,6 +751,7 @@ function animChar(C, dt) {
   C.legs[0].rotation.set(-legA - legT, 0, -legZ); C.legs[1].rotation.set(legA - legT, 0, legZ);
   for (const a of C.arms) { const s = a.userData.s; const sw = s < 0 ? armA : -armA; a.rotation.set(sw + armX + (s < 0 ? armAlt : -armAlt), 0, s * (.22 + armZ)); }
   if (C.wave) { const a = C.arms[1]; a.rotation.set(0, 0, 2.55 + Math.sin(C.t * 9) * .32); }
+  if (C.grabbing) for (const a of C.arms) if (a) { a.rotation.x = -1.35; a.rotation.z *= .3; }   // (hands out, holding on to someone)
   if (C.thrT > 0) { C.thrT -= dt; const a = C.arms[1]; if (a) a.rotation.x = lerp(a.rotation.x, -2.7, Math.sin(clamp(1 - C.thrT / .32, 0, 1) * Math.PI)); }   // (a throw)
   if (C.id === 'dad' && C === leader && aimRes && st !== 'climb') { C.arms[0].rotation.x = damp(C.arms[0].rotation.x, -1.45, 12, dt); }
   C.neck.rotation.y = damp(C.neck.rotation.y, C.look || 0, 4, dt); C.head.rotation.x = -C.lean * .45 + Math.sin(C.t * 1.3) * .03;
@@ -842,7 +845,7 @@ function update(dt) {
     if (pressed.KeyH) { hudOn = !hudOn; $('hud').classList.toggle('off', !hudOn); }
     if (pressed.KeyF && !GHOST.on) stackPress(); crewInput(leader, !leader.frozen && mine(leader));
     const lockL = !mine(leader) || leader.frozen || !!leader.on || !!leader.hop || leader.pullT > 0 || !!leader.ptw;
-    if (!lockL) { const sub = dt > 1 / 30 ? 2 : 1; for (let s = 0; s < sub; s++) updLeader(leader, dt / sub); bearDrag(dt); }
+    if (!lockL) { const sub = dt > 1 / 30 ? 2 : 1; for (let s = 0; s < sub; s++) updLeader(leader, dt / sub); bearDrag(dt); if (leader.grabBy) grabVictimTick(leader, dt); if (leader.jail) jailTick(leader, dt); }
     updHops(dt); stackInput(); stackSolve(dt);
     if (!lockL) pushTrail(leader); for (const F of party) if (F !== leader && !F.on && !F.hop && !F.drop && !F.frozen && !F.carried && !F.ptw && mine(F) && !isBase(F)) updFollower(F, leader, dt);
     updCarry(dt); updTongueAim(); updVentFx(dt);
@@ -965,7 +968,7 @@ function setupTouch() {
   hold('tbStack', () => { pressed.KeyF = true; });
   hold('tbProto', () => { pressed.KeyR = true; });
   hold('tbImp', () => { pressed.ImpQ = true; });
-  hold('tbPrank', () => { PRK.tdown = T; PRK.tYell = false; }, () => { if (PRK.tdown && !PRK.tYell) pressed.PrankTap = true; PRK.tdown = 0; });
+  hold('tbPrank', () => { PRK.tdown = T; PRK.tYell = false; }, () => { if (PRK.tdown && !PRK.tYell) pressed.PrankTap = true; PRK.tdown = 0; if (PRK.tGrab) { PRK.tGrab = false; PRK.tRel = true; } });
   hold('tbUse', () => { pressed.KeyE = true; });
   hold('tbAct', () => { if (looseHeld(leader)) { useHeld(leader); return; } const id = leader.id; if (id === 'cham') chamTongue(); else if (id === 'sq') sqCarry(); else if (id === 'hog') hogRoll(); else if (id === 'coon') coonThrow(); else if (id === 'rab' || id === 'frog') keys.Mouse0 = true; else if (id === 'bat') batPing(); else if (id === 'tort') tortShell(); else if (id === 'mole') moleDig(); }, () => { keys.Mouse0 = false; });
   hold('tbScout', () => { if (leader.id === 'frog') frogSwitch(); else sqScout(); });

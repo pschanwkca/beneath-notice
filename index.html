@@ -206,8 +206,7 @@ html.touch .bat .pk{display:none}
 .ybub.pop span{animation:ybPop .5s cubic-bezier(.2,1.8,.4,1) both}
 @keyframes ybPop{0%{transform:scale(.3) rotate(-14deg)}60%{transform:scale(1.12) rotate(4deg)}100%{transform:scale(1) rotate(-3deg)}}
 #tbPrank{display:none}
-html.touch .vctouch #tbPrank{display:block;border-color:rgba(255,196,92,.62);color:#ffd27a}
-html.touch .vctouch #tbPrank.on{transform:scale(1.08);border-color:#ffd27a}
+html.touch #tbPrank{display:block;right:182px;bottom:2px;width:54px;height:54px;border-color:rgba(255,196,92,.62)!important;color:#ffd27a}
 /* 內鬼: the secret role card, the impostor's own little status pill, their 破壞 button */
 #impCard{position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse at center,rgba(0,0,0,.35),transparent 70%)}
 #impCard.on{opacity:1;pointer-events:auto}
@@ -228,14 +227,21 @@ html.touch .vctouch #tbPrank.on{transform:scale(1.08);border-color:#ffd27a}
 #impCard .x{margin:12px 0 0;font-size:11px;color:rgba(245,240,230,.38)}
 #impCard .x+.x{margin-top:2px}
 .tt.mate{border-color:rgba(255,92,104,.55);background:rgba(34,10,14,.66)}.tt.mate .tp{border-color:#ff5c68}.tt.mate .tx b{color:#ffb1b7}
-.imph{position:absolute;right:22px;bottom:118px;display:flex;align-items:center;gap:9px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(30,10,14,.62);border:1px solid rgba(240,84,96,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .4s,border-color .3s;pointer-events:none}
+.imph{position:absolute;right:22px;bottom:118px;display:flex;flex-direction:column;align-items:flex-end;gap:5px;padding:7px 12px 7px 11px;border-radius:14px;background:rgba(30,10,14,.62);border:1px solid rgba(240,84,96,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .4s,border-color .3s;pointer-events:none}
 .imph.on{opacity:1}
+.imph .r1{display:flex;align-items:center;gap:9px}
+.imph .tk{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.imph .tk:empty{display:none}
+.imph .tk span{font:500 10.5px "Noto Sans TC";color:rgba(255,205,208,.7);padding:1px 7px;border-radius:999px;border:1px solid rgba(255,108,119,.25)}
+.imph .tk span.ok{color:#ffe1e3;background:rgba(255,92,104,.28);border-color:rgba(255,108,119,.6)}
+#impCard .aw{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 2px}
+#impCard .aw span{display:flex;flex-direction:column;gap:1px;padding:7px 11px 8px;border-radius:12px;background:rgba(245,240,230,.07);border:1px solid rgba(245,240,230,.12);font:500 12px "Noto Sans TC";color:#d8d2c6}
+#impCard .aw span b{font:700 11px "Noto Sans TC";letter-spacing:.12em;color:var(--amber)}
 .imph b{font:700 12px "Noto Sans TC";letter-spacing:.12em;color:#ff6c77}
 .imph .it{font:500 11.5px "Noto Sans TC";color:rgba(255,220,222,.78)}
 .imph .ic{display:flex;gap:4px}.imph .ic i{width:7px;height:7px;border-radius:50%;border:1px solid rgba(255,108,119,.7)}.imph .ic i.f{background:#ff5c68;box-shadow:0 0 6px rgba(255,80,90,.8)}
 .imph.ready{border-color:rgba(255,108,119,.75)}
 .imph kbd{font:600 10px "Fredoka";background:#0d1117;border:1px solid rgba(255,108,119,.4);border-radius:5px;padding:0 5px;color:#ffb1b7}
-html.touch .imph{right:auto;left:50%;transform:translateX(-50%);bottom:auto;top:calc(96px + env(safe-area-inset-top))}
+html.touch .imph{right:auto;left:50%;transform:translateX(-50%) scale(.86);transform-origin:50% 0;bottom:auto;top:calc(92px + env(safe-area-inset-top))}
 html.touch .imph kbd{display:none}
 #tbImp{display:none}
 html.touch.net.imp .vctouch #tbImp{display:block;border-color:rgba(255,92,104,.7);color:#ff7680}
@@ -466,7 +472,8 @@ html.touch .mpchip{display:none}
 html.touch .pm,html.touch .pm .ph{width:40px}html.touch .pm .ph{height:40px}
 html.touch .party{gap:4px;right:calc(60px + env(safe-area-inset-right))}
 html.touch .pm b{font-size:9.5px}
-html.touch .vctouch .tb{width:46px;height:46px;font-size:11.5px}
+html.touch .vctouch .tb{width:44px;height:44px;font-size:11px}
+html.touch .vctouch{top:calc(104px + env(safe-area-inset-top));transform:none;gap:8px}   /* (below the quest card, however many buttons there are) */
 html.touch .tbtns .tb{background:rgba(10,13,18,.58);border-color:rgba(245,240,230,.3)}
 html.touch #tbJump{width:84px;height:84px;font-size:17px;right:0;bottom:0}
 html.touch #tbCrouch{right:113px;bottom:13px;width:58px;height:58px}
@@ -914,7 +921,7 @@ html.touch .chap.room .logo{font-size:13px}
 <div id="touch" class="touchui" hidden>
   <div class="joyhint">移動</div>
   <div class="joy" id="joyBase"><i id="joyKnob"></i></div>
-  <div class="tbtns">
+  <div class="tbtns"><button class="tb" id="tbPrank" aria-label="惡搞"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2.1L13.8 7.8L19.1 4.9L16.2 10.2L21.9 13.2L16.2 13.8L19.1 19.1L13.8 16.2L10.8 21.9L10.2 16.2L4.9 19.1L7.8 13.8L2.1 10.8L7.8 10.2L4.9 4.9L10.2 7.8z"/></svg><b>惡搞</b></span></button>
     <button class="tb" id="tbJump"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 13.5l5-5 5 5"/><path d="M7 19l5-5 5 5" opacity=".5"/></svg><b>跳</b></span></button>
     <button class="tb" id="tbCrouch"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 4.2c1.5 0 2.4 1.6 2.4 3.5s-1 3.7-2.4 3.7-2.5-1.6-2.5-3.5.9-3.7 2.5-3.7z"/><path d="M15.4 9.6c1.5 0 2.4 1.6 2.4 3.5s-1 3.7-2.4 3.7-2.5-1.6-2.5-3.5.9-3.7 2.5-3.7z"/><path d="M7.5 14.3h2.3M14.3 19.7h2.3"/></svg><b>潛行</b></span></button>
     <button class="tb" id="tbSwap"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h13.5l-3.2-3.2"/><path d="M20 15.5H6.5l3.2 3.2"/></svg><b>換人</b></span></button>
@@ -930,7 +937,7 @@ html.touch .chap.room .logo{font-size:13px}
     <button class="tb" id="tbPing"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg><b>我喺度</b></span></button>
     <button class="tb" id="tbScout"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg><b>偵察</b></span></button>
   </div>
-  <div class="vctouch"><button class="tb tbemo" id="tbEmo" aria-label="表情"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 14.2a4.2 4.2 0 0 0 7.2 0"/><path d="M9.2 9.6h.01M14.8 9.6h.01" stroke-width="2.6"/></svg><b>表情</b></span></button><button class="tb" id="tbPrank" aria-label="惡搞"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2.1L13.8 7.8L19.1 4.9L16.2 10.2L21.9 13.2L16.2 13.8L19.1 19.1L13.8 16.2L10.8 21.9L10.2 16.2L4.9 19.1L7.8 13.8L2.1 10.8L7.8 10.2L4.9 4.9L10.2 7.8z"/></svg><b>惡搞</b></span></button><button class="tb" id="tbImp" aria-label="破壞"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5 5.5 13.2h5.6L10 21.5l8.5-11.4h-5.8z"/></svg><b>破壞</b></span></button><button class="tb vcb" id="tbCall" aria-label="集合"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-10.8a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21z"/><circle cx="12" cy="10.2" r="2.3"/></svg><b>集合</b></span></button><button class="tb vcb" id="tbMic"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.6 11a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.4V21"/></svg><b>咪</b></span></button><button class="tb vcb" id="tbChat"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10.5H9.5L5 19.5v-4H4z"/></svg><b>聊天</b></span></button>
+  <div class="vctouch"><button class="tb tbemo" id="tbEmo" aria-label="表情"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 14.2a4.2 4.2 0 0 0 7.2 0"/><path d="M9.2 9.6h.01M14.8 9.6h.01" stroke-width="2.6"/></svg><b>表情</b></span></button><button class="tb" id="tbImp" aria-label="破壞"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5 5.5 13.2h5.6L10 21.5l8.5-11.4h-5.8z"/></svg><b>破壞</b></span></button><button class="tb vcb" id="tbCall" aria-label="集合"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-10.8a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21z"/><circle cx="12" cy="10.2" r="2.3"/></svg><b>集合</b></span></button><button class="tb vcb" id="tbMic"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.6 11a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.4V21"/></svg><b>咪</b></span></button><button class="tb vcb" id="tbChat"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10.5H9.5L5 19.5v-4H4z"/></svg><b>聊天</b></span></button>
   </div>
   <button class="tb" id="tbPause" aria-label="暫停"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="4" y="3" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="12" y="3" width="4" height="14" rx="1.5" fill="currentColor"/></svg></button>
 </div>
@@ -977,7 +984,7 @@ html.touch .chap.room .logo{font-size:13px}
   <div class="stam" id="stam"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="15"/><circle class="fg" id="stc" cx="20" cy="20" r="15"/><circle class="cap" id="stcap" cx="20" cy="20" r="15"/></svg></div>
   <div class="mk" id="mk"><div class="dia"></div><span id="mkd"></span></div>
   <div class="tts" id="tt"></div>
-  <div class="imph" id="imph"><b>內鬼</b><span class="ic"></span><kbd>Q</kbd><span class="it"></span></div>
+  <div class="imph" id="imph"><div class="r1"><b>內鬼</b><span class="ic"></span><kbd>Q</kbd><span class="it"></span></div><div class="tk"></div></div>
   <div class="mk mkr" id="mkr"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="ck" x="9.2" y="1.6" width="5.6" height="2.6" rx=".8"/><path class="gl" d="M10 4.2h4v5.1l4.7 8.3a2.4 2.4 0 0 1-2.1 3.6H7.4a2.4 2.4 0 0 1-2.1-3.6L10 9.3z"/><path class="lq" d="M8.1 14.2h7.8l2 3.6a1.3 1.3 0 0 1-1.1 1.9H7.2a1.3 1.3 0 0 1-1.1-1.9z"/></svg><span id="mkrd"></span></div>
   <div class="cross" id="cross"></div>
   <div class="hint" id="hint"></div>
@@ -1035,6 +1042,7 @@ html.touch .chap.room .logo{font-size:13px}
       <div><span>疊羅漢</span><span><kbd>F</kbd></span></div>
       <div><span>用 Prototype 救隊友</span><span><kbd>R</kbd></span></div>
       <div><span>惡搞：推人／掟嘢／大叫（會引人過嚟）</span><span><kbd>Z</kbd><kbd>X</kbd><kbd>B</kbd></span></div>
+      <div><span>捉住人拖走（按住；拖入玻璃樽揭內鬼）</span><span>按住 <kbd>Z</kbd></span></div>
       <div><span>表情（按住揀）</span><span><kbd>T</kbd></span></div>
       <div><span>叫隊友過嚟集合（多人）</span><span><kbd>G</kbd></span></div>
       <div><span>隱藏介面</span><span><kbd>H</kbd></span></div>
@@ -1046,7 +1054,7 @@ html.touch .chap.room .logo{font-size:13px}
       <div><span>跳／潛行／換人／能力</span><span>右下按鈕</span></div>
       <div><span>疊羅漢</span><span>「疊」按鈕</span></div>
       <div><span>換角色</span><span>點右上頭像</span></div>
-      <div><span>惡搞：撳＝推人／掟嘢，按住＝大叫</span><span>左邊「惡搞」</span></div>
+      <div><span>惡搞：撳＝推人／掟嘢，按住＝捉人（冇人就大叫）</span><span>左邊「惡搞」</span></div>
     </div>
     <div class="note"><span class="desk">第一章 · 屋企 · 走向牆壁按住前進就會攀爬</span><span class="mob">第一章 · 屋企 · 撞向牆壁並繼續前進就會攀爬</span></div>
   </div>
@@ -1219,6 +1227,10 @@ Object.assign(I18N_ENT, {"內鬼：今局 {0} 個": "Impostors this round: {0}",
 // 惡搞 (e52_prank)
 Object.assign(I18N_EN, {"喂！！": "HEY!!", "嘩——！": "WHOA—!", "喂喂喂！": "Hey hey hey!", "呀——！": "AAAH—!", "睇住呀！": "Watch out!", "惡搞：撳「惡搞」推人／掟嘢 · 按住大叫": "Pranks: tap \"Prank\" to shove / throw · hold to shout", "惡搞：Z 推人 · X 掟嘢 · B 大叫（會引人過嚟）": "Pranks: Z shove · X throw · B shout (draws people over)", "惡搞：推人／掟嘢／大叫（會引人過嚟）": "Pranks: shove / throw / shout (draws people over)", "惡搞：撳＝推人／掟嘢，按住＝大叫": "Pranks: tap = shove / throw, hold = shout", "左邊「惡搞」": "\"Prank\" on the left", "惡搞": "Prank", "破壞": "Sabotage", "內鬼": "Impostor"});
 Object.assign(I18N_ENT, {"{0}推咗你一下！": "{0} shoved you!", "{0}掟中你！": "{0} hit you!", "把聲仲未返（{0} 秒）": "Voice not back yet ({0} s)"});
+// 內鬼 part 2 · 玻璃樽 · 捉人 (e51, e52, e53)
+Object.assign(I18N_EN, {"操場": "Playground", "自家製 · 士多啤梨果醬": "Homemade · Strawberry Jam", "內鬼樽 →": "Impostor jar →", "你俾人捉到——你係內鬼！等呢局完": "Caught — you're the impostor! Wait for the round to end", "按「用」": "Tap \"Use\"", "按住「惡搞」": "Hold \"Prank\"", "按住 <kbd>Z</kbd>": "Hold <kbd>Z</kbd>", "……俾你哋發現咗。": "…You found me out.", "前拍檔嘅三件事做完咗": "The ex-partner's three jobs are done", "捉晒內鬼": "Every impostor caught", "神探": "Detective", "最佳演員": "Best Actor", "冤枉王": "Wrongly Accused", "推人王": "Shove King", "大聲公": "Loudmouth", "玩具收藏家": "Toy Collector", "俾人捉咗入樽": "Locked in a jar", "隊友變玩具": "Teammates made toys", "推／掟中隊友": "Shoves / hits on teammates", "掙甩咗！": "Wriggled free!"});
+Object.assign(I18N_ENT, {"樽蓋卡住咗（{0} 秒）": "The lid's jammed ({0} s)", "你被關咗入玻璃樽（冤枉！）——{0} 秒後放出嚟，或者等隊友開蓋": "Locked in the glass jar (wrongly!) — out in {0} s, or when a teammate opens the lid", "樽蓋卡住咗——{0} 秒後先用得": "The lids are jammed — usable in {0} s", "{0} 閂蓋：將{1}關入玻璃樽，揭佢係咪內鬼": "{0} close the lid: lock {1} in the glass jar and see if they're the impostor", "{0} 打開樽蓋放{1}出嚟": "{0} open the lid and let {1} out", "玻璃樽：{0} 捉住你懷疑嘅人，拖到樽口再 {1} 閂蓋": "Glass jar: {0} to grab who you suspect, drag them to the mouth, then {1} to close the lid", "捉到內鬼！{0}係內鬼": "Impostor caught! {0} was the impostor", "冤枉！{0}唔係內鬼——關佢 {1} 秒，所有樽蓋卡住 {2} 秒": "Wrong! {0} isn't the impostor — locked in for {1} s, and every lid jams for {2} s", "{0}打開樽蓋，放咗{1}出嚟": "{0} opened the lid and let {1} out", "<small class=\"k\">你嘅身份</small><h2>內鬼</h2>\n      <q>幫我拖住佢哋——唔好俾教授整好部機。<cite>—— 前拍檔（喺牆入面）</cite></q>\n      <p>目標：令其他人<b>全部變晒玩具</b>，或者做完前拍檔三件事：偷 2 支 Prototype、令 2 個隊友變玩具、推或者掟中隊友 4 次。唔好俾人捉入玻璃樽。</p>\n      {0}\n      <div class=\"ik\">{1} 搞破壞：喺隊友身邊＝偷一支 Prototype · 其他地方＝整跌嘢、引人過嚟（3 次，慢慢回復）</div>": "<small class=\"k\">YOUR ROLE</small><h2>Impostor</h2>\n      <q>Hold them up for me — don't let the professor fix his machine.<cite>— the ex-partner (in the wall)</cite></q>\n      <p>Goal: get <b>everyone else turned into toys</b>, or do the ex-partner's three jobs: pocket 2 Prototypes, get 2 teammates turned into toys, shove or hit teammates 4 times. Don't get locked in a glass jar.</p>\n      {0}\n      <div class=\"ik\">{1} to sabotage: next to a teammate = pocket a Prototype · anywhere else = knock something over and draw people in (3 charges, slowly refill)</div>", "<small class=\"k\">你嘅身份</small><h2>隊員</h2>\n      <p>呢局有 <b>{0} 個內鬼</b>扮成隊友。</p>\n      <p>Prototype 無端端少咗、突然有嘢跌落地引人過嚟……可能就係佢做。</p>\n      <p>懷疑邊個？{1} 捉住佢，拖入<b>玻璃樽</b>閂蓋就知。捉錯人：佢要關 30 秒，所有樽蓋卡住 90 秒。</p>\n      <p>目標：一齊去到下一章，或者捉晒內鬼。</p>": "<small class=\"k\">YOUR ROLE</small><h2>Crew</h2>\n      <p>There are <b>{0} impostors</b> posing as teammates.</p>\n      <p>A Prototype gone missing, something crashing to the floor out of nowhere… that might be them.</p>\n      <p>Suspect someone? {1} to grab them, drag them into a <b>glass jar</b> and close the lid to find out. Wrong one: they're stuck for 30 s and every lid jams for 90 s.</p>\n      <p>Goal: reach the next chapter together, or catch every impostor.</p>", "<small class=\"k\">{0}</small><h2>{1}</h2>\n      <p>內鬼係：<b>{2}</b></p>{3}\n      {4}\n      <p class=\"x\">幾秒後重新抽內鬼</p>": "<small class=\"k\">{0}</small><h2>{1}</h2>\n      <p>The impostors were: <b>{2}</b></p>{3}\n      {4}\n      <p class=\"x\">New impostors in a few seconds</p>", "{0}偷咗嘅 {1} 支 Prototype 拎返晒出嚟！": "The {1} Prototypes {0} stole are back!", "{0}捉住咗你！狂撳跳掣掙甩佢": "{0} grabbed you! Mash jump to wriggle free"});
+Object.assign(I18N_EN, {"捉住人拖走（按住；拖入玻璃樽揭內鬼）": "Grab someone and drag them (hold; into a glass jar to unmask an impostor)", "按住 ": "Hold ", "惡搞：撳＝推人／掟嘢，按住＝捉人（冇人就大叫）": "Pranks: tap = shove / throw, hold = grab (shout if nobody's near)", "惡搞：撳「惡搞」推人／掟嘢 · 按住捉人（冇人就大叫）": "Pranks: tap \"Prank\" to shove / throw · hold to grab (shout if nobody's near)", "惡搞：Z 推人（按住捉人）· X 掟嘢 · B 大叫（會引人過嚟）": "Pranks: Z shove (hold to grab) · X throw · B shout (draws people over)"});
 
 // =====================================================================
 //  Language: 中文 (default) or English.  ?lang=en / ?lang=zh in the address, or the button on the title
@@ -1518,6 +1530,7 @@ async function buildWorld(prog) {
   ncPlace();
   for (let i = furMeshes.length - 1; i >= 0; i--) if (!inScene(furMeshes[i])) furMeshes.splice(i, 1);
   buildHouseShell(); autoProps(); autoSolid(); if (PK.mergeLater) { PK.merged = mergeZoneStatic(...PK.mergeLater); PK.mergeLater = null; } flushDecoLater(); for (const r of resizables) r.init = [r.cx, r.cz, r.y0]; partitionCols(); setupLightPool(); WORLD = true; realSetup();
+  buildJars();   // (the glass jars for 內鬼 rounds: placed once everything's solid, so they find clear floor — e53_jar)
 }
 
 // ---------- colliders: each place keeps its own list (plus anything within 60 cm of it) ----------
@@ -1627,7 +1640,7 @@ function zoneTick(dt) {
   for (const Z of ZL) { Z.near = inZone(Z, cp.x, cp.y, cp.z, 45) || inZone(Z, lp.x, lp.y, lp.z, 45) || (!!Z.peek && Z.peek.some(b => cp.x > b[0] && cp.x < b[1] && cp.y > b[2] && cp.y < b[3] && cp.z > b[4] && cp.z < b[5]));
     if (Z.id === 'roof' && Z.near && gUnder(cp) && gUnder(lp)) Z.near = false;   // (under the garage's ceiling you don't see its attic, or the roofs)
     Z.lv.visible = Z.fx.visible = Z.near; if (Z.npcs) for (const o of Z.npcs) o.visible = Z.near; }
-  houseShellTick(); solidTick(); humanLifeTick(dt); realTick(dt); outsideTick(dt);
+  houseShellTick(); solidTick(); humanLifeTick(dt); realTick(dt); outsideTick(dt); jarTick(dt);
   // atmosphere of the place the camera is in
   const cz = zoneAt(cp) || (leader && zoneAt(leader.pos)) || WC.cz || ZONES[LEVEL]; if (cz) WC.cz = cz;
   const D = backAtmo(LEVELS[WC.cz.id], cp); const k = LP.snap ? 1 : 1 - Math.exp(-2.5 * dt);
@@ -3360,7 +3373,7 @@ function land(C, imp) {
   else if (imp > 45) { C.squash = clamp(imp / 160, .25, .75); SND.land(clamp(imp / 130, .2, .8)); }
   else SND.step(.6);
 }
-function speedOf(C, run) { return (C.crouch ? 6.5 : run && !C.drag ? 25 : 13.5) * (C.drag ? C.drag.slow : 1) * C.S.spd * (C.slow || 1) * (C.sugarT > T ? 1.22 : 1) * (C.carry ? 1 - .22 * carryWeight(C) : 1) * (C.stackN ? (C.stackN > 1 ? .6 : .76) : 1); }
+function speedOf(C, run) { return (C.crouch ? 6.5 : run && !C.drag ? 25 : 13.5) * (C.drag ? C.drag.slow : 1) * C.S.spd * (C.slow || 1) * (C.grabbing ? .62 : 1) * (C.sugarT > T ? 1.22 : 1) * (C.carry ? 1 - .22 * carryWeight(C) : 1) * (C.stackN ? (C.stackN > 1 ? .6 : .76) : 1); }
 const joy = { id: null, x: 0, y: 0, ox: 0, oy: 0, on: false };
 function readMove() {
   if (joy.on && Math.hypot(joy.x, joy.y) > .1) { const m = Math.min(1, Math.hypot(joy.x, joy.y)); return { x: joy.x, y: joy.y, m, run: m > .93 }; }
@@ -3516,6 +3529,7 @@ function pushTrail(L) {
 function pathLen(F, L) { let s = 0, px = F.pos.x, py = F.pos.y, pz = F.pos.z; for (const q of F.queue) { s += Math.hypot(q.x - px, q.y - py, q.z - pz); px = q.x; py = q.y; pz = q.z; } return s + Math.hypot(L.pos.x - px, L.pos.y - py, L.pos.z - pz); }
 function updFollower(F, L, dt) {
   if (F.kb) { folKbTick(F, dt); return; }   // (shoved, hit, or made to jump — e52_prank)
+  if (F.grabBy) { grabVictimTick(F, dt); F.state = 'idle'; F.spd = 0; return; } if (F.jail) { jailTick(F, dt); return; }
   if (F.dig) molePop(F, true);
   if (F.shell || F.roost) { F.spd = 0; F.state = F.shell ? 'shell' : 'roost'; F.disp && F.disp.copy(F.pos); return; }
   let Lp = pathLen(F, L);
@@ -3865,6 +3879,7 @@ function updHUD(dt) {
   const ph = L.id === 'bear' && !STK ? pushTarget(L) : null;
   if (NET.on && L.frozen) h = L.toyAt === 'box' ? TRT`你被收在${L.toyPlace || TR('某處')}裡——要隊友帶 Prototype 走過來救你` : L.toyAt === 'hand' ? TR('你正被拿走……') : (TOUCH ? TR('靈魂出竅：搖桿飄 · 「我喺度」叫隊友 · 撳上面頭像換鏡頭') : TR('靈魂出竅：WASD 飄 · Space／C 上落 · F 叫隊友 · 撳上面頭像或 Tab 換鏡頭'));
   else if (NET.on && !mine(L)) h = TR('隊友正在帶着你行動……');
+  else if (jarHint(L)) h = jarHint(L);
   else if (stackHintK && stackHintText()) h = stackHintText();
   else if (TOY.rescuing) h = TRT`正在搖醒${TOY.rescuing.S.name}…… ${Math.min(99, Math.round(TOY.rescuing.rescueT / 1.4 * 100))}%`;
   else if (pg.length && PROTO > 0 && !L.climbing) h = TRT`${TOUCH ? TR('按「復活」') : '<kbd>R</kbd>'} 用 Prototype 救返${pg.length > 1 ? TRT`呢度 ${pg.length} 個隊友` : pg[0].S.name}（體力上限 -20%）`;
@@ -3932,6 +3947,7 @@ function animChar(C, dt) {
   C.legs[0].rotation.set(-legA - legT, 0, -legZ); C.legs[1].rotation.set(legA - legT, 0, legZ);
   for (const a of C.arms) { const s = a.userData.s; const sw = s < 0 ? armA : -armA; a.rotation.set(sw + armX + (s < 0 ? armAlt : -armAlt), 0, s * (.22 + armZ)); }
   if (C.wave) { const a = C.arms[1]; a.rotation.set(0, 0, 2.55 + Math.sin(C.t * 9) * .32); }
+  if (C.grabbing) for (const a of C.arms) if (a) { a.rotation.x = -1.35; a.rotation.z *= .3; }   // (hands out, holding on to someone)
   if (C.thrT > 0) { C.thrT -= dt; const a = C.arms[1]; if (a) a.rotation.x = lerp(a.rotation.x, -2.7, Math.sin(clamp(1 - C.thrT / .32, 0, 1) * Math.PI)); }   // (a throw)
   if (C.id === 'dad' && C === leader && aimRes && st !== 'climb') { C.arms[0].rotation.x = damp(C.arms[0].rotation.x, -1.45, 12, dt); }
   C.neck.rotation.y = damp(C.neck.rotation.y, C.look || 0, 4, dt); C.head.rotation.x = -C.lean * .45 + Math.sin(C.t * 1.3) * .03;
@@ -4025,7 +4041,7 @@ function update(dt) {
     if (pressed.KeyH) { hudOn = !hudOn; $('hud').classList.toggle('off', !hudOn); }
     if (pressed.KeyF && !GHOST.on) stackPress(); crewInput(leader, !leader.frozen && mine(leader));
     const lockL = !mine(leader) || leader.frozen || !!leader.on || !!leader.hop || leader.pullT > 0 || !!leader.ptw;
-    if (!lockL) { const sub = dt > 1 / 30 ? 2 : 1; for (let s = 0; s < sub; s++) updLeader(leader, dt / sub); bearDrag(dt); }
+    if (!lockL) { const sub = dt > 1 / 30 ? 2 : 1; for (let s = 0; s < sub; s++) updLeader(leader, dt / sub); bearDrag(dt); if (leader.grabBy) grabVictimTick(leader, dt); if (leader.jail) jailTick(leader, dt); }
     updHops(dt); stackInput(); stackSolve(dt);
     if (!lockL) pushTrail(leader); for (const F of party) if (F !== leader && !F.on && !F.hop && !F.drop && !F.frozen && !F.carried && !F.ptw && mine(F) && !isBase(F)) updFollower(F, leader, dt);
     updCarry(dt); updTongueAim(); updVentFx(dt);
@@ -4148,7 +4164,7 @@ function setupTouch() {
   hold('tbStack', () => { pressed.KeyF = true; });
   hold('tbProto', () => { pressed.KeyR = true; });
   hold('tbImp', () => { pressed.ImpQ = true; });
-  hold('tbPrank', () => { PRK.tdown = T; PRK.tYell = false; }, () => { if (PRK.tdown && !PRK.tYell) pressed.PrankTap = true; PRK.tdown = 0; });
+  hold('tbPrank', () => { PRK.tdown = T; PRK.tYell = false; }, () => { if (PRK.tdown && !PRK.tYell) pressed.PrankTap = true; PRK.tdown = 0; if (PRK.tGrab) { PRK.tGrab = false; PRK.tRel = true; } });
   hold('tbUse', () => { pressed.KeyE = true; });
   hold('tbAct', () => { if (looseHeld(leader)) { useHeld(leader); return; } const id = leader.id; if (id === 'cham') chamTongue(); else if (id === 'sq') sqCarry(); else if (id === 'hog') hogRoll(); else if (id === 'coon') coonThrow(); else if (id === 'rab' || id === 'frog') keys.Mouse0 = true; else if (id === 'bat') batPing(); else if (id === 'tort') tortShell(); else if (id === 'mole') moleDig(); }, () => { keys.Mouse0 = false; });
   hold('tbScout', () => { if (leader.id === 'frog') frogSwitch(); else sqScout(); });
@@ -5265,6 +5281,7 @@ function buildSwitches() {
 // ability buttons, hints and per-frame upkeep for the crew
 function crewInput(L, ctl) {
   if (!L || !ctl) return;
+  if (pressed.KeyE && jarInput(L)) return;   // (a glass jar: lock someone in / let them out — e53_jar)
   if (hxInput(L, ctl)) return;
   if (pressed.KeyE && zipInput(L)) return;
   if (pressed.KeyE && looseInput(L)) return;
@@ -10500,7 +10517,7 @@ function netWatch() {
 }
 function netSendChars() {
   const c = [];
-  for (const C of party) if (C.owner === NET.me) c.push([C.id, +C.pos.x.toFixed(2), +C.pos.y.toFixed(2), +C.pos.z.toFixed(2), +C.yaw.toFixed(3), C.state, +(C.spd || 0).toFixed(1), (C.crouch ? 1 : 0) | (C.climbing ? 2 : 0) | (C.gliding ? 4 : 0) | (C.shoveT > 0 ? 8 : 0) | (C.pushing ? 16 : 0), Math.round(C.stamina), C.stamMax || 100, +(C.camo || 0).toFixed(2), C.on || '']);
+  for (const C of party) if (C.owner === NET.me) c.push([C.id, +C.pos.x.toFixed(2), +C.pos.y.toFixed(2), +C.pos.z.toFixed(2), +C.yaw.toFixed(3), C.state, +(C.spd || 0).toFixed(1), (C.crouch ? 1 : 0) | (C.climbing ? 2 : 0) | (C.gliding ? 4 : 0) | (C.shoveT > 0 ? 8 : 0) | (C.pushing ? 16 : 0) | (C.grabbing ? 32 : 0), Math.round(C.stamina), C.stamMax || 100, +(C.camo || 0).toFixed(2), C.on || '']);
   if (c.length) nsend({ t: 'p', lv: LEVEL, c });
 }
 function netRecvChars(d, from) {
@@ -10518,7 +10535,7 @@ function netInterp(dt) {
     const dx = tx - C.pos.x, dy = ty - C.pos.y, dz = tz - C.pos.z;
     if (dx * dx + dy * dy + dz * dz > 900) C.pos.set(tx, ty, tz); else { C.pos.x += dx * k; C.pos.y += dy * k; C.pos.z += dz * k; }
     C.yaw = angDamp(C.yaw, n.yaw, 14, dt); if (!C.frozen) C.state = n.st; C.spd = n.spd;
-    C.crouch = !!(n.fl & 1); C.gliding = !!(n.fl & 4); if ((n.fl & 8) && !(C.shoveT > 0)) C.shoveT = .38; C.pushing = !!(n.fl & 16);
+    C.crouch = !!(n.fl & 1); C.gliding = !!(n.fl & 4); if ((n.fl & 8) && !(C.shoveT > 0)) C.shoveT = .38; C.pushing = !!(n.fl & 16); C.grabbing = !!(n.fl & 32);
     if (C.id === 'mole') C.dig = n.st === 'dig'; if (C.id === 'tort') C.shell = n.st === 'shell';   // (now everyone can play them online: hidden underground, or in the shell, on every screen — the people looking for you see it too)
     if (C.disp) C.disp.copy(C.pos);
   }
@@ -10640,11 +10657,19 @@ function netMsg(d, from) {
     case 'imp': if (!NET.host) impGot(d); break;
     case 'sab': if (NET.host) impSab(d, from); break;
     case 'impEnd': if (!NET.host) impShowEnd(d); break;
+    case 'impT': if (!NET.host) IMP.tp = d.tp; break;
+    case 'jail': if (NET.host) jarJail(d); break;
+    case 'unjail': if (NET.host) jarUnjail(d); break;
+    case 'jailR': if (!NET.host) jarApply(d); break;
+    case 'freed': if (!NET.host) jarFreed(d); break;
     case 'ring': noiseRing(V3(...d.p)); if (d.v) { SND.clang(d.v); for (let i = 0; i < 16; i++) emit(V3(d.p[0], d.p[1] + 1, d.p[2]), V3(R(-30, 30), R(10, 40), R(-30, 30)), new THREE.Color(.5, .45, .4), R(.3, .8), R(.4, .9), 300, 1); } break;
-    case 'knock': { const C = chars[d.id]; if (!C) break; if (d.fx) prankFx(C, d.fx); if (d.th) prankDrop(d.th);   // (anyone shoved, hit, stepped on — whoever owns them applies it)
+    case 'knock': { const C = chars[d.id]; if (!C) break; if (d.fx) prankFx(C, d.fx); if (NET.host && d.by) impNote(d.fx === 'hit' ? 'hit' : 'sh', d.by, d.id); if (d.th) prankDrop(d.th);   // (anyone shoved, hit, stepped on — whoever owns them applies it)
       if (mine(C)) prankApply(C, V3(d.x, C.pos.y, d.z), NET.my === d.id ? d.m : null, d.pw || 1); } break;
+    case 'grab': { const C = chars[d.id]; if (!C) break; if (NET.host) impNote(d.on ? 'grab' : 'ungrab', d.by, d.id);
+      if (mine(C) && (d.on || C.grabBy === d.by)) grabApply(C, d.on ? d.by : null);
+      if (!d.on && d.x && PRK.grab && PRK.grab.id === d.id && leader.id === d.by) { PRK.grab = null; leader.grabbing = false; toast(TRT`${prkWho(C)}掙甩咗`, 1.6); } } break;
     case 'thr': prankLaunch(V3(...d.a), V3(...d.b), d.d, d.k, d.id, d.by, false); break;
-    case 'yell': { const C = chars[d.id]; prankYellFx(C, d.w); if (NET.host && C) noise(V3(C.pos.x, C.pos.y + 1, C.pos.z), 1.3); } break;
+    case 'yell': { const C = chars[d.id]; prankYellFx(C, d.w); if (NET.host) impNote('yell', d.id); if (NET.host && C) noise(V3(C.pos.x, C.pos.y + 1, C.pos.z), 1.3); } break;
     case 'rev': netApplyRevive(d); break;
     case 'pull': { const C = chars[d.id]; if (C && mine(C) && !C.frozen) startPull(C, V3(...d.hang), V3(...d.to)); break; }
     case 'stam': { const C = chars[d.id]; if (C && mine(C)) { C.stamMax = d.max; C.stamina = Math.min(C.stamMax, C.stamina + (d.st || 0)); refreshPartyHUD(); } break; }
@@ -10733,6 +10758,7 @@ function hostFreeze(C, who) {
   const inK = zoneAt(C.pos, 4); if (!inK || inK.id === 'kitchen') { if (KM.mode === 'sus') KM.mode = 'goto'; if (toyReachable(C)) TOY.fetchQ.push(C); } else takeQueue(C);
   toastW(TRT`${C.S.name}被看見，變成了玩具！`, 3);
   refreshPartyHUD();
+  impNote('toy', null, C.id);
   if (playerChars().every(q => q.frozen) || impCrewDown()) { if (impCrewDown()) impEnd('imp'); fail(); nsend({ t: 'fail', cp }); }   // (every other player a toy: the impostors win the round)
 }
 function hostProto(id, from) {
@@ -11887,7 +11913,7 @@ function portalResumeLand(S) {
 // who joined or dropped, how good each link is, frame rate, rescues and errors. One tap copies it as
 // plain text that a player can paste into a chat and send in.
 const NLOG = { t0: performance.now(), lines: [], fps: 0, sumT: 0, mode: '', lv: '', peer: {} };
-const NLOG_BUILD = '20261130-1346';
+const NLOG_BUILD = '20261130-1654';
 function nlog(s) {
   const d = new Date(), p2 = n => String(n).padStart(2, '0');   // the clock time, so "it broke around 9:30" can be matched
   NLOG.lines.push(`${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}  ${s}`); if (NLOG.lines.length > 500) NLOG.lines.splice(0, NLOG.lines.length - 500);
@@ -16892,7 +16918,7 @@ function teamTick(dt) {
     // (anchored on the face: on the right edge the words go to its left; over a head, the tag is centred)
     const flip = edge && x > cx, k = TOUCH ? 34 : 40, sh = edge ? (flip ? `translateX(calc(-100% + ${k}px))` : '') : `translateX(calc(-50% + ${k / 2}px))`;
     e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) ${sh}`;
-    e.classList.toggle('edge', edge); e.classList.toggle('flip', flip); e.classList.toggle('call', calling); e.classList.toggle('toy', !!C.frozen); e.classList.toggle('mate', IMP.me && IMP.ids.includes(C.id));   // (impostors see each other in red)
+    e.classList.toggle('edge', edge); e.classList.toggle('flip', flip); e.classList.toggle('call', calling); e.classList.toggle('toy', !!C.frozen); e.classList.toggle('mate', (IMP.me && IMP.ids.includes(C.id)) || JAR.list.some(J => J.occ === C.id && J.imp));   // (impostors see each other in red — and everyone sees one that's been caught)   // (impostors see each other in red)
     const where = C.frozen ? TR('變咗玩具') : ttPlace(C.pos), txt = calling ? TR('叫你過去集合！') : `${where}${where ? ' · ' : ''}${(d / 100).toFixed(d < 1000 ? 1 : 0)} m`;
     if (txt !== e._last) { e._sm.textContent = txt; e._last = txt; }
     e.classList.add('on');
@@ -17051,11 +17077,14 @@ function lfNet(G, x, z, yaw, sit, dt) {
 //      next to a teammate while the team has a Prototype → pocket one (the team only hears it's gone,
 //      a few seconds later, with no name);   anywhere else → knock something over: a crash that brings
 //      whoever lives there over to look (the noise ring shows where — and who was standing there).
-//  · The impostors win the round when every other player is a toy. The crew wins the round when they
-//    reach the next chapter (the park, the school). Either way the roles are shown, and after a few
-//    seconds dealt again.
+//  · Three secret jobs from the ex-partner: pocket 2 Prototypes, get 2 teammates turned into toys,
+//    shove or hit teammates 4 times. All three done → the impostors win the round.
+//  · The impostors also win when every other player is a toy. The crew wins the round when they reach the
+//    next chapter (the park, the school) or lock every impostor in a glass jar (e53_jar). Either way the
+//    roles are shown with a few awards (神探, 最佳演員, 冤枉王…), and after a few seconds dealt again.
 // =====================================================================
-const IMP = { n: 0, ids: [], me: false, charge: 3, cd: 0, regen: 0, round: 0, host: [], stash: {}, lastQ: -1, dealT: 0, cardT: 0 };
+const IMP = { n: 0, ids: [], me: false, charge: 3, cd: 0, regen: 0, round: 0, host: [], stash: {}, lastQ: -1, dealT: 0, cardT: 0, st: {}, task: null, tp: null, caught: [], catcher: null };
+const IMP_GOAL = { s: 2, y: 2, p: 4 };   // (steal · toys · pranks)
 const IMP_MAX = 3, IMP_CD = 20, IMP_REGEN = 90, IMP_NEAR = 16;
 function impCount(n) { if (window.__IMPN !== undefined) return window.__IMPN; return n >= 8 ? 2 : n >= 4 ? 1 : 0; }
 function impPlayers() { return IDS.filter(id => NET.slots[id]); }
@@ -17064,8 +17093,8 @@ function impDeal() {
   if (!NET.on || !NET.host) return;
   const ps = impPlayers(), k = Math.min(impCount(ps.length), Math.max(0, ps.length - 1));
   const sh = ps.slice(); for (let i = sh.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sh[i], sh[j]] = [sh[j], sh[i]]; }
-  IMP.host = sh.slice(0, k); IMP.stash = {}; IMP.round++; IMP.lastQ = quest; IMP.dealT = 0;
-  for (const id of ps) { const peer = NET.slots[id], d = { t: 'imp', n: k, r: IMP.round }; if (IMP.host.includes(id)) d.ids = IMP.host; if (peer === NET.me) impGot(d); else nsend(d, peer); }
+  IMP.host = sh.slice(0, k); IMP.stash = {}; IMP.round++; IMP.lastQ = quest; IMP.dealT = 0; IMP.st = {}; IMP.task = { s: 0, y: 0, p: 0 }; IMP.caught = []; IMP.catcher = null;
+  for (const id of ps) { const peer = NET.slots[id], d = { t: 'imp', n: k, r: IMP.round }; if (IMP.host.includes(id)) { d.ids = IMP.host; d.tp = IMP.task; } if (peer === NET.me) impGot(d); else nsend(d, peer); }
   nlog(k ? TRT`內鬼：今局 ${k} 個` : TR('內鬼：人數唔夠，今局冇'));
 }
 // (somebody joining a game already going hears how many there are; an impostor coming back is told again)
@@ -17073,7 +17102,7 @@ function impTell(peer, id) { if (!NET.host || !IMP.round) return; const d = { t:
 // ---------- everyone: what they've been told ----------
 function impGot(d) {
   IMP.n = d.n || 0; IMP.ids = d.ids || []; IMP.me = IMP.ids.includes(NET.my); IMP.round = d.r || IMP.round;
-  IMP.charge = IMP_MAX; IMP.cd = 15; IMP.regen = 0;
+  IMP.charge = IMP_MAX; IMP.cd = 15; IMP.regen = 0; IMP.tp = d.tp || null; jarFreeAll();
   document.documentElement.classList.toggle('imp', IMP.me);
   if (IMP.n && !(d.quiet && !IMP.me)) setTimeout(() => impCard(IMP.me ? 'imp' : 'crew'), d.quiet ? 600 : 3400);
 }
@@ -17084,31 +17113,70 @@ function impCard(kind, d) {
     const mate = IMP.ids.filter(id => id !== NET.my);
     h = TRT`<small class="k">你嘅身份</small><h2>內鬼</h2>
       <q>幫我拖住佢哋——唔好俾教授整好部機。<cite>—— 前拍檔（喺牆入面）</cite></q>
-      <p>目標：令其他人<b>全部變晒玩具</b>，又唔好俾人發現係你。</p>
+      <p>目標：令其他人<b>全部變晒玩具</b>，或者做完前拍檔三件事：偷 2 支 Prototype、令 2 個隊友變玩具、推或者掟中隊友 4 次。唔好俾人捉入玻璃樽。</p>
       ${mate.length ? TRT`<p>另一個內鬼：<b>${impName(mate[0])}</b>（只有你哋兩個知）</p>` : ''}
       <div class="ik">${TOUCH ? TR('按「破壞」') : '<kbd>Q</kbd>'} 搞破壞：喺隊友身邊＝偷一支 Prototype · 其他地方＝整跌嘢、引人過嚟（3 次，慢慢回復）</div>`;
   } else if (kind === 'crew') {
     h = TRT`<small class="k">你嘅身份</small><h2>隊員</h2>
       <p>呢局有 <b>${IMP.n} 個內鬼</b>扮成隊友。</p>
       <p>Prototype 無端端少咗、突然有嘢跌落地引人過嚟……可能就係佢做。</p>
-      <p>目標：一齊去到下一章。</p>`;
+      <p>懷疑邊個？${TOUCH ? TR('按住「惡搞」') : TR('按住 <kbd>Z</kbd>')} 捉住佢，拖入<b>玻璃樽</b>閂蓋就知。捉錯人：佢要關 30 秒，所有樽蓋卡住 90 秒。</p>
+      <p>目標：一齊去到下一章，或者捉晒內鬼。</p>`;
   } else {
     const names = (d.ids || []).map(impName).join('、'), st = d.st || 0;
-    h = TRT`<small class="k">${d.w === 'imp' ? TR('全隊變晒玩具') : TR('去到下一章')}</small><h2>${d.w === 'imp' ? TR('內鬼贏咗') : TR('隊員贏咗')}</h2>
+    const why = { wipe: TR('全隊變晒玩具'), tasks: TR('前拍檔嘅三件事做完咗'), chapter: TR('去到下一章'), caught: TR('捉晒內鬼') }[d.why] || (d.w === 'imp' ? TR('全隊變晒玩具') : TR('去到下一章'));
+    const aw = (d.aw || []).map(([t, id]) => `<span><b>${impAwardName(t)}</b>${impName(id)}</span>`).join('');
+    h = TRT`<small class="k">${why}</small><h2>${d.w === 'imp' ? TR('內鬼贏咗') : TR('隊員贏咗')}</h2>
       <p>內鬼係：<b>${names || '——'}</b></p>${st ? TRT`<p>佢哋一共偷咗 <b>${st} 支</b> Prototype。</p>` : ''}
+      ${aw ? `<div class="aw">${aw}</div>` : ''}
       <p class="x">幾秒後重新抽內鬼</p>`;
   }
   el.className = kind === 'end' ? (d.w === 'imp' ? 'imp end' : 'end') : kind; el.innerHTML = TRT`<div class="ic">${h}<p class="x">${TOUCH ? TR('撳一下') : TR('撳一下或者等一陣')}就收埋</p></div>`;
-  void el.offsetWidth; el.classList.add('on'); IMP.cardT = kind === 'end' ? 7 : 9;
+  void el.offsetWidth; el.classList.add('on'); IMP.cardT = kind === 'end' ? 9 : 10;
 }
 function impCardOff() { const el = $('impCard'); if (el) el.classList.remove('on'); IMP.cardT = 0; }
 // ---------- the round ends ----------
-function impEnd(w) {
+function impEnd(w, why) {
   if (!NET.host || !IMP.host.length) return;
-  const st = Object.values(IMP.stash).reduce((a, b) => a + b, 0), d = { t: 'impEnd', w, ids: IMP.host, st };
+  const st = Object.values(IMP.stash).reduce((a, b) => a + b, 0), d = { t: 'impEnd', w, why: why || (w === 'imp' ? 'wipe' : 'chapter'), ids: IMP.host, st, aw: impAwards(w) };
   nsend(d); impShowEnd(d); IMP.host = []; IMP.dealT = 9;   // (dealt again in a few seconds)
 }
-function impShowEnd(d) { IMP.n = 0; IMP.ids = []; IMP.me = false; document.documentElement.classList.remove('imp'); impCard('end', d); }
+function impShowEnd(d) { IMP.n = 0; IMP.ids = []; IMP.me = false; IMP.tp = null; document.documentElement.classList.remove('imp'); jarFreeAll(); impCard('end', d); }
+// ---------- the host keeps score: for the impostors' three jobs, and for the awards ----------
+function impSt(id) { return IMP.st[id] || (IMP.st[id] = { sh: 0, hit: 0, yell: 0, toy: 0, wrong: 0, caught: 0, grabbed: 0 }); }
+function impNote(k, by, id) {
+  if (!NET.on || !NET.host || !IMP.round) return; const live = IMP.host.length > 0;
+  if (k === 'sh' || k === 'hit') { if (by && NET.slots[by]) impSt(by)[k]++; if (live && IMP.host.includes(by) && NET.slots[id] && !IMP.host.includes(id)) impTask('p'); }
+  else if (k === 'yell') { if (NET.slots[by]) impSt(by).yell++; }
+  else if (k === 'grab') { if (NET.slots[id]) impSt(id).grabbed++; }
+  else if (k === 'toy') { if (NET.slots[id]) impSt(id).toy++; if (live && NET.slots[id] && !IMP.host.includes(id)) impTask('y'); }
+  else if (k === 'steal') { if (live) impTask('s'); }
+}
+function impTask(k) {
+  const t = IMP.task; if (!t || t[k] >= IMP_GOAL[k]) return; t[k]++;
+  for (const id of IMP.host) { const peer = NET.slots[id], d = { t: 'impT', tp: t }; if (peer === NET.me) IMP.tp = { ...t }; else if (peer) nsend(d, peer); }
+  if (t.s >= IMP_GOAL.s && t.y >= IMP_GOAL.y && t.p >= IMP_GOAL.p) setTimeout(() => impEnd('imp', 'tasks'), 600);
+}
+// somebody's been locked in a jar (host): an impostor gives the Prototypes back; all of them caught → the crew wins
+function impJailed(id, by, imp) {
+  if (imp) { if (!IMP.catcher && NET.slots[by]) IMP.catcher = by; if (!IMP.caught.includes(id)) IMP.caught.push(id);
+    const back = IMP.stash[id] || 0; if (back) { PROTO += back; IMP.stash[id] = 0; const x = TRT`${prkWho(chars[id])}偷咗嘅 ${back} 支 Prototype 拎返晒出嚟！`; nsend({ t: 'toast', x, d: 3 }); setTimeout(() => toast(x, 3), 1200); }
+    if (IMP.host.every(h => IMP.caught.includes(h))) setTimeout(() => impEnd('crew', 'caught'), 2200); }
+  else impSt(id).wrong++;
+}
+const IMP_AW = { det: TR('神探'), act: TR('最佳演員'), wrong: TR('冤枉王'), push: TR('推人王'), loud: TR('大聲公'), toys: TR('玩具收藏家') };
+function impAwardName(k) { return IMP_AW[k] || k; }
+function impAwards(w) {
+  const S = IMP.st, ids = Object.keys(S), aw = [];
+  const top = (f, min) => { let b = null, bv = min - .5; for (const id of ids) { const v = f(S[id]); if (v >= min && v > bv) { bv = v; b = id; } } return b; };
+  if (IMP.catcher) aw.push(['det', IMP.catcher]);
+  if (w === 'imp') { const a = IMP.host.find(id => !(S[id] && S[id].grabbed) && !IMP.caught.includes(id)); if (a) aw.push(['act', a]); }
+  let x; if ((x = top(s => s.wrong, 1))) aw.push(['wrong', x]);
+  if ((x = top(s => s.sh + s.hit, 3))) aw.push(['push', x]);
+  if (aw.length < 4 && (x = top(s => s.yell, 2))) aw.push(['loud', x]);
+  if (aw.length < 4 && (x = top(s => s.toy, 2))) aw.push(['toys', x]);
+  return aw.slice(0, 4);
+}
 // every other player a toy, with an impostor still standing?
 function impCrewDown() {
   if (!IMP.host.length) return false; const crew = playerChars().filter(C => !IMP.host.includes(C.id));
@@ -17118,7 +17186,7 @@ function impCrewDown() {
 function impNearCrew(L) { return party.some(C => C !== L && NET.slots[C.id] && !C.frozen && !IMP.ids.includes(C.id) && C.pos.distanceTo(L.pos) < IMP_NEAR); }
 function impAction(L) { return PROTO > 0 && impNearCrew(L) ? 'steal' : 'noise'; }
 function impPress() {
-  const L = leader; if (!IMP.me || STATE !== 'play' || !L || L.frozen || GHOST.on) return;
+  const L = leader; if (!IMP.me || STATE !== 'play' || !L || L.frozen || L.jail || GHOST.on) return;
   if (IMP.charge <= 0) { toast(TRT`破壞用晒——${Math.ceil(IMP_REGEN - IMP.regen)} 秒後回復一次`, 2); return; }
   if (IMP.cd > 0) { toast(TRT`破壞冷卻緊（${Math.ceil(IMP.cd)} 秒）`, 1.6); return; }
   const k = impAction(L); IMP.charge--; IMP.cd = IMP_CD;
@@ -17129,7 +17197,7 @@ function impSab(d, from) {   // (host)
   const back = x => { if (from) nsend({ t: 'toast', x, d: 2.4 }, from); else toast(x, 2.4); };
   if (d.k === 'steal') {
     if (PROTO <= 0) { back(TR('隊伍冇 Prototype 偷')); return; }
-    PROTO--; IMP.stash[d.id] = (IMP.stash[d.id] || 0) + 1; back(TRT`偷咗一支 Prototype，收埋咗（隊伍仲有 ${PROTO} 支）`);
+    PROTO--; IMP.stash[d.id] = (IMP.stash[d.id] || 0) + 1; impNote('steal', d.id); back(TRT`偷咗一支 Prototype，收埋咗（隊伍仲有 ${PROTO} 支）`);
     setTimeout(() => { const x = TRT`咦？……Prototype 少咗一支（仲有 ${PROTO} 支）`; nsend({ t: 'toast', x, d: 3 }); toast(x, 3); }, R(2500, 6000));
   } else {
     noise(p, 1, 1.2); SND.clang(1.2); for (let i = 0; i < 16; i++) emit(V3(p.x, p.y + 1, p.z), V3(R(-30, 30), R(10, 40), R(-30, 30)), new THREE.Color(.5, .45, .4), R(.3, .8), R(.4, .9), 300, 1);
@@ -17149,9 +17217,11 @@ function impTick(dt) {
   if (!IMP.me) { hud.classList.remove('on'); return; }
   IMP.cd = Math.max(0, IMP.cd - dt); if (IMP.charge < IMP_MAX) { IMP.regen += dt; if (IMP.regen >= IMP_REGEN) { IMP.regen = 0; IMP.charge++; } } else IMP.regen = 0;
   if (STATE === 'play' && (pressed.KeyQ || pressed.ImpQ)) impPress();
-  const L = leader, k = L && !L.frozen ? impAction(L) : null;
-  const txt = !k ? TR('變咗玩具——等隊友救') : IMP.charge <= 0 ? TRT`用晒 · ${Math.ceil(IMP_REGEN - IMP.regen)} 秒回復` : IMP.cd > 0 ? TRT`冷卻 ${Math.ceil(IMP.cd)} 秒` : k === 'steal' ? TR('偷 Prototype') : TR('整嘈引人');
-  const key = `${txt}|${IMP.charge}`; if (hud._k !== key) { hud._k = key; hud.querySelector('.it').textContent = txt; hud.querySelector('.ic').innerHTML = Array.from({ length: IMP_MAX }, (_, i) => `<i class="${i < IMP.charge ? 'f' : ''}"></i>`).join(''); }
+  const L = leader, k = L && !L.frozen && !L.jail ? impAction(L) : null;
+  const txt = L && L.jail ? TR('俾人捉咗入樽') : !k ? TR('變咗玩具——等隊友救') : IMP.charge <= 0 ? TRT`用晒 · ${Math.ceil(IMP_REGEN - IMP.regen)} 秒回復` : IMP.cd > 0 ? TRT`冷卻 ${Math.ceil(IMP.cd)} 秒` : k === 'steal' ? TR('偷 Prototype') : TR('整嘈引人');
+  const tp = IMP.tp, key = `${txt}|${IMP.charge}|${tp ? tp.s + '' + tp.y + tp.p : ''}`;
+  if (hud._k !== key) { hud._k = key; hud.querySelector('.it').textContent = txt; hud.querySelector('.ic').innerHTML = Array.from({ length: IMP_MAX }, (_, i) => `<i class="${i < IMP.charge ? 'f' : ''}"></i>`).join('');
+    const tk = hud.querySelector('.tk'); if (tk) tk.innerHTML = tp ? [['s', TR('偷 Prototype')], ['y', TR('隊友變玩具')], ['p', TR('推／掟中隊友')]].map(([k, n]) => `<span class="${tp[k] >= IMP_GOAL[k] ? 'ok' : ''}">${n} ${Math.min(tp[k], IMP_GOAL[k])}/${IMP_GOAL[k]}</span>`).join('') : ''; }
   hud.classList.add('on'); hud.classList.toggle('ready', !!k && IMP.charge > 0 && IMP.cd <= 0);
 }
 
@@ -17159,17 +17229,20 @@ $('impCard') && $('impCard').addEventListener('pointerdown', impCardOff);
 
 // =====================================================================
 //  惡搞 · tricks anyone can play on anyone — friendly fire is always on
-//  Z  推人  shove whoever's right in front of you: they tumble (off a ledge, if they were standing
+//  Z  推人  tap: shove whoever's right in front of you: they tumble (off a ledge, if they were standing
 //          at one; into someone's sight, if they're looking). 老友 shoves twice as hard. A computer
 //          teammate just stumbles a step (it won't go over an edge).
+//     捉人  hold Z: grab them and drag them along (you walk slower) till you let go — or they mash
+//          jump and wriggle free. Drag the one you suspect into a glass jar (e53_jar).
 //  X  掟嘢  flick a pea / a paper ball / a bead where the crosshair points: a hit knocks them off
 //          their feet for a moment. Silent to the humans (that's 阿浣's slingshot's job).
 //  B  大叫  shout: everyone close by jumps, and the humans come to see what that was — the way to
 //          get a friend caught, or to pull the grown-ups off somewhere.
-//  Phone: 惡搞 — tap: shove if someone's in reach, otherwise throw · hold: shout.
+//  Phone: 惡搞 — tap: shove if someone's in reach, otherwise throw · hold: grab whoever's in reach, else shout.
 //  Online: the one doing it decides who got hit; whoever owns the one hit applies it (g_net 'knock').
 // =====================================================================
-const PRK = { cd: { shove: 0, throw: 0, yell: 0 }, items: [], n: 0, yb: {}, tdown: 0, tYell: false };
+const PRK = { cd: { shove: 0, throw: 0, yell: 0 }, items: [], n: 0, yb: {}, tdown: 0, tYell: false, zDown: 0, grab: null };
+const GRAB_HOLD = .22, GRAB_MAX = 14;
 const PRK_CD = { shove: 1.1, throw: 1.3, yell: 8 };
 const PRK_PITCH = { dad: 1, sq: 1.35, bear: .78, cham: 1.15, hog: 1.25, rab: 1.3, coon: 1.08, frog: 1.18, bat: 1.5, tort: .88, mole: 1.05 };
 const PRK_YELL = [TR('喂！！'), TR('嘩——！'), TR('喂喂喂！'), TR('呀——！'), TR('睇住呀！')];
@@ -17188,7 +17261,7 @@ function prkWho(C) { return C ? partyName(C.id) : ''; }
 function prankTarget(C) {
   const fx = Math.sin(C.yaw), fz = Math.cos(C.yaw); let best = null, bd = 1e9;
   for (const T of party) {
-    if (T === C || T.frozen || T.dig || !T.root.visible || T.carried) continue;
+    if (T === C || T.frozen || T.dig || !T.root.visible || T.carried || T.jail) continue;
     const dx = T.pos.x - C.pos.x, dz = T.pos.z - C.pos.z, d = Math.hypot(dx, dz);
     if (d > C.r + T.r + 6 || Math.abs(T.pos.y - C.pos.y) > Math.max(C.h, T.h) * .8) continue;
     if (d > .5 && (dx * fx + dz * fz) / d < .3) continue;
@@ -17198,9 +17271,9 @@ function prankTarget(C) {
 }
 // knocked about: a player's own character tumbles (e_game knock); a computer teammate stumbles
 function prankApply(C, from, msg, pw) { if (C === leader) knock(C, from, msg, pw); else folKnock(C, from, pw); }
-function prankHit(T, from, pw, msg, fx, th) {
-  prankFx(T, fx); if (mine(T)) prankApply(T, from, mine(T) && T === leader ? msg : null, pw);
-  if (NET.on) nsend({ t: 'knock', id: T.id, x: from.x, z: from.z, m: msg, pw, fx, th });
+function prankHit(T, from, pw, msg, fx, th, by) {
+  prankFx(T, fx); impNote(fx === 'hit' ? 'hit' : 'sh', by, T.id); if (mine(T)) prankApply(T, from, mine(T) && T === leader ? msg : null, pw);
+  if (NET.on) nsend({ t: 'knock', id: T.id, x: from.x, z: from.z, m: msg, pw, fx, th, by });
 }
 function prankFx(T, fx) {
   const head = V3(T.pos.x, T.pos.y + T.h * .95, T.pos.z), v = prkVol(head);
@@ -17227,7 +17300,7 @@ function folKbTick(F, dt) {
 function prankShove(C) {
   C.shoveT = .38; SND.push(); const T = prankTarget(C); if (!T) { SND.swish(); return; }
   const fx = Math.sin(C.yaw), fz = Math.cos(C.yaw);
-  prankHit(T, V3(T.pos.x - fx * 4, T.pos.y, T.pos.z - fz * 4), C.id === 'bear' ? 1.3 : .72, TRT`${prkWho(C)}推咗你一下！`, 'shove');
+  prankHit(T, V3(T.pos.x - fx * 4, T.pos.y, T.pos.z - fz * 4), C.id === 'bear' ? 1.3 : .72, TRT`${prkWho(C)}推咗你一下！`, 'shove', null, C.id);
   cam.shake = Math.max(cam.shake, .1);
 }
 // ---------- X: throw ----------
@@ -17257,7 +17330,7 @@ function prankItemsTick(dt) {
     if (P.mine) for (const T of party) {   // (only the thrower's game decides who it hit)
       if (T.id === P.by || T.frozen || T.dig || !T.root.visible) continue; const p = M.position;
       if (Math.hypot(p.x - T.pos.x, p.z - T.pos.z) < T.r + .9 && p.y > T.pos.y - .4 && p.y < T.pos.y + T.h + .6) {
-        prankHit(T, V3(p.x - (P.b.x - P.a.x) * .05, T.pos.y, p.z - (P.b.z - P.a.z) * .05), .42, TRT`${prkWho(chars[P.by])}掟中你！`, 'hit', P.id);
+        prankHit(T, V3(p.x - (P.b.x - P.a.x) * .05, T.pos.y, p.z - (P.b.z - P.a.z) * .05), .42, TRT`${prkWho(chars[P.by])}掟中你！`, 'hit', P.id, P.by);
         fxGroup.remove(M); PRK.items.splice(i, 1); break;
       }
     }
@@ -17269,7 +17342,7 @@ function prankItemsTick(dt) {
 }
 // ---------- B: shout ----------
 function prankYell(C) {
-  const w = Math.floor(rnd() * PRK_YELL.length); prankYellFx(C, w); if (NET.on) nsend({ t: 'yell', id: C.id, w });
+  const w = Math.floor(rnd() * PRK_YELL.length); prankYellFx(C, w); impNote('yell', C.id); if (NET.on) nsend({ t: 'yell', id: C.id, w });
   if (!NET.client) noise(V3(C.pos.x, C.pos.y + 1, C.pos.z), 1.3);   // (a shout: the cooker hood doesn't drown it)
 }
 function prankYellFx(C, w) {
@@ -17290,19 +17363,56 @@ function prankShoutSnd(pitch, vol) {
   nz(.07, 2800, .9, .07 * vol);
 }
 // ---------- input + every frame ----------
+// ---------- hold Z: grab and drag ----------
+// The grabber's game keeps the hold; the one grabbed is moved by whoever owns them (grabVictimTick).
+function prankGrab(C, T) {
+  PRK.grab = { id: T.id, t: 0 }; C.grabbing = true; grabSet(T, C.id, true); SND.push(); impNote('grab', C.id, T.id);
+}
+function prankRelease(C) { const G = PRK.grab; if (!G) return; PRK.grab = null; PRK.tGrab = false; if (C) C.grabbing = false; const T = chars[G.id]; if (T && T.grabBy === (C && C.id)) grabSet(T, C.id, false); else if (T && NET.on) nsend({ t: 'grab', id: T.id, by: C.id, on: 0 }); }
+function grabSet(T, by, on) { if (mine(T)) grabApply(T, on ? by : null); if (NET.on) nsend({ t: 'grab', id: T.id, by, on: on ? 1 : 0 }); }
+function grabApply(T, by) {
+  const was = T.grabBy; T.grabBy = by; T.grabT = 0; T.struggle = 0;
+  if (by && T === leader) toast(TRT`${prkWho(chars[by])}捉住咗你！狂撳跳掣掙甩佢`, 2.4);
+  if (!by && was && T === leader) T.vel.y = Math.max(T.vel.y, 12);
+}
+function grabberTick(C) {   // (let go when it stops making sense)
+  const G = PRK.grab, V = chars[G.id]; G.t += 1 / 60;
+  if (!V || V.frozen || V.jail || V.dig || C.frozen || C.climbing || C.tumble > 0 || G.t > GRAB_MAX || V.pos.distanceTo(C.pos) > 40 || Math.abs(V.pos.y - C.pos.y) > 12) prankRelease(C);
+}
+// the one being dragged (run by their owner): pulled to just in front of the grabber; mash jump to get away
+function grabVictimTick(C, dt) {
+  const G = chars[C.grabBy]; C.grabT = (C.grabT || 0) + dt;
+  if (!G || G.frozen || C.frozen || C.jail || C.grabT > GRAB_MAX + 2 || G.pos.distanceTo(C.pos) > 44) { grabApply(C, null); return; }
+  const fx = Math.sin(G.yaw), fz = Math.cos(G.yaw), d = G.r + C.r + .6, ax = G.pos.x + fx * d, az = G.pos.z + fz * d;
+  const k = 1 - Math.exp(-14 * dt), nx = lerp(C.pos.x, ax, k), nz = lerp(C.pos.z, az, k);
+  if (!solidAt(nx, C.pos.y + C.h * .5, nz) && !solidAt(nx, C.pos.y + 1, nz)) { C.pos.x = nx; C.pos.z = nz; }
+  C.vel.x = 0; C.vel.z = 0; C.yaw = angDamp(C.yaw, G.yaw + Math.PI, 10, dt);
+  const wr = C === leader ? pressed.Space : rnd() < dt * .25;   // (a computer teammate wriggles too, now and then)
+  if (wr) { C.struggle = (C.struggle || 0) + (C === leader ? .2 : 1); C.squash = -.35;
+    if (C.struggle >= 1) { grabApply(C, null); if (NET.on) nsend({ t: 'grab', id: C.id, by: G.id, on: 0, x: 1 }); if (G === leader && PRK.grab && PRK.grab.id === C.id) { PRK.grab = null; G.grabbing = false; }
+      if (C === leader) { knock(C, G.pos, TR('掙甩咗！'), .35); } else folKnock(C, G.pos, .35); } }
+}
 function prankReady(k) { if (PRK.cd[k] > T) return false; PRK.cd[k] = T + PRK_CD[k]; return true; }
 function prankInput() {
   const C = leader; const can = C && mine(C) && !C.frozen && !(typeof GHOST !== 'undefined' && GHOST.on) && !C.climbing && !C.mantle && !C.carried && !C.on && !(C.tumble > 0) && !EMO.open && !POUCH.open;
-  if (PRK.tdown && !PRK.tYell && T - PRK.tdown > .45) { PRK.tYell = true; pressed.KeyB = true; if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) { } }
-  if (!can) return;
-  if (pressed.PrankTap) { if (prankTarget(C)) pressed.KeyZ = true; else pressed.KeyX = true; }
-  if (pressed.KeyZ && prankReady('shove')) prankShove(C);
+  if (PRK.tdown && !PRK.tYell && T - PRK.tdown > .45) { PRK.tYell = true; const tg = C && can && !C.jail ? prankTarget(C) : null; if (tg) { PRK.tGrab = true; prankGrab(C, tg); } else pressed.KeyB = true; if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) { } }
+  if (PRK.tRel) { PRK.tRel = false; prankRelease(C); }
+  if (PRK.grab) grabberTick(C);
+  if (!can || C.jail || C.grabBy) { PRK.zDown = 0; if (PRK.grab && (!can || C.jail || C.grabBy)) prankRelease(C); return; }
+  if (pressed.PrankTap) { if (prankTarget(C)) { if (prankReady('shove')) prankShove(C); } else pressed.KeyX = true; }
+  // Z: a tap shoves; held, it grabs (and lets go when you do)
+  const z = !!keys.KeyZ;
+  if (z && !PRK.zDown) { PRK.zDown = T; PRK.zTried = false; const t0 = prankTarget(C); PRK.zTarget = t0 && t0.id; }   // (who was in front when you pressed it)
+  if (z && !PRK.grab && !PRK.zTried && T - PRK.zDown >= GRAB_HOLD) { PRK.zTried = true;
+    const t0 = PRK.zTarget && chars[PRK.zTarget], ok = t0 && !t0.frozen && !t0.jail && !t0.dig && Math.hypot(t0.pos.x - C.pos.x, t0.pos.z - C.pos.z) < C.r + t0.r + 9 && Math.abs(t0.pos.y - C.pos.y) < 8;
+    const tg = ok ? t0 : prankTarget(C); if (tg) prankGrab(C, tg); }
+  if (!z && PRK.zDown) { const held = T - PRK.zDown; PRK.zDown = 0; if (PRK.grab && !PRK.tGrab) prankRelease(C); else if (held < GRAB_HOLD && prankReady('shove')) prankShove(C); }
   if (pressed.KeyX && prankReady('throw')) prankThrow(C);
   if (pressed.KeyB) { if (PRK.cd.yell > T) toast(TRT`把聲仲未返（${Math.ceil(PRK.cd.yell - T)} 秒）`, 1.4); else if (prankReady('yell')) prankYell(C); }
 }
 function prankTick(dt) {
   prankItemsTick(dt);
-  if (!PRK.told && STATE === 'play' && playT > 40) { PRK.told = true; toast(TOUCH ? TR('惡搞：撳「惡搞」推人／掟嘢 · 按住大叫') : TR('惡搞：Z 推人 · X 掟嘢 · B 大叫（會引人過嚟）'), 4.5); }
+  if (!PRK.told && STATE === 'play' && playT > 40) { PRK.told = true; toast(TOUCH ? TR('惡搞：撳「惡搞」推人／掟嘢 · 按住捉人（冇人就大叫）') : TR('惡搞：Z 推人（按住捉人）· X 掟嘢 · B 大叫（會引人過嚟）'), 4.5); }
   for (const id of IDS) {
     const B = PRK.yb[id]; let el = $('yb-' + id);
     if (!B) { if (el) el.classList.remove('on'); continue; }
@@ -17314,9 +17424,144 @@ function prankTick(dt) {
   }
 }
 
+// =====================================================================
+//  玻璃樽 · the jam jars where you lock up who you think is the impostor (online, 內鬼 rounds only)
+//  Big glass jam jars lie on their side about the place: the kitchen, the living room, the garage,
+//  the park, the school playground. Grab someone (hold Z), drag them to the jar's mouth and press E:
+//  the lid screws on, and everyone finds out —
+//    · an impostor: caught. They stay in the jar till the round's over; the Prototypes they stole come
+//      back to the team. Catch every impostor and the crew wins the round.
+//    · not one: 冤枉! They're stuck in there for 30 s (a teammate can let them out sooner: E at the jar),
+//      and every lid jams for 90 s — so you can't just test everybody.
+//  The host decides (only it knows who's who); jars aren't there in single player.
+// =====================================================================
+const JAR = { list: [], cd: 0, built: false };
+const JAR_SPOTS = [['kitchen', 120, 0, 40, TR('廚房')], ['kitchen', 760, 0, -170, TR('客廳')], ['garage', 1010, GY, -150, TR('車房')], ['park', 2060, GY, 2760, TR('公園')], ['school', 1800, GY, 4600, TR('操場')]];
+const JAR_WRONG = 30, JAR_JAM = 90;
+function jarMats() {
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0xe4f2ee, roughness: .04, metalness: 0, transparent: true, opacity: .2, clearcoat: 1, clearcoatRoughness: .03, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.5 });
+  const thick = new THREE.MeshPhysicalMaterial({ color: 0xcfe6df, roughness: .06, transparent: true, opacity: .42, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
+  const brass = new THREE.MeshStandardMaterial({ color: 0xc9a050, metalness: .9, roughness: .32 });
+  // the gingham lid top and the paper label (somebody's crossed out the jam and written 內鬼樽 over it)
+  const [gc, gx] = cnv(128, 128); gx.fillStyle = '#f6efe2'; gx.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 8; i++) { gx.fillStyle = 'rgba(200,46,46,.55)'; gx.fillRect(i * 16, 0, 8, 128); gx.fillRect(0, i * 16, 128, 8); }
+  const ging = new THREE.MeshStandardMaterial({ map: tex(gc), roughness: .9 });
+  const [lc, lx] = cnv(512, 192); lx.fillStyle = '#f4ead4'; lx.fillRect(0, 0, 512, 192);
+  lx.fillStyle = '#c23a32'; lx.fillRect(0, 0, 512, 22); lx.fillRect(0, 170, 512, 22);
+  lx.fillStyle = '#5a3b26'; lx.textAlign = 'center'; lx.font = `600 26px "Noto Serif TC", serif`; lx.fillText(TR('自家製 · 士多啤梨果醬'), 256, 72);
+  lx.font = `500 18px "Noto Serif TC", serif`; lx.fillStyle = '#8a6a50'; lx.fillText('HOMEMADE STRAWBERRY JAM', 256, 100);
+  lx.strokeStyle = '#1c1c22'; lx.lineWidth = 5; lx.lineCap = 'round'; lx.beginPath(); lx.moveTo(110, 62); lx.lineTo(402, 70); lx.stroke();
+  lx.save(); lx.translate(256, 150); lx.rotate(-.05); lx.fillStyle = '#d0201c'; lx.font = `700 52px ${HAND}`; lx.fillText(TR('內鬼樽 →'), 0, 12); lx.restore();
+  const label = new THREE.MeshStandardMaterial({ map: tex(lc), roughness: .85, side: THREE.DoubleSide });
+  return { glass, thick, brass, ging, label };
+}
+function jarFree(x, y, z, yaw) {   // a flat, clear patch of floor for the whole jar (and its lid beside it)?
+  for (let u = -18; u <= 30; u += 6) for (let v = -14; v <= 22; v += 6) {
+    const px = x + Math.cos(yaw) * u - Math.sin(yaw) * v, pz = z - Math.sin(yaw) * u - Math.cos(yaw) * v;
+    const [s] = supportAt(px, pz, 2, y + 6); if (Math.abs(s - y) > 1.2) return false;
+    if (solidAt(px, y + 3, pz) || solidAt(px, y + 14, pz) || solidAt(px, y + 26, pz)) return false;
+  }
+  return true;
+}
+function buildJars() {
+  const M = jarMats();
+  for (const [zid, x0, y0, z0, name] of JAR_SPOTS) {
+    const Z = ZONES[zid]; if (!Z || !Z.lv) continue;
+    // (look round the spot for a patch the jar fits on)
+    let spot = null;
+    for (let r = 0; r <= 150 && !spot; r += 15) for (let a = 0; a < 6.28 && !spot; a += r ? 12 / r : 7) for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+      const x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r, [s] = supportAt(x, z, 2, y0 + 6);
+      if (Math.abs(s - y0) < 3 && jarFree(x, s, z, yaw)) { spot = [x, s, z, yaw]; break; }
+    }
+    if (!spot) continue;
+    const [x, y, z, yaw] = spot, g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = yaw; g.name = 'jar'; g.visible = false;
+    const add = (geo, m, px, py, pz, rx = 0, ry = 0, rz = 0, sh = false) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); o.rotation.set(rx, ry, rz); o.castShadow = sh; o.receiveShadow = false; o.userData.noSolid = true; o.renderOrder = 2; g.add(o); return o; };
+    const R0 = 13, cy = R0 + .2;
+    add(new THREE.CylinderGeometry(R0, R0, 30, 44, 1, true), M.glass, 0, cy, 0, 0, 0, Math.PI / 2);
+    add(new THREE.CylinderGeometry(10.5, R0, 4, 44, 1, true), M.glass, 17, cy, 0, 0, 0, -Math.PI / 2);
+    add(new THREE.CylinderGeometry(10.5, 10.5, 3.2, 44, 1, true), M.glass, 20.6, cy, 0, 0, 0, Math.PI / 2);
+    add(new THREE.TorusGeometry(10.6, .4, 8, 44), M.thick, 19.8, cy, 0, 0, Math.PI / 2, 0); add(new THREE.TorusGeometry(10.55, .6, 8, 44), M.thick, 22.1, cy, 0, 0, Math.PI / 2, 0);
+    add(new THREE.CircleGeometry(R0, 44), M.thick, -15, cy, 0, 0, -Math.PI / 2, 0); add(new THREE.TorusGeometry(R0 - .4, .7, 8, 44), M.thick, -15, cy, 0, 0, Math.PI / 2, 0);
+    add(new THREE.CylinderGeometry(R0 + .15, R0 + .15, 13, 44, 1, true, Math.PI * .1, Math.PI * .95), M.label, -1, cy, 0, 0, 0, Math.PI / 2);   // (the label on the upper, visible side)
+    // the lid: off and lying beside the mouth till it's needed
+    const lid = new THREE.Group(); g.add(lid);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(11.6, 11.6, 3.4, 44), M.brass); cap.castShadow = true; cap.userData.noSolid = true; lid.add(cap);
+    const top = new THREE.Mesh(new THREE.CircleGeometry(11, 44), M.ging); top.rotation.x = -Math.PI / 2; top.position.y = 1.75; top.userData.noSolid = true; lid.add(top);
+    Z.lv.add(g);
+    const J = { g, lid, k: 0, occ: null, imp: false, until: 0, name, yaw, pos: new THREE.Vector3(x, y, z), cy };
+    J.wp = (lx, ly, lz) => V3(x + Math.cos(yaw) * lx + Math.sin(yaw) * lz, y + ly, z - Math.sin(yaw) * lx + Math.cos(yaw) * lz);
+    J.mouth = J.wp(26, 0, 0); J.inside = J.wp(-3, 1.4, 0); jarLid(J); JAR.list.push(J);
+  }
+  JAR.built = true;
+}
+function jarLid(J) {   // k: 0 lying open beside the mouth → 1 screwed on
+  const k = J.k, e = easeIO(k), L = J.lid;
+  L.position.set(lerp(27, 23.4, e), lerp(1.7, J.cy, e) + Math.sin(k * Math.PI) * 12, lerp(17, 0, e));
+  L.rotation.set(0, 0, lerp(0, -Math.PI / 2, e)); L.children[0].rotation.y = k * 6;
+}
+function jarNear(P, r = 34) { let best = null, bd = r; for (const J of JAR.list) { const d = Math.hypot(J.mouth.x - P.x, J.mouth.z - P.z); if (d < bd && Math.abs(J.pos.y - P.y) < 14) { bd = d; best = J; } } return best; }
+function jarOn() { return NET.on && JAR.built && (IMP.n > 0 || IMP.host.length > 0); }
+// ---------- what E does at a jar ----------
+function jarInput(L) {
+  if (!jarOn() || L.frozen || L.jail) return false; const J = jarNear(L.pos); if (!J) return false;
+  const V = PRK.grab && chars[PRK.grab.id];
+  if (V && !J.occ && NET.slots[V.id]) { if (JAR.cd > T) { toast(TRT`樽蓋卡住咗（${Math.ceil(JAR.cd - T)} 秒）`, 1.8); return true; }
+    const d = { t: 'jail', j: JAR.list.indexOf(J), id: V.id, by: L.id }; prankRelease(L); if (NET.host) jarJail(d); else nsend(d, NET.hostId); return true; }
+  if (J.occ && !J.imp) { const d = { t: 'unjail', j: JAR.list.indexOf(J), by: L.id }; if (NET.host) jarUnjail(d); else nsend(d, NET.hostId); return true; }
+  return false;
+}
+function jarHint(L) {
+  if (!jarOn()) return '';
+  if (L.jail) return L.jail.imp ? TR('你俾人捉到——你係內鬼！等呢局完') : TRT`你被關咗入玻璃樽（冤枉！）——${Math.max(0, Math.ceil(L.jail.until - T))} 秒後放出嚟，或者等隊友開蓋`;
+  const J = jarNear(L.pos); if (!J || L.frozen) return '';
+  const V = PRK.grab && chars[PRK.grab.id], key = TOUCH ? TR('按「用」') : '<kbd>E</kbd>';
+  if (V && !J.occ && NET.slots[V.id]) return JAR.cd > T ? TRT`樽蓋卡住咗——${Math.ceil(JAR.cd - T)} 秒後先用得` : TRT`${key} 閂蓋：將${prkWho(V)}關入玻璃樽，揭佢係咪內鬼`;
+  if (J.occ && !J.imp) return TRT`${key} 打開樽蓋放${prkWho(chars[J.occ])}出嚟`;
+  if (!J.occ && !V) return TRT`玻璃樽：${TOUCH ? TR('按住「惡搞」') : TR('按住 <kbd>Z</kbd>')} 捉住你懷疑嘅人，拖到樽口再 ${key} 閂蓋`;
+  return '';
+}
+// ---------- the host decides ----------
+function jarJail(d) {
+  const J = JAR.list[d.j], C = chars[d.id]; if (!J || !C || J.occ || C.jail || C.frozen || !IMP.round) return;
+  if (JAR.cd > T) return; const imp = IMP.host.includes(d.id);
+  const r = { t: 'jailR', j: d.j, id: d.id, by: d.by, imp }; nsend(r); jarApply(r); impJailed(d.id, d.by, imp);
+}
+function jarUnjail(d) { const J = JAR.list[d.j]; if (!J || !J.occ || J.imp) return; const r = { t: 'freed', j: d.j, by: d.by }; nsend(r); jarFreed(r); }
+// ---------- everyone ----------
+function jarApply(r) {
+  const J = JAR.list[r.j], C = chars[r.id]; if (!J || !C) return;
+  J.occ = r.id; J.imp = r.imp; J.until = r.imp ? 1e9 : T + JAR_WRONG; if (!r.imp) JAR.cd = T + JAR_JAM;
+  if (mine(C)) { C.jail = { j: r.j, imp: r.imp, until: J.until }; if (C.grabBy) grabApply(C, null); C.pos.copy(J.inside); C.vel.set(0, 0, 0); }
+  if (PRK.grab && PRK.grab.id === r.id) prankRelease(leader);
+  SND.clang(.6); tone(300, 520, .3, .06, 'triangle');
+  if (r.imp) { toastW(TRT`捉到內鬼！${prkWho(C)}係內鬼`, 4); sayW(C.S.name, TR('……俾你哋發現咗。'), '#ff6c77', 2.6); }
+  else toastW(TRT`冤枉！${prkWho(C)}唔係內鬼——關佢 ${JAR_WRONG} 秒，所有樽蓋卡住 ${JAR_JAM} 秒`, 4.2);
+}
+function jarFreed(r) {
+  const J = JAR.list[r.j]; if (!J || !J.occ) return; const C = chars[J.occ]; J.occ = null; J.imp = false; J.until = 0;
+  if (C && mine(C) && C.jail) { C.jail = null; C.pos.copy(J.mouth); C.pos.y = J.pos.y + .5; C.vel.set(0, 18, 0); C.grounded = false; }
+  if (C && r.by) toast(TRT`${prkWho(chars[r.by])}打開樽蓋，放咗${prkWho(C)}出嚟`, 2.2);
+  SND.tick && SND.tick();
+}
+function jarFreeAll() { for (let j = 0; j < JAR.list.length; j++) if (JAR.list[j].occ) jarFreed({ j }); for (const C of party) if (C.jail) C.jail = null; JAR.cd = 0; }
+// the one in the jar (run by their owner): stays put inside the glass
+function jailTick(C, dt) {
+  const J = JAR.list[C.jail.j]; if (!J || J.occ !== C.id) { C.jail = null; return; }
+  const p = J.inside, k = 1 - Math.exp(-8 * dt); C.pos.x = lerp(C.pos.x, p.x, k); C.pos.z = lerp(C.pos.z, p.z, k); C.pos.y = p.y; C.vel.set(0, 0, 0); C.grounded = true;
+  if (C === leader) C.state = 'idle';
+}
+function jarTick(dt) {
+  if (!JAR.built) return; const on = jarOn();
+  for (let j = 0; j < JAR.list.length; j++) {
+    const J = JAR.list[j]; J.g.visible = on;
+    const want = J.occ ? 1 : 0; if (J.k !== want) { J.k = want ? Math.min(1, J.k + dt * 1.6) : Math.max(0, J.k - dt * 2); jarLid(J); }
+    if (NET.host && J.occ && !J.imp && T > J.until) { const r = { t: 'freed', j }; nsend(r); jarFreed(r); }
+  }
+}
+
 requestAnimationFrame(frame);
 init().catch(e => { console.error(e); $('err').textContent = TR('載入失敗：') + (e && e.stack || e); });
-if (location.hash === '#dev') window.__VC = () => VC; if (location.hash === '#dev') window.__bn = { THREE, knock, PRK, prankShove, prankThrow, prankYell, prankTarget, prankLaunch, IMP, impDeal, impPress, impCard, impCrewDown, LF, lfRoute, lfEligible, protoAll, protoGroup, protoTry, protoReach, TT, teamCallFx, ttPlace, OUT, outLean, WIN, winApply, supportAt, solidAt, PEST, CAGES, pestArrive, pestLeave, cageOpen, BK, zipInput, zipNear, inStore, linePt, get bDoor() { return door; }, ACD, abilCD, LOOSE, looseHeld, useHeld, primaryDown, pouchTakeOut, POUCH, looseInput, get T() { return T; }, CINE, cineStart, cineAt, cineSay, SC, scBell, filmPlay, filmEnd, FILM_RECESS, FILM_ESSAY, FILM_END, MPQ_SCHOOL, MPQ_PARK, scFilm, mpSchoolMarker, say, toast, chapterBanner, emoShow, GHOST, ghostPing, watchCycle, keys, grade, RL, REAL, ST, MAT, HUMANS, humanBody, humanAnim, humanGait, buildHuman, SOLID, POUCH, pouchUse, pouchOpen, pouchClose, PROPS, get party() { return party; }, get cols() { return cols; }, ZONES, ZL, STATIC, get LV() { return LV; }, dayCloudTex, camera, MOLE, moleDig, softAt, switchTo, LP, WARPS, PK, SLIDE, parkLit, moonShade, NLOG, netLogText, nlog, LOBBY, mpSaveLoad, mpApplySave, setMyName, hostFreeze, toyUnfreezeAll, UNSTK, unstuck, unInside, PORT, PRO, PO, portalOut, proSkip, prC, prPad, MP_PRO, WATCH, watchCycle, watchTarget, STICK, EMO, EMOTES, renderSticker, emoKit, emoKitDone, emoBuildAll, TTL, titleSetup, titleEnd, RoomEnvironment, livingGet, RF, RFH, RFG, rfHatch, rfTopAt, rfHip, rfGab, FILM_RIDGE, startRoof, birdSees, birdGrab, RF_NEST, get CPS() { return CPS; }, emoDo, emoShow, emoOpen, emoClose, UPS, humanFloor, roomOf, navNearest, ACTS, roomSteps, brainIncident, react, agentRoom, OLDB, YS, AGB, GS, camPowered, doorOpen, mpChecklist, HB, HX, hxSet, hxNear, navPath, NAVN, KM, KID, LIV, scene, THREE, MUS, ARR, BANK, AU, SET, toyFreeze, useProto, TAKE, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, ST, pressButton, LANES, pause, garageHear, TEST, testWarp, WARPS, testAll, startChapter2, NC, batPing, tortShell, crewJoin, hideK, startGame, startChapter, openChapters, step: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); return window.__bn.info(); }, press: c => { pressed[c] = true; }, respawn, batteries, applyQ, chars, party, cam, mom, startMomVisit, switchTo, setQuest, resizables, renderer, keys, get crackBox() { return crackBox; }, get leader() { return leader; }, get STK() { return STK; }, NET, mpConnect, mpPick, mpStartGame, get world() { return { quest, cp, PROTO, LEVEL }; }, TOY, toyFreeze, chamTongue, sqCarry, sqScout, get tongueAim() { return tongueAim; }, SCOUT, joinCham, IDS, roomFor, sizeNotice, useProto, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, VIALS, CRUMBS, stackPress, stackSolve, isBase, bearShove, pushTarget, loadLevel, get LEVEL() { return LEVEL; }, KS, KM, CAT, KID, joinGecko, get cp() { return cp; }, get state() { return STATE; }, set state(v) { STATE = v; }, get meter() { return meter; }, set meter(v) { meter = v; }, get quest() { return quest; }, pauseNow: () => pause(), UNL, unlockKey, openRoster, isUnlocked, buildPartyHUD, hogRoll, coonThrow, frogSwitch, inDark, pebN: () => CREW.peb.length, CREW, get W() { return { ZONES, ZL, BO, HO, LIV, LP, WC, NPCW, enterZone, zoneAt, applyResize, LEVELS, colsNear, cols, crackBox, END_TXT, GS, YS, DECK, GY, WC, ventOpen, latchOpen, mpMarker, zoneFloor, KS }; }, info: () => ({ fps: $('fps').textContent, state: STATE, lv: LEVEL, pos: leader && leader.pos.toArray().map(v => +v.toFixed(2)), st: leader && leader.state, climbing: leader && !!leader.climbing, mom: mom.mode, meter: +meter.toFixed(2), quest, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
+if (location.hash === '#dev') window.__VC = () => VC; if (location.hash === '#dev') window.__bn = { JAR, jarInput, jarJail, jarHint, prankGrab, prankRelease, impNote, THREE, knock, PRK, prankShove, prankThrow, prankYell, prankTarget, prankLaunch, IMP, impDeal, impPress, impCard, impCrewDown, LF, lfRoute, lfEligible, protoAll, protoGroup, protoTry, protoReach, TT, teamCallFx, ttPlace, OUT, outLean, WIN, winApply, supportAt, solidAt, PEST, CAGES, pestArrive, pestLeave, cageOpen, BK, zipInput, zipNear, inStore, linePt, get bDoor() { return door; }, ACD, abilCD, LOOSE, looseHeld, useHeld, primaryDown, pouchTakeOut, POUCH, looseInput, get T() { return T; }, CINE, cineStart, cineAt, cineSay, SC, scBell, filmPlay, filmEnd, FILM_RECESS, FILM_ESSAY, FILM_END, MPQ_SCHOOL, MPQ_PARK, scFilm, mpSchoolMarker, say, toast, chapterBanner, emoShow, GHOST, ghostPing, watchCycle, keys, grade, RL, REAL, ST, MAT, HUMANS, humanBody, humanAnim, humanGait, buildHuman, SOLID, POUCH, pouchUse, pouchOpen, pouchClose, PROPS, get party() { return party; }, get cols() { return cols; }, ZONES, ZL, STATIC, get LV() { return LV; }, dayCloudTex, camera, MOLE, moleDig, softAt, switchTo, LP, WARPS, PK, SLIDE, parkLit, moonShade, NLOG, netLogText, nlog, LOBBY, mpSaveLoad, mpApplySave, setMyName, hostFreeze, toyUnfreezeAll, UNSTK, unstuck, unInside, PORT, PRO, PO, portalOut, proSkip, prC, prPad, MP_PRO, WATCH, watchCycle, watchTarget, STICK, EMO, EMOTES, renderSticker, emoKit, emoKitDone, emoBuildAll, TTL, titleSetup, titleEnd, RoomEnvironment, livingGet, RF, RFH, RFG, rfHatch, rfTopAt, rfHip, rfGab, FILM_RIDGE, startRoof, birdSees, birdGrab, RF_NEST, get CPS() { return CPS; }, emoDo, emoShow, emoOpen, emoClose, UPS, humanFloor, roomOf, navNearest, ACTS, roomSteps, brainIncident, react, agentRoom, OLDB, YS, AGB, GS, camPowered, doorOpen, mpChecklist, HB, HX, hxSet, hxNear, navPath, NAVN, KM, KID, LIV, scene, THREE, MUS, ARR, BANK, AU, SET, toyFreeze, useProto, TAKE, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, ST, pressButton, LANES, pause, garageHear, TEST, testWarp, WARPS, testAll, startChapter2, NC, batPing, tortShell, crewJoin, hideK, startGame, startChapter, openChapters, step: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); return window.__bn.info(); }, press: c => { pressed[c] = true; }, respawn, batteries, applyQ, chars, party, cam, mom, startMomVisit, switchTo, setQuest, resizables, renderer, keys, get crackBox() { return crackBox; }, get leader() { return leader; }, get STK() { return STK; }, NET, mpConnect, mpPick, mpStartGame, get world() { return { quest, cp, PROTO, LEVEL }; }, TOY, toyFreeze, chamTongue, sqCarry, sqScout, get tongueAim() { return tongueAim; }, SCOUT, joinCham, IDS, roomFor, sizeNotice, useProto, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, VIALS, CRUMBS, stackPress, stackSolve, isBase, bearShove, pushTarget, loadLevel, get LEVEL() { return LEVEL; }, KS, KM, CAT, KID, joinGecko, get cp() { return cp; }, get state() { return STATE; }, set state(v) { STATE = v; }, get meter() { return meter; }, set meter(v) { meter = v; }, get quest() { return quest; }, pauseNow: () => pause(), UNL, unlockKey, openRoster, isUnlocked, buildPartyHUD, hogRoll, coonThrow, frogSwitch, inDark, pebN: () => CREW.peb.length, CREW, get W() { return { ZONES, ZL, BO, HO, LIV, LP, WC, NPCW, enterZone, zoneAt, applyResize, LEVELS, colsNear, cols, crackBox, END_TXT, GS, YS, DECK, GY, WC, ventOpen, latchOpen, mpMarker, zoneFloor, KS }; }, info: () => ({ fps: $('fps').textContent, state: STATE, lv: LEVEL, pos: leader && leader.pos.toArray().map(v => +v.toFixed(2)), st: leader && leader.state, climbing: leader && !!leader.climbing, mom: mom.mode, meter: +meter.toFixed(2), quest, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
 
 </script>
 </body>

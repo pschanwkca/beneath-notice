@@ -61,6 +61,7 @@ async function buildWorld(prog) {
   ncPlace();
   for (let i = furMeshes.length - 1; i >= 0; i--) if (!inScene(furMeshes[i])) furMeshes.splice(i, 1);
   buildHouseShell(); autoProps(); autoSolid(); if (PK.mergeLater) { PK.merged = mergeZoneStatic(...PK.mergeLater); PK.mergeLater = null; } flushDecoLater(); for (const r of resizables) r.init = [r.cx, r.cz, r.y0]; partitionCols(); setupLightPool(); WORLD = true; realSetup();
+  buildJars();   // (the glass jars for 內鬼 rounds: placed once everything's solid, so they find clear floor — e53_jar)
 }
 
 // ---------- colliders: each place keeps its own list (plus anything within 60 cm of it) ----------
@@ -170,7 +171,7 @@ function zoneTick(dt) {
   for (const Z of ZL) { Z.near = inZone(Z, cp.x, cp.y, cp.z, 45) || inZone(Z, lp.x, lp.y, lp.z, 45) || (!!Z.peek && Z.peek.some(b => cp.x > b[0] && cp.x < b[1] && cp.y > b[2] && cp.y < b[3] && cp.z > b[4] && cp.z < b[5]));
     if (Z.id === 'roof' && Z.near && gUnder(cp) && gUnder(lp)) Z.near = false;   // (under the garage's ceiling you don't see its attic, or the roofs)
     Z.lv.visible = Z.fx.visible = Z.near; if (Z.npcs) for (const o of Z.npcs) o.visible = Z.near; }
-  houseShellTick(); solidTick(); humanLifeTick(dt); realTick(dt); outsideTick(dt);
+  houseShellTick(); solidTick(); humanLifeTick(dt); realTick(dt); outsideTick(dt); jarTick(dt);
   // atmosphere of the place the camera is in
   const cz = zoneAt(cp) || (leader && zoneAt(leader.pos)) || WC.cz || ZONES[LEVEL]; if (cz) WC.cz = cz;
   const D = backAtmo(LEVELS[WC.cz.id], cp); const k = LP.snap ? 1 : 1 - Math.exp(-2.5 * dt);

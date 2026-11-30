@@ -28,6 +28,9 @@
 "shot": "prank_yell"
 },
 {
-"eval": "(()=>{ const b=window.__bn, L=b.leader, F=b.party.find(c=>c!==L); window.__S.game(); b.PRK.cd.shove=0; F.kb=null; L.pos.set(100,0.6,0); L.vel.set(0,0,0); L.tumble=0; F.pos.set(100,0.6,6); F.queue=[]; b.step(2); L.yaw=0; F.pos.set(100,0.6,6); window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyZ',key:'z'})); b.step(1); window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyZ',key:'z'})); return ['key Z', b.party.filter(c=>c.kb).map(c=>c.id), b.PRK.cd.shove > 0]; })()"
+"eval": "(()=>{ const b=window.__bn, L=b.leader, F=b.party.find(c=>c!==L); window.__S.game(); b.PRK.cd.shove=0; F.kb=null; L.pos.set(100,0.6,0); L.vel.set(0,0,0); L.tumble=0; F.pos.set(100,0.6,6); F.queue=[]; b.step(2); L.yaw=0; F.pos.set(100,0.6,6); window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyZ',key:'z'})); L.yaw=0; b.step(1); window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyZ',key:'z'})); L.yaw=0; F.pos.set(100,0.6,6); b.step(2); return ['key Z', b.party.filter(c=>c.kb).map(c=>c.id), b.PRK.cd.shove > 0]; })()"
+},
+{
+"eval": "(()=>{ const b=window.__bn, L=b.leader; b.party.forEach(c=>{ c.kb=null; }); const F=b.party.find(c=>c!==L && c.id!=='bear') || b.party.find(c=>c!==L); for (const c of b.party) if (c!==L && c!==F) { c.pos.set(60,0.6,-60); c.queue=[]; } L.pos.set(100,0.6,0); L.vel.set(0,0,0); L.tumble=0; L.yaw=0; F.pos.set(100,0.6,6); F.queue=[]; b.step(2); L.yaw=0; F.pos.set(100,0.6,6); window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyZ',key:'z'})); for (let i=0;i<20;i++) { L.yaw=0; b.step(1); } const g=[!!b.PRK.grab, F.grabBy, L.grabbing]; for (let i=0;i<40;i++) { L.pos.x += .5; L.yaw=Math.PI/2; b.step(1); } const dragged=[+L.pos.x.toFixed(1), +F.pos.x.toFixed(1), +F.pos.z.toFixed(1)]; window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyZ',key:'z'})); b.step(3); return ['grab', F.id, g, dragged, !!b.PRK.grab, F.grabBy, !!F.kb]; })()"
 }
 ]

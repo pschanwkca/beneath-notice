@@ -71,7 +71,7 @@ function teamTick(dt) {
     // (anchored on the face: on the right edge the words go to its left; over a head, the tag is centred)
     const flip = edge && x > cx, k = TOUCH ? 34 : 40, sh = edge ? (flip ? `translateX(calc(-100% + ${k}px))` : '') : `translateX(calc(-50% + ${k / 2}px))`;
     e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) ${sh}`;
-    e.classList.toggle('edge', edge); e.classList.toggle('flip', flip); e.classList.toggle('call', calling); e.classList.toggle('toy', !!C.frozen); e.classList.toggle('mate', IMP.me && IMP.ids.includes(C.id));   // (impostors see each other in red)
+    e.classList.toggle('edge', edge); e.classList.toggle('flip', flip); e.classList.toggle('call', calling); e.classList.toggle('toy', !!C.frozen); e.classList.toggle('mate', (IMP.me && IMP.ids.includes(C.id)) || JAR.list.some(J => J.occ === C.id && J.imp));   // (impostors see each other in red — and everyone sees one that's been caught)   // (impostors see each other in red)
     const where = C.frozen ? '變咗玩具' : ttPlace(C.pos), txt = calling ? '叫你過去集合！' : `${where}${where ? ' · ' : ''}${(d / 100).toFixed(d < 1000 ? 1 : 0)} m`;
     if (txt !== e._last) { e._sm.textContent = txt; e._last = txt; }
     e.classList.add('on');

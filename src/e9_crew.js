@@ -241,6 +241,7 @@ function buildSwitches() {
 // ability buttons, hints and per-frame upkeep for the crew
 function crewInput(L, ctl) {
   if (!L || !ctl) return;
+  if (pressed.KeyE && jarInput(L)) return;   // (a glass jar: lock someone in / let them out — e53_jar)
   if (hxInput(L, ctl)) return;
   if (pressed.KeyE && zipInput(L)) return;
   if (pressed.KeyE && looseInput(L)) return;

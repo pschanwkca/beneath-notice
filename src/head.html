@@ -206,8 +206,7 @@ html.touch .bat .pk{display:none}
 .ybub.pop span{animation:ybPop .5s cubic-bezier(.2,1.8,.4,1) both}
 @keyframes ybPop{0%{transform:scale(.3) rotate(-14deg)}60%{transform:scale(1.12) rotate(4deg)}100%{transform:scale(1) rotate(-3deg)}}
 #tbPrank{display:none}
-html.touch .vctouch #tbPrank{display:block;border-color:rgba(255,196,92,.62);color:#ffd27a}
-html.touch .vctouch #tbPrank.on{transform:scale(1.08);border-color:#ffd27a}
+html.touch #tbPrank{display:block;right:182px;bottom:2px;width:54px;height:54px;border-color:rgba(255,196,92,.62)!important;color:#ffd27a}
 /* 內鬼: the secret role card, the impostor's own little status pill, their 破壞 button */
 #impCard{position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse at center,rgba(0,0,0,.35),transparent 70%)}
 #impCard.on{opacity:1;pointer-events:auto}
@@ -228,14 +227,21 @@ html.touch .vctouch #tbPrank.on{transform:scale(1.08);border-color:#ffd27a}
 #impCard .x{margin:12px 0 0;font-size:11px;color:rgba(245,240,230,.38)}
 #impCard .x+.x{margin-top:2px}
 .tt.mate{border-color:rgba(255,92,104,.55);background:rgba(34,10,14,.66)}.tt.mate .tp{border-color:#ff5c68}.tt.mate .tx b{color:#ffb1b7}
-.imph{position:absolute;right:22px;bottom:118px;display:flex;align-items:center;gap:9px;padding:6px 12px 6px 10px;border-radius:999px;background:rgba(30,10,14,.62);border:1px solid rgba(240,84,96,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .4s,border-color .3s;pointer-events:none}
+.imph{position:absolute;right:22px;bottom:118px;display:flex;flex-direction:column;align-items:flex-end;gap:5px;padding:7px 12px 7px 11px;border-radius:14px;background:rgba(30,10,14,.62);border:1px solid rgba(240,84,96,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .4s,border-color .3s;pointer-events:none}
 .imph.on{opacity:1}
+.imph .r1{display:flex;align-items:center;gap:9px}
+.imph .tk{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.imph .tk:empty{display:none}
+.imph .tk span{font:500 10.5px "Noto Sans TC";color:rgba(255,205,208,.7);padding:1px 7px;border-radius:999px;border:1px solid rgba(255,108,119,.25)}
+.imph .tk span.ok{color:#ffe1e3;background:rgba(255,92,104,.28);border-color:rgba(255,108,119,.6)}
+#impCard .aw{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 2px}
+#impCard .aw span{display:flex;flex-direction:column;gap:1px;padding:7px 11px 8px;border-radius:12px;background:rgba(245,240,230,.07);border:1px solid rgba(245,240,230,.12);font:500 12px "Noto Sans TC";color:#d8d2c6}
+#impCard .aw span b{font:700 11px "Noto Sans TC";letter-spacing:.12em;color:var(--amber)}
 .imph b{font:700 12px "Noto Sans TC";letter-spacing:.12em;color:#ff6c77}
 .imph .it{font:500 11.5px "Noto Sans TC";color:rgba(255,220,222,.78)}
 .imph .ic{display:flex;gap:4px}.imph .ic i{width:7px;height:7px;border-radius:50%;border:1px solid rgba(255,108,119,.7)}.imph .ic i.f{background:#ff5c68;box-shadow:0 0 6px rgba(255,80,90,.8)}
 .imph.ready{border-color:rgba(255,108,119,.75)}
 .imph kbd{font:600 10px "Fredoka";background:#0d1117;border:1px solid rgba(255,108,119,.4);border-radius:5px;padding:0 5px;color:#ffb1b7}
-html.touch .imph{right:auto;left:50%;transform:translateX(-50%);bottom:auto;top:calc(96px + env(safe-area-inset-top))}
+html.touch .imph{right:auto;left:50%;transform:translateX(-50%) scale(.86);transform-origin:50% 0;bottom:auto;top:calc(92px + env(safe-area-inset-top))}
 html.touch .imph kbd{display:none}
 #tbImp{display:none}
 html.touch.net.imp .vctouch #tbImp{display:block;border-color:rgba(255,92,104,.7);color:#ff7680}
@@ -466,7 +472,8 @@ html.touch .mpchip{display:none}
 html.touch .pm,html.touch .pm .ph{width:40px}html.touch .pm .ph{height:40px}
 html.touch .party{gap:4px;right:calc(60px + env(safe-area-inset-right))}
 html.touch .pm b{font-size:9.5px}
-html.touch .vctouch .tb{width:46px;height:46px;font-size:11.5px}
+html.touch .vctouch .tb{width:44px;height:44px;font-size:11px}
+html.touch .vctouch{top:calc(104px + env(safe-area-inset-top));transform:none;gap:8px}   /* (below the quest card, however many buttons there are) */
 html.touch .tbtns .tb{background:rgba(10,13,18,.58);border-color:rgba(245,240,230,.3)}
 html.touch #tbJump{width:84px;height:84px;font-size:17px;right:0;bottom:0}
 html.touch #tbCrouch{right:113px;bottom:13px;width:58px;height:58px}
@@ -914,7 +921,7 @@ html.touch .chap.room .logo{font-size:13px}
 <div id="touch" class="touchui" hidden>
   <div class="joyhint">移動</div>
   <div class="joy" id="joyBase"><i id="joyKnob"></i></div>
-  <div class="tbtns">
+  <div class="tbtns"><button class="tb" id="tbPrank" aria-label="惡搞"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2.1L13.8 7.8L19.1 4.9L16.2 10.2L21.9 13.2L16.2 13.8L19.1 19.1L13.8 16.2L10.8 21.9L10.2 16.2L4.9 19.1L7.8 13.8L2.1 10.8L7.8 10.2L4.9 4.9L10.2 7.8z"/></svg><b>惡搞</b></span></button>
     <button class="tb" id="tbJump"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 13.5l5-5 5 5"/><path d="M7 19l5-5 5 5" opacity=".5"/></svg><b>跳</b></span></button>
     <button class="tb" id="tbCrouch"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 4.2c1.5 0 2.4 1.6 2.4 3.5s-1 3.7-2.4 3.7-2.5-1.6-2.5-3.5.9-3.7 2.5-3.7z"/><path d="M15.4 9.6c1.5 0 2.4 1.6 2.4 3.5s-1 3.7-2.4 3.7-2.5-1.6-2.5-3.5.9-3.7 2.5-3.7z"/><path d="M7.5 14.3h2.3M14.3 19.7h2.3"/></svg><b>潛行</b></span></button>
     <button class="tb" id="tbSwap"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h13.5l-3.2-3.2"/><path d="M20 15.5H6.5l3.2 3.2"/></svg><b>換人</b></span></button>
@@ -930,7 +937,7 @@ html.touch .chap.room .logo{font-size:13px}
     <button class="tb" id="tbPing"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg><b>我喺度</b></span></button>
     <button class="tb" id="tbScout"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg><b>偵察</b></span></button>
   </div>
-  <div class="vctouch"><button class="tb tbemo" id="tbEmo" aria-label="表情"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 14.2a4.2 4.2 0 0 0 7.2 0"/><path d="M9.2 9.6h.01M14.8 9.6h.01" stroke-width="2.6"/></svg><b>表情</b></span></button><button class="tb" id="tbPrank" aria-label="惡搞"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2.1L13.8 7.8L19.1 4.9L16.2 10.2L21.9 13.2L16.2 13.8L19.1 19.1L13.8 16.2L10.8 21.9L10.2 16.2L4.9 19.1L7.8 13.8L2.1 10.8L7.8 10.2L4.9 4.9L10.2 7.8z"/></svg><b>惡搞</b></span></button><button class="tb" id="tbImp" aria-label="破壞"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5 5.5 13.2h5.6L10 21.5l8.5-11.4h-5.8z"/></svg><b>破壞</b></span></button><button class="tb vcb" id="tbCall" aria-label="集合"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-10.8a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21z"/><circle cx="12" cy="10.2" r="2.3"/></svg><b>集合</b></span></button><button class="tb vcb" id="tbMic"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.6 11a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.4V21"/></svg><b>咪</b></span></button><button class="tb vcb" id="tbChat"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10.5H9.5L5 19.5v-4H4z"/></svg><b>聊天</b></span></button>
+  <div class="vctouch"><button class="tb tbemo" id="tbEmo" aria-label="表情"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 14.2a4.2 4.2 0 0 0 7.2 0"/><path d="M9.2 9.6h.01M14.8 9.6h.01" stroke-width="2.6"/></svg><b>表情</b></span></button><button class="tb" id="tbImp" aria-label="破壞"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5 5.5 13.2h5.6L10 21.5l8.5-11.4h-5.8z"/></svg><b>破壞</b></span></button><button class="tb vcb" id="tbCall" aria-label="集合"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-10.8a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21z"/><circle cx="12" cy="10.2" r="2.3"/></svg><b>集合</b></span></button><button class="tb vcb" id="tbMic"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.6 11a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.4V21"/></svg><b>咪</b></span></button><button class="tb vcb" id="tbChat"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10.5H9.5L5 19.5v-4H4z"/></svg><b>聊天</b></span></button>
   </div>
   <button class="tb" id="tbPause" aria-label="暫停"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="4" y="3" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="12" y="3" width="4" height="14" rx="1.5" fill="currentColor"/></svg></button>
 </div>
@@ -977,7 +984,7 @@ html.touch .chap.room .logo{font-size:13px}
   <div class="stam" id="stam"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="15"/><circle class="fg" id="stc" cx="20" cy="20" r="15"/><circle class="cap" id="stcap" cx="20" cy="20" r="15"/></svg></div>
   <div class="mk" id="mk"><div class="dia"></div><span id="mkd"></span></div>
   <div class="tts" id="tt"></div>
-  <div class="imph" id="imph"><b>內鬼</b><span class="ic"></span><kbd>Q</kbd><span class="it"></span></div>
+  <div class="imph" id="imph"><div class="r1"><b>內鬼</b><span class="ic"></span><kbd>Q</kbd><span class="it"></span></div><div class="tk"></div></div>
   <div class="mk mkr" id="mkr"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="ck" x="9.2" y="1.6" width="5.6" height="2.6" rx=".8"/><path class="gl" d="M10 4.2h4v5.1l4.7 8.3a2.4 2.4 0 0 1-2.1 3.6H7.4a2.4 2.4 0 0 1-2.1-3.6L10 9.3z"/><path class="lq" d="M8.1 14.2h7.8l2 3.6a1.3 1.3 0 0 1-1.1 1.9H7.2a1.3 1.3 0 0 1-1.1-1.9z"/></svg><span id="mkrd"></span></div>
   <div class="cross" id="cross"></div>
   <div class="hint" id="hint"></div>
@@ -1035,6 +1042,7 @@ html.touch .chap.room .logo{font-size:13px}
       <div><span>疊羅漢</span><span><kbd>F</kbd></span></div>
       <div><span>用 Prototype 救隊友</span><span><kbd>R</kbd></span></div>
       <div><span>惡搞：推人／掟嘢／大叫（會引人過嚟）</span><span><kbd>Z</kbd><kbd>X</kbd><kbd>B</kbd></span></div>
+      <div><span>捉住人拖走（按住；拖入玻璃樽揭內鬼）</span><span>按住 <kbd>Z</kbd></span></div>
       <div><span>表情（按住揀）</span><span><kbd>T</kbd></span></div>
       <div><span>叫隊友過嚟集合（多人）</span><span><kbd>G</kbd></span></div>
       <div><span>隱藏介面</span><span><kbd>H</kbd></span></div>
@@ -1046,7 +1054,7 @@ html.touch .chap.room .logo{font-size:13px}
       <div><span>跳／潛行／換人／能力</span><span>右下按鈕</span></div>
       <div><span>疊羅漢</span><span>「疊」按鈕</span></div>
       <div><span>換角色</span><span>點右上頭像</span></div>
-      <div><span>惡搞：撳＝推人／掟嘢，按住＝大叫</span><span>左邊「惡搞」</span></div>
+      <div><span>惡搞：撳＝推人／掟嘢，按住＝捉人（冇人就大叫）</span><span>左邊「惡搞」</span></div>
     </div>
     <div class="note"><span class="desk">第一章 · 屋企 · 走向牆壁按住前進就會攀爬</span><span class="mob">第一章 · 屋企 · 撞向牆壁並繼續前進就會攀爬</span></div>
   </div>
