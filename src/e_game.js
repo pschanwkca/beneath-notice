@@ -667,12 +667,12 @@ function updHUD(dt) {
   const cap = (L.stamMax || 100) / 100; const showSt = L.climbing || L.stamina < cap * 100 - .5 || cap < 1;
   $('stcap').style.strokeDasharray = `${(94.25 * (1 - cap)).toFixed(1)} 200`; $('stcap').style.transform = `rotate(${(-90 + 360 * cap).toFixed(1)}deg)`;
   $('protw').style.display = LVL.toys ? '' : 'none'; $('protn').textContent = PROTO;
-  const fz = party.find(C => C.frozen); const nFz = party.filter(C => C.frozen && C !== L).length, ptg = fz && !L.frozen && nFz ? fz : null;
-  $('touch').classList.toggle('proto', !!ptg && PROTO > 0);
+  const fz = (!L.frozen && protoNearest(L)) || party.find(C => C.frozen && C !== L), pg = fz && !L.frozen ? protoGroup(L) : [];
+  $('touch').classList.toggle('proto', pg.length > 0 && PROTO > 0);
   $('stam').classList.toggle('on', showSt && L.id !== 'gecko'); $('stam').classList.toggle('low', L.stamina < 30);
   if (showSt) { project(V3(L.pos.x, L.pos.y + L.h * .9, L.pos.z), $('stam'), 46, -10); $('stc').style.strokeDashoffset = (94.25 * (1 - L.stamina / 100)).toFixed(1); }
   const mkp = LVL.marker && !GHOST.on ? LVL.marker() : null;   // (a toy can't do the objective: no marker while you're a soul)
-  teamTick(dt); campHud();
+  teamTick(dt); protoHud(mkp);
   if (mkp) { const on = project(mkp, $('mk'), 0, -18, true); $('mk').classList.add('on'); $('mkd').textContent = (Math.hypot(L.pos.x - mkp.x, L.pos.z - mkp.z) / 100).toFixed(1) + ' m'; } else $('mk').classList.remove('on');
   $('cross').classList.toggle('on', L.id === 'dad' || L.id === 'cham'); $('cross').classList.toggle('t', !!aimRes || !!tongueAim);
   $('cells').innerHTML = Array.from({ length: cellMax }, (_, i) => `<i class="${i < cells ? 'f' : ''}"></i>`).join('');
@@ -683,8 +683,8 @@ function updHUD(dt) {
   else if (NET.on && !mine(L)) h = '隊友正在帶着你行動……';
   else if (stackHintK && stackHintText()) h = stackHintText();
   else if (TOY.rescuing) h = `正在搖醒${TOY.rescuing.S.name}…… ${Math.min(99, Math.round(TOY.rescuing.rescueT / 1.4 * 100))}%`;
-  else if (ptg && PROTO > 0 && !L.climbing) h = `${TOUCH ? '按「復活」' : '<kbd>R</kbd>'} 用 Prototype 救返${nFz > 1 ? `全部 ${nFz} 個隊友` : ptg.S.name}（體力上限 -20%）· 或者行去營火點`;
-  else if (fz && !L.climbing && fz.toyAt === 'box') h = `${fz.S.name}被收在${fz.toyPlace || '某處'}裡——行到營火點就救得返（🔥 跟住指示）`;
+  else if (pg.length && PROTO > 0 && !L.climbing) h = `${TOUCH ? '按「復活」' : '<kbd>R</kbd>'} 用 Prototype 救返${pg.length > 1 ? `呢度 ${pg.length} 個隊友` : pg[0].S.name}（體力上限 -20%）`;
+  else if (fz && !L.climbing && fz.toyAt === 'box') h = PROTO > 0 ? `${fz.S.name}被收在${fz.toyPlace || '某處'}裡——帶 Prototype 去${fz.toyPlace || '某處'}，一支救返晒入面嘅人` : `${fz.S.name}被收在${fz.toyPlace || '某處'}裡——要先找到 Prototype 藥水才救得回`;
   else if (fz && !L.climbing && fz.toyAt === 'hand') h = `${fz.S.name}正被拿走！`;
   else if (fz && !L.climbing && fz.toyAt === 'floor') h = `${fz.S.name}變成了玩具——趁還沒被收走，走到他旁邊就能搖醒他`;
   else if (L.id === 'cham' && tongueAim && !L.climbing) h = tongueAim.item ? (TOUCH ? '按「舌」用舌頭拿過來' : '左鍵 用舌頭拿過來') : (TOUCH ? '按「舌」黐住那裡飛過去' : '左鍵 吐舌頭黐住那裡飛過去');

@@ -56,7 +56,6 @@ function buildZone(Z) {
 async function buildWorld(prog) {
   if (WORLD) return;
   for (const id of ['basement', 'wall', 'kitchen', 'garage', 'yard', 'road', 'park', 'school', 'portal', 'roof', 'garden']) { if (prog) await prog(id); buildZone(ZONES[id]); }
-  buildCamps();   // (the 營火點 go into their places before the lamps are gathered up)
   ZONES.garage.prepped = ZONES.yard.prepped = ZONES.road.prepped = ZONES.park.prepped = ZONES.school.prepped = true;
   MP_CPS = [...LEVELS.kitchen.cps, ...LEVELS.garage.cps, ...LEVELS.yard.cps, ...LEVELS.road.cps, ...LEVELS.park.cps, ...LEVELS.school.cps];
   ncPlace();
@@ -171,7 +170,7 @@ function zoneTick(dt) {
   for (const Z of ZL) { Z.near = inZone(Z, cp.x, cp.y, cp.z, 45) || inZone(Z, lp.x, lp.y, lp.z, 45) || (!!Z.peek && Z.peek.some(b => cp.x > b[0] && cp.x < b[1] && cp.y > b[2] && cp.y < b[3] && cp.z > b[4] && cp.z < b[5]));
     if (Z.id === 'roof' && Z.near && gUnder(cp) && gUnder(lp)) Z.near = false;   // (under the garage's ceiling you don't see its attic, or the roofs)
     Z.lv.visible = Z.fx.visible = Z.near; if (Z.npcs) for (const o of Z.npcs) o.visible = Z.near; }
-  houseShellTick(); solidTick(); humanLifeTick(dt); realTick(dt); outsideTick(dt); campTick(dt);
+  houseShellTick(); solidTick(); humanLifeTick(dt); realTick(dt); outsideTick(dt);
   // atmosphere of the place the camera is in
   const cz = zoneAt(cp) || (leader && zoneAt(leader.pos)) || WC.cz || ZONES[LEVEL]; if (cz) WC.cz = cz;
   const D = backAtmo(LEVELS[WC.cz.id], cp); const k = LP.snap ? 1 : 1 - Math.exp(-2.5 * dt);

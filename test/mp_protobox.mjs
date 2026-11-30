@@ -1,4 +1,4 @@
-// Online: a campfire brings back a teammate who turned into a toy; one Prototype brings back everyone.
+// Online: a Prototype only works at the toy box (or by the toy); there it frees everyone inside.
 import { chromium, devices } from '/opt/npm-tools/node_modules/playwright/index.mjs';
 import fs from 'fs'; import path from 'path';
 const root = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
@@ -43,12 +43,27 @@ const bId = await ev(B, () => window.__bn.leader.id); log('B is', bId);
 await tp(B, 100, 0.5, 0); await wait(800);
 await ev(B, () => window.__bn.toyFreeze('mom'));
 log('B toy (seen on A)', await until(A, id => window.__bn.chars[id].frozen, 8000, bId));
-await tp(A, -40, 0.5, -400); await wait(600); await tp(A, -40, 0.5, -425); await wait(2500);
-log('B back by the storeroom campfire', [await until(B, () => !window.__bn.leader.frozen, 8000), await ev(B, () => window.__bn.leader.pos.toArray().map(Math.round)), await ev(A, () => Math.round(window.__bn.CAMP.list[0].cool))]);
-// again, far from any campfire: one Prototype
-await tp(B, 100, 0.5, 0); await tp(A, 140, 0.5, 20); await wait(1500);
-await ev(B, () => window.__bn.toyFreeze('mom')); await until(A, id => window.__bn.chars[id].frozen, 8000, bId);
-await ev(A, () => { window.__bn.PROTO = 1; window.__bn.useProto(); }); await wait(2000);
-log('Prototype brings B back', [await until(B, () => !window.__bn.leader.frozen, 8000), await ev(A, () => window.__bn.PROTO)]);
+// host puts B away in the toy box
+await ev(A, id => { const b = window.__bn, C = b.chars[id]; b.TOY.fetchQ.length = 0; b.TOY.fetch = null; C.toyAt = 'box'; C.toyPlace = '玩具箱'; C.pos.set(258, 3, 128); }, bId); await wait(1500);
+// far from the box: nothing happens (A is the host)
+await tp(A, -40, 0.5, -400); await wait(800);
+await ev(A, () => { window.__bn.PROTO = 1; window.__bn.useProto(); }); await wait(1200);
+log('far: still a toy', [await ev(B, () => window.__bn.leader.frozen), await ev(A, () => window.__bn.PROTO), await ev(B, () => window.__bn.leader.toyAt)]);
+// B (a client) can't use it on itself either
+await ev(B, () => window.__bn.useProto()); await wait(600);
+// at the box
+await tp(A, 250, 0.5, 90); await wait(1200);
+log('A hint at box', await ev(A, () => document.getElementById('hint').textContent));
+await ev(A, () => window.__bn.useProto()); await wait(2000);
+log('at the box: B back', [await until(B, () => !window.__bn.leader.frozen, 8000), await ev(A, () => window.__bn.PROTO), await ev(B, () => window.__bn.leader.pos.toArray().map(Math.round))]);
+// a client uses it: freeze B again into the box, A (host) goes far, B... can't (B is the toy). Use client-side: freeze A instead and B rescues
+await tp(B, 120, 0.5, 30); await tp(A, 100, 0.5, 0); await wait(800);
+const aId = await ev(A, () => window.__bn.leader.id);
+await ev(A, () => window.__bn.toyFreeze('mom')); await until(B, id => window.__bn.chars[id].frozen, 8000, aId); await wait(600);
+await ev(A, id => { const b = window.__bn, C = b.chars[id]; b.TOY.fetchQ.length = 0; b.TOY.fetch = null; C.toyAt = 'box'; C.toyPlace = '玩具箱'; C.pos.set(240, 3, 112); b.PROTO = 1; }, aId); await wait(1500);
+await tp(B, -40, 0.5, -400); await wait(800); await ev(B, () => window.__bn.useProto()); await wait(1500);
+log('client far: A still toy', [await ev(A, () => window.__bn.leader.frozen), await ev(A, () => window.__bn.PROTO)]);
+await tp(B, 250, 0.5, 90); await wait(1500); await ev(B, () => window.__bn.useProto()); await wait(2000);
+log('client at box: A back', [await until(A, () => !window.__bn.leader.frozen, 8000), await ev(A, () => window.__bn.PROTO)]);
 log('errors', logs.filter(l => /PAGEERROR/.test(l)).slice(0, 6));
 await browser.close();

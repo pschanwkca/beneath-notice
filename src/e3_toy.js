@@ -1,7 +1,9 @@
 
 // =====================================================================
 //  定型 → 玩具: a teammate who is seen turns into a plastic toy. Mom tidies it into the toy box.
-//  Rescue it from the toy box (full strength), or use a Prototype vial anywhere (stamina cap -20%).
+//  While it's still lying where it fell, a teammate can shake it awake (full strength). Once it's been
+//  put away, bring a Prototype to the toy box (or wherever it is): one vial frees everyone in there
+//  (stamina cap -20%). Away from the toys a Prototype does nothing.
 //  Food crumbs restore the stamina cap.
 // =====================================================================
 const TOY = { box: null, fetchQ: [], fetch: null, focus: null };
@@ -87,22 +89,56 @@ function toyRevive(C, proto, by = leader, how = '') {
   if (NET.on) { netUnlease([{ id: C.id, x: C.pos.x, y: C.pos.y, z: C.pos.z }]); nsend({ t: 'rev', id: C.id, x: C.pos.x, y: C.pos.y, z: C.pos.z, sm: C.stamMax, pr: proto ? 1 : 0 }); if (C === leader) { TOY.grace = 1.5; meter = 0; } }
   assignGaps(); refreshPartyHUD(); toyBurst(V3(C.pos.x, C.pos.y + C.h * .5, C.pos.z)); SND.pick();
   if (!how) toastW(proto ? `用 Prototype 救回了${C.S.name}！體力上限變成 ${C.stamMax}%` : `把${C.S.name}搖醒了！`, 3.2); C.toyPlace = null;
-  if (!how || C === by) sayW(C.S.name, how === 'camp' ? '……好暖。返嚟喇！' : proto ? '……我回來了？身體好重。' : '謝了！差點就被收起來……', C.S.col, 2.4);
+  if (!how || C === by) sayW(C.S.name, proto ? '……我回來了？身體好重。' : '謝了！差點就被收起來……', C.S.col, 2.4);
 }
 function useProto() {
-  if (NET.on) { if (STATE !== 'play') return; if (leader.frozen) { toast('你變成了玩具——等隊友用 Prototype，或者佢哋行到營火點就救到你'); return; } if (NET.host) hostProto(leader.id, null); else nsend({ t: 'proto', id: leader.id }, NET.hostId); return; }
-  const fz = party.filter(C => C.frozen); if (STATE !== 'play') return;
-  if (!fz.length) { toast(PROTO ? '隊友都好好的，Prototype 留着之後用' : '沒有 Prototype'); return; }
-  if (!PROTO) { toast('沒有 Prototype——行到營火點就救得返全部人，或者企喺地上嗰個隊友旁邊搖醒佢', 3.4); return; }
-  PROTO--; protoAll(leader);
+  if (NET.on) { if (STATE !== 'play') return; if (leader.frozen) { toast('你變成了玩具——要等隊友帶 Prototype 嚟到你身邊（或者玩具箱）救你', 3.2); return; } if (NET.host) hostProto(leader.id, null); else nsend({ t: 'proto', id: leader.id }, NET.hostId); return; }
+  if (STATE !== 'play') return; const x = protoTry(leader); if (x) toast(x, 3.2);
 }
-// one Prototype brings back EVERY teammate who's a toy — wherever they are (the toy box, her hand, the bin), round you
-function protoAll(by) {
-  const fz = party.filter(C => C.frozen && C !== by); if (!fz.length) return 0;
+// ---------- Prototype: only where the toys are ----------
+// at the toy box (or the evidence box, the kennel, the bin… wherever one was put away), or right by a
+// teammate still lying where they fell. One vial frees everyone there. Returns why not, or '' if it worked.
+const PROTO_BOX = 44, PROTO_FLOOR = 18;
+function protoReach(by, C) {
+  if (!C.frozen || C === by || C.toyAt === 'hand') return false;
+  const d = Math.hypot(C.pos.x - by.pos.x, C.pos.z - by.pos.z), dy = Math.abs(C.pos.y - by.pos.y);
+  return C.toyAt === 'box' ? d < PROTO_BOX && dy < 40 : d < PROTO_FLOOR && dy < 12;
+}
+function protoGroup(by) {
+  const g = party.filter(C => protoReach(by, C)); if (!g.length) return g;
+  // everyone put away in the same box comes out together, even the one in the far corner
+  for (const C of party) if (!g.includes(C) && C.frozen && C !== by && C.toyAt === 'box' && g.some(q => q.toyAt === 'box' && q.toyPlace === C.toyPlace && q.pos.distanceTo(C.pos) < 70)) g.push(C);
+  return g;
+}
+function protoNearest(by) { let best = null, bd = 1e9; for (const C of party) { if (!C.frozen || C === by || C.toyAt === 'hand') continue; const d = C.pos.distanceTo(by.pos); if (d < bd) { bd = d; best = C; } } return best; }
+function protoTry(by) {
+  const fz = party.filter(C => C.frozen && C !== by);
+  if (!fz.length) return PROTO ? '隊友都好好的，Prototype 留着之後用' : '沒有 Prototype';
+  const g = protoGroup(by);
+  if (!PROTO) return g.length && g.every(C => C.toyAt === 'floor') ? '沒有 Prototype——站在他旁邊一會就能把他搖醒' : '沒有 Prototype——要先找到 Prototype 藥水才救得回';
+  if (!g.length) {
+    const n = protoNearest(by); if (!n) return `${fz[0].S.name}正被拿走——等放下了再救`;
+    const m = (Math.hypot(n.pos.x - by.pos.x, n.pos.z - by.pos.z) / 100).toFixed(1);
+    return n.toyAt === 'box' ? `Prototype 要喺${n.toyPlace || '玩具箱'}先用得——帶住佢行過去（仲有 ${m} m）` : `Prototype 要喺${n.S.name}身邊先用得（仲有 ${m} m）`;
+  }
+  PROTO--; protoAll(by, g); return '';
+}
+function protoAll(by, fz = protoGroup(by)) {
+  if (!fz.length) return 0; const place = fz[0].toyAt === 'box' ? fz[0].toyPlace : null;
   for (const C of fz) toyRevive(C, true, by, 'all');
-  toastW(fz.length > 1 ? `用 Prototype 救返晒 ${fz.length} 個隊友！（各自體力上限 -20%）` : `用 Prototype 救返${fz[0].S.name}！體力上限變成 ${fz[0].stamMax}%`, 3.4);
+  toastW(fz.length > 1 ? (place ? `喺${place}救返晒 ${fz.length} 個隊友！（各自體力上限 -20%）` : `用 Prototype 救返晒 ${fz.length} 個隊友！（各自體力上限 -20%）`) : `用 Prototype 救回了${fz[0].S.name}！體力上限變成 ${fz[0].stamMax}%`, 3.4);
   sayW(fz[0].S.name, '……我回來了？身體好重。', fz[0].S.col, 2.4);
   return fz.length;
+}
+// where to bring the Prototype: the nearest teammate who's a toy (unless the quest marker already points there)
+function protoHud(mkp) {
+  const el = $('mkr'); if (!el) return; const L = leader;
+  const n = L && !L.frozen && STATE === 'play' && !(typeof GHOST !== 'undefined' && GHOST.on) ? protoNearest(L) : null;
+  if (!n || protoReach(L, n) || (mkp && mkp.distanceTo(n.pos) < 12)) { el.classList.remove('on'); return; }
+  project(V3(n.pos.x, n.pos.y + n.h + 4, n.pos.z), el, 0, -16, true); el.classList.add('on');
+  const box = n.toyAt === 'box', k = box ? party.filter(C => C.frozen && C !== L && C.toyAt === 'box' && C.toyPlace === n.toyPlace).length : 1;
+  const need = box && !PROTO; el.classList.toggle('no', need);
+  $('mkrd').textContent = `${need ? '未有 Prototype · ' : ''}${box ? (n.toyPlace || '玩具箱') + ' · ' : ''}${k > 1 ? k + ' 人' : n.S.name} · ${(Math.hypot(n.pos.x - L.pos.x, n.pos.z - L.pos.z) / 100).toFixed(1)} m`;
 }
 function toyUnfreezeAll() { for (const C of party) if (C.frozen) { C.frozen = false; C.toyAt = null; toyLook(C, false); C.root.rotation.set(0, C.yaw, 0); } TOY.fetch = null; TOY.fetchQ = []; }
 function toyHand() { const p = V3(); mom.arms[1].hand.getWorldPosition(p); return p; }

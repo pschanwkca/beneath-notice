@@ -1,3 +1,0 @@
-[{"eval": "(async()=>{ const b=window.__bn; window.__NODET=true; document.getElementById('chaps').hidden=true; await b.startChapter2(); for(let i=0;i<160 && b.state!=='play';i++) await new Promise(r=>setTimeout(r,250)); b.step(10); return 1; })()"},
- {"eval": "(()=>{ const b=window.__bn; return [[1940,740],[2060,1580],[2100,1150],[2000,1150],[2060,1100],[2060,1250]].map(([x,z])=>{ const sp=b.supportAt(x,z,2,-10); const s=Array.isArray(sp)?sp[0]:sp; let clear=true; for(let a=0;a<8;a++){ if(b.solidAt(x+Math.cos(a)*8,+s+3,z+Math.sin(a)*8)) clear=false; } return [x,z,Math.round(+s),!!b.solidAt(x,+s+3,z),clear]; }); })()"}
-]

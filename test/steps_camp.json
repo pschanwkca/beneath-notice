@@ -1,4 +1,0 @@
-[{"evalFile":"shothelp.js"},{"evalFile":"roof_h.js"},
- {"eval": "(async()=>{ const b=window.__bn; window.__NODET=true; document.getElementById('chaps').hidden=true; await b.startChapter2(); for(let i=0;i<160 && b.state!=='play';i++) await new Promise(r=>setTimeout(r,250)); b.step(10); return [b.LEVEL, b.CAMP.list.length]; })()"},
- {"eval": "(()=>{ const b=window.__bn; return b.CAMP.list.map(c=>{ const sp=b.supportAt(c.p.x,c.p.z,2,c.p.y+3); const s=Array.isArray(sp)?sp[0]:sp; return [c.name, c.zid, Math.round(+s), !!b.solidAt(c.p.x,c.p.y+3,c.p.z), b.W.zoneAt(c.p) && b.W.zoneAt(c.p).id]; }); })()"}
-]

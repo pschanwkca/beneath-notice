@@ -6,8 +6,7 @@
 //            reacher grabber and puts it on his desk
 //  street  : the man walking his dog drops it in the blue recycling bin
 //  A toy still lying where it fell can be shaken awake by a teammate standing next to it.
-//  Once it has been put away, only a Prototype brings it back — and only used right next to it,
-//  facing it.
+//  Once it has been put away, only a Prototype brings it back — used there, at that box (e3_toy).
 // =====================================================================
 const TAKE = { job: null, q: [] };
 const PLACES = ['', '玩具箱', '證物箱', '狗屋', '書枱', '回收桶', '狗玩具桶'];
@@ -39,7 +38,7 @@ function takeHold(C, p) { if (C.toyAt !== 'hand') { C.toyAt = 'hand'; refreshPar
 function takeDrop(J, p) {
   const C = J.C; C.toyAt = 'box'; C.toyPlace = J.place; C.pos.copy(p); C.toyVy = -10; C.yaw = R(0, 6.28); C.toyTilt = R(-1.2, 1.2); C.toyRoll = R(-.4, .4);
   TAKE.job = null; refreshPartyHUD(); SND.thud(.3);
-  toastW(`${C.S.name}被收在${J.place}裡！要帶 Prototype 走過去、面向他才救得回`, 3.6);
+  toastW(`${C.S.name}被收在${J.place}裡！帶 Prototype 去${J.place}，一支就救返晒入面所有人`, 3.6);
 }
 function takeApproach(from, to, d) { const dx = from.x - to.x, dz = from.z - to.z, l = Math.hypot(dx, dz) || 1; return V3(to.x + dx / l * d, 0, to.z + dz / l * d); }
 // how much a person bends down to pick something off the floor (0 → upright)
@@ -120,18 +119,3 @@ function walkerTake(J, W, dt) {
   if (J.mode === 'drop') { const A = H.arms[0]; A.sh.rotation.set(-1.9, 0, 0); A.el.rotation.x = -.2; }
 }
 
-// ---------- Prototype: only next to the toy, facing it ----------
-function protoTarget(by) {
-  let best = null, bd = 1e9;
-  for (const C of party) {
-    if (!C.frozen || C === by || C.toyAt === 'hand') continue;
-    const dx = C.pos.x - by.pos.x, dz = C.pos.z - by.pos.z, dy = C.pos.y - by.pos.y, d = Math.hypot(dx, dz);
-    if (d > 10 || Math.abs(dy) > 7) continue;
-    const f = (Math.sin(by.yaw) * dx + Math.cos(by.yaw) * dz) / Math.max(d, .01);
-    // must face the toy; right up close the angle is allowed to be wider (it's under your nose)
-    if (d > .6 && f < (d < 2.6 ? .1 : .45)) continue;
-    if (d < bd) { bd = d; best = C; }
-  }
-  return best;
-}
-function frozenNear(by) { return party.filter(C => C.frozen && C !== by).sort((a, b) => a.pos.distanceTo(by.pos) - b.pos.distanceTo(by.pos))[0] || null; }

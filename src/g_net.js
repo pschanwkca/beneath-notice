@@ -311,7 +311,6 @@ function netMsg(d, from) {
       const back = d.tok && (Object.values(NET.reserved || {}).includes(d.tok) || Object.entries(NET.tokOf).some(([p, t]) => p !== from && t === d.tok));
       if (!back && 1 + NET.peers.length > MP_MAX) { nlog('房間滿咗，請咗 ' + nlId(from) + ' 走'); NET.order = NET.order.filter(p => p !== from); nsend({ t: 'full' }, from); break; }
       if (d.tok) NET.tokOf[from] = d.tok; NET.names = NET.names || {}; NET.names[from] = cleanName(d.n); if (NET.started && hostRejoin(from)) break; mpBroadcastLobby(from); } break;
-    case 'camp': if (NET.client && CAMP.list[d.i]) CAMP.list[d.i].cool = d.c; break;
     case 'full': if (!NET.host && !NET.on) { NET.full = true; clearTimeout(NET.joinTimer); mpStatus('房間已滿：最多 10 人一齊玩。'); try { NET.tx && NET.tx.leave(); } catch (e) { } } break;
     case 'lobby': if (NET.host || NET.full) break; NET.hostId = d.host; NET.slots = d.slots; NET.order = d.order || []; NET.names = d.names || {}; clearTimeout(NET.joinTimer); NET.remoteStarted = !!d.started; mpRender(); syncParty(); break;
     case 'pick': if (NET.host) { if (!NET.started) hostPick(from, d.id); else hostAssignLate(from, d.id, false); } break;
@@ -437,9 +436,8 @@ function hostFreeze(C, who) {
   if (playerChars().every(q => q.frozen)) { fail(); nsend({ t: 'fail', cp }); }
 }
 function hostProto(id, from) {
-  const by = chars[id]; if (!PROTO) { const x = '沒有 Prototype——要先找到 Prototype 藥水'; if (from) nsend({ t: 'toast', x }, from); else toast(x); return; }
-  const fz = party.filter(C => C.frozen); if (!fz.length) { nsend({ t: 'toast', x: '隊友都好好的，Prototype 留着之後用' }, from); return; }
-  PROTO--; protoAll(by);   // (one vial: everyone who's a toy, wherever they are)
+  const x = protoTry(chars[id]);   // (only at the toy box or by the toy — one vial frees everyone there)
+  if (x) { if (from) nsend({ t: 'toast', x }, from); else toast(x, 3.2); }
 }
 function netApplyRevive(d) {
   const C = chars[d.id]; C.frozen = false; C.toyAt = null; toyLook(C, false); C.root.rotation.set(0, C.yaw, 0); C.owner = C.baseOwner;
