@@ -1,0 +1,10 @@
+[{"eval": "(async()=>{ const b=window.__bn; window.__NODET=true; window.__HOWTO=1; document.getElementById('chaps').hidden=true; await b.startChapter2(); for(let i=0;i<160 && b.state!=='play';i++) await new Promise(r=>setTimeout(r,250)); return [b.LEVEL, b.state]; })()"},
+ {"wait": 2600},
+ {"eval": "(()=>{ const el=document.getElementById('howto'); return [!!el, el && el.className, window.__bn.PAUSED, el && el.querySelectorAll('section').length, el && [...el.querySelectorAll('.hi')].map(f=>getComputedStyle(f).backgroundImage.slice(0,30))]; })()"},
+ {"frame":1},{"frame":1},{"wait": 900},
+ {"shot": "howto_card"},
+ {"key": "Space"},
+ {"wait": 700},
+ {"eval": "(()=>{ const el=document.getElementById('howto'); return ['after space', el.className, window.__bn.PAUSED, window.__bn.state]; })()"},
+ {"eval": "(()=>{ document.getElementById('resume') && 0; window.__bn.pause ? window.__bn.pause() : null; return 1; })()"}
+]

@@ -108,7 +108,7 @@ function roleCard(C) {
     <p class="only"><b>只有你：</b>${R[0]}</p><p><b>用喺：</b>${R[1]}</p><p class="how">${S.abil || ''}${TOUCH ? '' : ' · ' + (S.desc || '')}</p></div>`;
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); GUIDE.rT = 9;
 }
-function guidePrep() { setTimeout(() => { if (leader && (STATE === 'play' || STATE === 'intro')) roleCard(leader); }, 2200); }
+function guidePrep() { howtoPrep(() => setTimeout(() => { if (leader && (STATE === 'play' || STATE === 'intro')) roleCard(leader); }, 500)); }
 // ---------- who the current task calls for ----------
 const NEED_ALIAS = { bear: ['熊', '老友'] };
 function guideNeed() {
