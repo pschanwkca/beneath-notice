@@ -1,0 +1,5 @@
+[{"eval": "(async()=>{ const b=window.__bn; window.__NODET=true; document.getElementById('chaps').hidden=true; await b.startChapter2(); for(let i=0;i<160 && b.state!=='play';i++) await new Promise(r=>setTimeout(r,250)); b.step(10); window.__NR=false; await new Promise(r=>setTimeout(r,600)); b.pauseNow(); await new Promise(r=>setTimeout(r,500)); const ps=document.querySelector('.pset'); ps && ps.scrollIntoView(); return [b.LEVEL, document.querySelector('#fpsSel .on') && document.querySelector('#fpsSel .on').textContent]; })()"},
+ {"wait": 800},{"shot":"pw_pause"},
+ {"eval": "(()=>{ document.querySelector('#fpsSel button[data-f=\"30\"]').click(); const b=window.__bn; return [b.SET.fps, b.powCap(), document.querySelector('#fpsSel .on').textContent, JSON.parse(localStorage.getItem('bn_set_v1')).fps]; })()"},
+ {"eval": "(()=>{ document.querySelector('#fpsSel button[data-f=\"auto\"]').click(); const b=window.__bn; b.POW.saver=false; for(let i=0;i<3;i++) { b.POW.lowN=i; } return [b.SET.fps, b.powCap()]; })()"}
+]

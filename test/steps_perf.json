@@ -1,0 +1,8 @@
+[
+ {
+  "eval": "(async()=>{ const b=window.__bn; window.__NODET=true; document.getElementById('chaps').hidden=true; await b.startChapter2(); for(let i=0;i<160 && b.state!=='play';i++) await new Promise(r=>setTimeout(r,250)); b.step(10); return [b.LEVEL]; })()"
+ },
+ {
+  "eval": "(()=>{ const b=window.__bn, S=b.scene, THREE=b.THREE, C=b.camera; C.updateMatrixWorld(); const fr=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(C.projectionMatrix, C.matrixWorldInverse)); const H=b.renderer.domElement.height; const k=H/(2*Math.tan(C.fov*Math.PI/360)); const sph=new THREE.Sphere(); const bins={'<1':0,'<2':0,'<4':0,'<8':0,'>=8':0}; const tri={'<1':0,'<2':0,'<4':0,'<8':0,'>=8':0}; let n=0; S.traverse(o=>{ if(!o.isMesh || o.frustumCulled===false) return; let v=true,p=o; while(p){ if(!p.visible){v=false;break;} p=p.parent; } if(!v) return; const g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); sph.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); if(!fr.intersectsSphere(sph)) return; n++; const d=Math.max(1, sph.center.distanceTo(C.position)-sph.radius); const px=2*sph.radius/d*k; const t=(g.index?g.index.count:g.attributes.position.count)/3*(o.isInstancedMesh?o.count:1); const key=px<1?'<1':px<2?'<2':px<4?'<4':px<8?'<8':'>=8'; bins[key]++; tri[key]+=Math.round(t); }); return {n, H, bins, tri}; })()"
+ }
+]

@@ -883,18 +883,20 @@ function update(dt) {
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame); musicFrame();
+  if (powSkip(now)) return;   // (phones: at most 60 frames a second, 30 on 省電 — e56_power)
   // a frame time that goes backwards (it happens: tab switches, some phones) must never reach the physics — a negative step turned into NaN positions
   const raw = (now - last) / 1000; last = now; const dt = raw > 0 ? Math.min(.05, raw) : 1 / 240; vcFrame(dt); netLogTick(dt); emoTick(dt); watchTick(); pouchTick(dt);
   { const [w, h] = viewSize(); if (w !== RS.w || h !== RS.h) onResize(); }
   if (STATE === 'load') return;
   if (!PAUSED || NET.on) update(dt * POUCH.slow);   // (the kangaroo's pouch slows time while it's open)
   if (window.__CAMO) { camera.position.set(...window.__CAMO.p); camera.lookAt(...window.__CAMO.t); if (ST.sky) ST.sky.position.set(camera.position.x - 2100, 0, camera.position.z - 800); }   // dev: a fixed camera for screenshots
-  if (!window.__NR) composer.render();
+  if (!window.__NR && powDraw()) { furLod(); composer.render(); }
   fpsAcc += dt; fpsN++;
   if (fpsAcc > 2) {
     const fps = fpsN / fpsAcc; NLOG.fps = fps; $('fps').textContent = Math.round(fps) + ' fps · ' + ({ high: '高', med: '中', low: '低' })[QUAL]; fpsAcc = 0; fpsN = 0;
-    if ((STATE === 'play' || STATE === 'title') && !PAUSED && TOUCH && QUAL === 'low') { const k0 = DYN.k; if (fps < 27) DYN.k = Math.max(.7, DYN.k - .1); else if (fps > 50) DYN.k = Math.min(1, DYN.k + .1); if (DYN.k !== k0) applyQ('low'); }
-    if (STATE === 'play' && !PAUSED) { if ((QUAL === 'high' && fps < 30) || (QUAL === 'med' && fps < 22)) { if (++fpsLow >= 2) { applyQ(QUAL === 'high' ? 'med' : 'low'); toast('畫質已自動調低，保持流暢'); fpsLow = 0; } } else fpsLow = 0; }
+    const cap = powCap() || 60; powFps(fps);
+    if ((STATE === 'play' || STATE === 'title') && !PAUSED && TOUCH && QUAL === 'low') { const k0 = DYN.k; if (fps < (cap < 60 ? 24 : 27)) DYN.k = Math.max(.7, DYN.k - .1); else if (fps > cap * (cap < 60 ? .95 : .83)) DYN.k = Math.min(1, DYN.k + .1); if (DYN.k !== k0) applyQ('low'); }
+    if (STATE === 'play' && !PAUSED) { if ((QUAL === 'high' && fps < cap * .5) || (QUAL === 'med' && fps < cap * .37)) { if (++fpsLow >= 2) { applyQ(QUAL === 'high' ? 'med' : 'low'); toast('畫質已自動調低，保持流暢'); fpsLow = 0; } } else fpsLow = 0; }
   }
 }
 // phones report stale sizes around a rotation: the canvas always fills the screen by CSS, and the
@@ -903,19 +905,19 @@ const RS = { w: 0, h: 0 };
 function viewSize() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; return [Math.max(1, w), Math.max(1, h)]; }
 function onResize() {
   if (canvas.style.width || canvas.style.height) canvas.style.width = canvas.style.height = '';
-  const [w, h] = viewSize(); RS.w = w; RS.h = h; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+  POW.dirty = true; const [w, h] = viewSize(); RS.w = w; RS.h = h; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
   grade.uniforms.uRes.value.set(w * renderer.getPixelRatio(), h * renderer.getPixelRatio()); fxaa.material.uniforms.resolution.value.set(1 / (w * renderer.getPixelRatio()), 1 / (h * renderer.getPixelRatio()));
   const sc = h * renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)); onResizeDust(sc); if (parts) parts.material.uniforms.uScale.value = sc;
 }
 addEventListener('resize', () => { onResize(); partyLayout(); }); addEventListener('orientationchange', () => { onResize(); setTimeout(onResize, 250); setTimeout(() => { onResize(); partyLayout(); }, 700); }); if (window.visualViewport) visualViewport.addEventListener('resize', onResize);
 function applyQ(q) {
-  QUAL = q; const P = { high: [Math.min(devicePixelRatio, 1.5), true, true, 16], med: [Math.min(devicePixelRatio, 1.1), true, false, 12], low: [TOUCH ? Math.min(devicePixelRatio, 1.25) * DYN.k : .85, false, false, TOUCH ? 5 : 8] }[q];
+  QUAL = q; POW.dirty = true; const P = { high: [Math.min(devicePixelRatio, 1.5), true, true, 16], med: [Math.min(devicePixelRatio, 1.1), true, false, 12], low: [TOUCH ? Math.min(devicePixelRatio, 1.25) * DYN.k : .85, false, false, TOUCH ? 5 : 8] }[q];
   BLOOM_K = q === 'low' ? .5 : 1; fxaa.enabled = TOUCH || q === 'low'; grade.uniforms.uGrain.value = TOUCH ? .014 : .035;
   renderer.setPixelRatio(P[0]); composer.setPixelRatio(P[0]); onResize(); gtao.enabled = P[1]; bokeh.enabled = P[2]; setShells(P[3]);
-  document.querySelectorAll('.sel button').forEach(b => b.classList.toggle('on', b.dataset.q === q));
+  document.querySelectorAll('.sel button[data-q]').forEach(b => b.classList.toggle('on', b.dataset.q === q));
 }
 function pause() { PAUSED = true; $('pause').hidden = false; document.body.classList.add('paused'); $('pauseMP').hidden = !NET.on; if (NET.on) $('pauseCode').textContent = NET.code; pauseRefresh(); }
-function resume() { PAUSED = false; $('pause').hidden = true; $('pause').classList.remove('covered'); document.body.classList.remove('paused'); $('help').hidden = true; $('roster').hidden = true; last = performance.now(); requestLock(); }
+function resume() { POW.dirty = true; PAUSED = false; $('pause').hidden = true; $('pause').classList.remove('covered'); document.body.classList.remove('paused'); $('help').hidden = true; $('roster').hidden = true; last = performance.now(); requestLock(); }
 document.querySelectorAll('.sel button[data-q]').forEach(b => b.addEventListener('click', () => applyQ(b.dataset.q)));
 $('go').addEventListener('click', () => { audioInit(); cineStart(); });   // the prologue opens with the short film (e37_cine)
 $('resume').addEventListener('click', () => { audioInit(); resume(); });

@@ -596,6 +596,7 @@ body.paused .hud{opacity:0}
 .pmenu button[hidden]{display:none}
 .pmenu b{font-size:15px}.pmenu small{font:500 11px "Noto Sans TC";color:var(--dim)}
 .pmenu button.warn{border-color:rgba(255,143,159,.6)}.pmenu button.warn small{color:var(--rose)}
+.pset .fnote{grid-column:1/-1;margin-top:-6px;font-size:11.5px;color:var(--amber)}.pset .fnote:empty{display:none}
 .pset{display:grid;grid-template-columns:auto 1fr;gap:12px 18px;align-items:center;max-width:460px;margin:18px auto 0;padding-top:16px;border-top:1px solid var(--faint);text-align:left;font-size:13px;color:var(--dim)}
 .pset .sel{justify-self:start}
 .pset input[type=range]{width:100%;accent-color:var(--amber)}
@@ -1243,6 +1244,9 @@ html.touch .chap.room .logo{font-size:13px}
     <div class="pset">
       <span>畫質</span>
       <div class="sel" id="qsel2" role="group" aria-label="畫質"><button data-q="high">高</button><button data-q="med">中</button><button data-q="low">低</button></div>
+      <span>幀數</span>
+      <div class="sel fsel" id="fpsSel" role="group" aria-label="幀數"><button data-f="auto">自動</button><button data-f="60">60 流暢</button><button data-f="30">30 省電</button></div>
+      <small class="fnote" id="fpsNote"></small>
       <label for="setSens">視角靈敏度</label><input type="range" id="setSens" min="0.4" max="2.2" step="0.1">
       <label for="setVol">音量</label><input type="range" id="setVol" min="0" max="1" step="0.05">
       <label for="setMus">音樂</label><input type="range" id="setMus" min="0" max="1" step="0.05">
@@ -1343,6 +1347,8 @@ Object.assign(I18N_ENT, {"<div class=\"ic\"><div class=\"rh\">{0}<div><small cla
 // how-to-play card (e55)
 Object.assign(I18N_EN, {"唔好俾大人見到": "Don't let the grown-ups see you", "你哋得 4 厘米高。大人望到你，眼睛會轉紅；趁佢背住你先郁，或者匿喺嘢後面。": "You're 4 cm tall. When a grown-up spots you the eye turns red — move while their back is turned, or hide behind things.", "爬、跳、執": "Climb, jump, grab", "行埋櫃門或者牆邊就會爬上去，爬緊再跳可以彈高啲。細嘢可以執起帶走。": "Walk into a cupboard door or a wall and you'll climb it; jump while climbing to spring higher. Small things can be picked up and carried.", "執": "Grab", "每隻角色有絕招": "Every character has a trick", "每人一隻角色：爸爸放大縮細、老友推重嘢、阿蛙熄電器。任務卡會話你知要搵邊個幫手。": "One character each: Dad makes things bigger or smaller, the bear pushes heavy things, the frog switches off appliances. The task card tells you who's needed.", "爸爸放大縮細、老友推重嘢、阿蛙熄電器。發光嘅嘢就係用得着能力。": "Dad makes things bigger or smaller, the bear pushes heavy things, the frog switches off appliances. Things that glow are what abilities work on.", "能力掣": "Ability", "左／右鍵": "L / R click", "你嘅能力": "Your ability", "能力": "Ability", "<svg class=\"hbeam\" viewBox=\"0 0 100 75\" preserveAspectRatio=\"none\"><line x1=\"69.5\" y1=\"44\" x2=\"30\" y2=\"47\"/><line class=\"c\" x1=\"69.5\" y1=\"44\" x2=\"30\" y2=\"47\"/></svg><i class=\"hfx mark\">尺</i>": "<svg class=\"hbeam\" viewBox=\"0 0 100 75\" preserveAspectRatio=\"none\"><line x1=\"69.5\" y1=\"44\" x2=\"30\" y2=\"47\"/><line class=\"c\" x1=\"69.5\" y1=\"44\" x2=\"30\" y2=\"47\"/></svg><i class=\"hfx mark\">⇕</i>", "變咗玩具？救返佢": "Turned into a toy? Save them", "俾大人捉到就會變玩具。帶 Prototype 去佢身邊，或者大人收埋佢嘅玩具箱，就救得返。": "Get caught and you turn into a toy. Bring a Prototype to them — or to the toy box the grown-ups put them in — and they're back.", "救人": "Rescue", "一齊搵齊零件，變返大個。": "Find all the parts together and get big again.", "帶住大家，搵方法變返大個。": "Lead the team and find a way to get big again.", "多人：「惡搞」掣推人掟嘢，「我喺度」叫隊友過嚟": "Online: the Prank button shoves and throws; “I'm here” calls your team over", "多人：<kbd>Z</kbd> 推人 <kbd>X</kbd> 掟嘢 <kbd>B</kbd> 大叫 <kbd>G</kbd> 叫隊友集合": "Online: <kbd>Z</kbd> shove <kbd>X</kbd> throw <kbd>B</kbd> shout <kbd>G</kbd> call the team", "暫停選單入面隨時睇返": "Open this again any time from the pause menu", "<kbd>Esc</kbd> 暫停 · 暫停選單入面隨時睇返": "<kbd>Esc</kbd> pause · open this again any time from the pause menu", "明白，開始": "Got it, let's go", "點樣玩": "How to play", "四件事，一張圖睇晒": "Four things, one picture each"});
 Object.assign(I18N_ENT, {"<div class=\"hc\"><div class=\"hh\"><div><small class=\"k\">點樣玩</small><h2>細到冇人留意</h2></div><p>{0}</p></div>\n    <div class=\"hp\">{1}</div>\n    <div class=\"hf\"><span class=\"hx\">{2}</span>\n      <button class=\"hgo\">{3}{4}</button></div></div>": "<div class=\"hc\"><div class=\"hh\"><div><small class=\"k\">HOW TO PLAY</small><h2>Too small to notice</h2></div><p>{0}</p></div>\n    <div class=\"hp\">{1}</div>\n    <div class=\"hf\"><span class=\"hx\">{2}</span>\n      <button class=\"hgo\">{3}{4}</button></div></div>"});
+// battery saver (e56)
+Object.assign(I18N_EN, {"手機有啲熱，轉咗省電模式（每秒 30 格，畫質不變）": "Your phone is warming up — switched to battery saver (30 frames a second, same picture)", "——設定入面可以改返": " — you can change it back in Settings", "電量低，轉咗省電模式（畫質不變）": "Battery low — switched to battery saver (same picture)", "而家：省電（每秒 30 格）": "Now: battery saver (30 frames a second)", "幀數": "Frame rate", "自動": "Auto", "60 流暢": "60 smooth", "30 省電": "30 saver"});
 
 // =====================================================================
 //  Language: 中文 (default) or English.  ?lang=en / ?lang=zh in the address, or the button on the title
@@ -4192,18 +4198,20 @@ function update(dt) {
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame); musicFrame();
+  if (powSkip(now)) return;   // (phones: at most 60 frames a second, 30 on 省電 — e56_power)
   // a frame time that goes backwards (it happens: tab switches, some phones) must never reach the physics — a negative step turned into NaN positions
   const raw = (now - last) / 1000; last = now; const dt = raw > 0 ? Math.min(.05, raw) : 1 / 240; vcFrame(dt); netLogTick(dt); emoTick(dt); watchTick(); pouchTick(dt);
   { const [w, h] = viewSize(); if (w !== RS.w || h !== RS.h) onResize(); }
   if (STATE === 'load') return;
   if (!PAUSED || NET.on) update(dt * POUCH.slow);   // (the kangaroo's pouch slows time while it's open)
   if (window.__CAMO) { camera.position.set(...window.__CAMO.p); camera.lookAt(...window.__CAMO.t); if (ST.sky) ST.sky.position.set(camera.position.x - 2100, 0, camera.position.z - 800); }   // dev: a fixed camera for screenshots
-  if (!window.__NR) composer.render();
+  if (!window.__NR && powDraw()) { furLod(); composer.render(); }
   fpsAcc += dt; fpsN++;
   if (fpsAcc > 2) {
     const fps = fpsN / fpsAcc; NLOG.fps = fps; $('fps').textContent = Math.round(fps) + ' fps · ' + ({ high: TR('高'), med: TR('中'), low: TR('低') })[QUAL]; fpsAcc = 0; fpsN = 0;
-    if ((STATE === 'play' || STATE === 'title') && !PAUSED && TOUCH && QUAL === 'low') { const k0 = DYN.k; if (fps < 27) DYN.k = Math.max(.7, DYN.k - .1); else if (fps > 50) DYN.k = Math.min(1, DYN.k + .1); if (DYN.k !== k0) applyQ('low'); }
-    if (STATE === 'play' && !PAUSED) { if ((QUAL === 'high' && fps < 30) || (QUAL === 'med' && fps < 22)) { if (++fpsLow >= 2) { applyQ(QUAL === 'high' ? 'med' : 'low'); toast(TR('畫質已自動調低，保持流暢')); fpsLow = 0; } } else fpsLow = 0; }
+    const cap = powCap() || 60; powFps(fps);
+    if ((STATE === 'play' || STATE === 'title') && !PAUSED && TOUCH && QUAL === 'low') { const k0 = DYN.k; if (fps < (cap < 60 ? 24 : 27)) DYN.k = Math.max(.7, DYN.k - .1); else if (fps > cap * (cap < 60 ? .95 : .83)) DYN.k = Math.min(1, DYN.k + .1); if (DYN.k !== k0) applyQ('low'); }
+    if (STATE === 'play' && !PAUSED) { if ((QUAL === 'high' && fps < cap * .5) || (QUAL === 'med' && fps < cap * .37)) { if (++fpsLow >= 2) { applyQ(QUAL === 'high' ? 'med' : 'low'); toast(TR('畫質已自動調低，保持流暢')); fpsLow = 0; } } else fpsLow = 0; }
   }
 }
 // phones report stale sizes around a rotation: the canvas always fills the screen by CSS, and the
@@ -4212,19 +4220,19 @@ const RS = { w: 0, h: 0 };
 function viewSize() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; return [Math.max(1, w), Math.max(1, h)]; }
 function onResize() {
   if (canvas.style.width || canvas.style.height) canvas.style.width = canvas.style.height = '';
-  const [w, h] = viewSize(); RS.w = w; RS.h = h; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+  POW.dirty = true; const [w, h] = viewSize(); RS.w = w; RS.h = h; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
   grade.uniforms.uRes.value.set(w * renderer.getPixelRatio(), h * renderer.getPixelRatio()); fxaa.material.uniforms.resolution.value.set(1 / (w * renderer.getPixelRatio()), 1 / (h * renderer.getPixelRatio()));
   const sc = h * renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)); onResizeDust(sc); if (parts) parts.material.uniforms.uScale.value = sc;
 }
 addEventListener('resize', () => { onResize(); partyLayout(); }); addEventListener('orientationchange', () => { onResize(); setTimeout(onResize, 250); setTimeout(() => { onResize(); partyLayout(); }, 700); }); if (window.visualViewport) visualViewport.addEventListener('resize', onResize);
 function applyQ(q) {
-  QUAL = q; const P = { high: [Math.min(devicePixelRatio, 1.5), true, true, 16], med: [Math.min(devicePixelRatio, 1.1), true, false, 12], low: [TOUCH ? Math.min(devicePixelRatio, 1.25) * DYN.k : .85, false, false, TOUCH ? 5 : 8] }[q];
+  QUAL = q; POW.dirty = true; const P = { high: [Math.min(devicePixelRatio, 1.5), true, true, 16], med: [Math.min(devicePixelRatio, 1.1), true, false, 12], low: [TOUCH ? Math.min(devicePixelRatio, 1.25) * DYN.k : .85, false, false, TOUCH ? 5 : 8] }[q];
   BLOOM_K = q === 'low' ? .5 : 1; fxaa.enabled = TOUCH || q === 'low'; grade.uniforms.uGrain.value = TOUCH ? .014 : .035;
   renderer.setPixelRatio(P[0]); composer.setPixelRatio(P[0]); onResize(); gtao.enabled = P[1]; bokeh.enabled = P[2]; setShells(P[3]);
-  document.querySelectorAll('.sel button').forEach(b => b.classList.toggle('on', b.dataset.q === q));
+  document.querySelectorAll('.sel button[data-q]').forEach(b => b.classList.toggle('on', b.dataset.q === q));
 }
 function pause() { PAUSED = true; $('pause').hidden = false; document.body.classList.add('paused'); $('pauseMP').hidden = !NET.on; if (NET.on) $('pauseCode').textContent = NET.code; pauseRefresh(); }
-function resume() { PAUSED = false; $('pause').hidden = true; $('pause').classList.remove('covered'); document.body.classList.remove('paused'); $('help').hidden = true; $('roster').hidden = true; last = performance.now(); requestLock(); }
+function resume() { POW.dirty = true; PAUSED = false; $('pause').hidden = true; $('pause').classList.remove('covered'); document.body.classList.remove('paused'); $('help').hidden = true; $('roster').hidden = true; last = performance.now(); requestLock(); }
 document.querySelectorAll('.sel button[data-q]').forEach(b => b.addEventListener('click', () => applyQ(b.dataset.q)));
 $('go').addEventListener('click', () => { audioInit(); cineStart(); });   // the prologue opens with the short film (e37_cine)
 $('resume').addEventListener('click', () => { audioInit(); resume(); });
@@ -12031,7 +12039,7 @@ function portalResumeLand(S) {
 // who joined or dropped, how good each link is, frame rate, rescues and errors. One tap copies it as
 // plain text that a player can paste into a chat and send in.
 const NLOG = { t0: performance.now(), lines: [], fps: 0, sumT: 0, mode: '', lv: '', peer: {} };
-const NLOG_BUILD = '20261201-0441';
+const NLOG_BUILD = '20261201-0502';
 function nlog(s) {
   const d = new Date(), p2 = n => String(n).padStart(2, '0');   // the clock time, so "it broke around 9:30" can be matched
   NLOG.lines.push(`${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}  ${s}`); if (NLOG.lines.length > 500) NLOG.lines.splice(0, NLOG.lines.length - 500);
@@ -17904,9 +17912,75 @@ function howtoPrep(then) {   // online, in the staging area: the card first, the
 }
 $('pauseHowto').addEventListener('click', () => { if (NET.on) { resume(); setTimeout(() => howtoShow(), 80); } else { $('pause').hidden = true; document.body.classList.remove('paused'); howtoShow(); } });
 
+// ---------- 省電: less heat and battery on phones, with the picture kept the same ----------
+// 1) Frames: phones are held to 60 a second (many Androids would draw 90–120, doubling the work);
+//    "省電" holds 30. On "自動" a phone that can't keep 60 (it's getting hot) or is low on battery
+//    drops to a steady 30 by itself: the same picture, just fewer frames.
+// 2) Menus and the paused game: nothing moves, so nothing is drawn again.
+// 3) Fur: the plush fur is drawn as many layers; characters off-screen draw none, far ones fewer.
+// 4) In the background the sound stops (solo).
+const POW = { last: 0, dirty: true, saver: false, lowN: 0, told: false, own: new WeakMap() };
+function powCap() {
+  if (SET.fps === 30 || POW.saver && SET.fps !== 60) return 30;
+  if (SET.fps === 60 || TOUCH) return (TOUCH && STATE !== 'play' && STATE !== 'cine' && STATE !== 'intro') ? 30 : 60;   // (a phone's title screen and menus: 30)
+  return 0;   // a computer, on 自動: as many as the screen shows
+}
+function powSkip(now) {
+  const cap = powCap(); if (!cap || window.__NR) { POW.last = now; return false; }
+  const step = 1000 / cap; if (now - POW.last < step - 3) return true;   // (3 ms early is fine: vsync jitter)
+  POW.last = now - step > POW.last + step ? now : POW.last + step; return false;
+}
+// nothing on screen moves: the last picture stays up (until a resize or a setting asks for a new one)
+function powStatic() { return !NET.on && (PAUSED || (typeof HOWTO !== 'undefined' && HOWTO.on)) && STATE !== 'cine'; }
+function powDraw() { if (powStatic() && !POW.dirty) return false; POW.dirty = false; return true; }
+// called every couple of seconds with the frames we managed: a phone that can't hold 60 goes to a steady 30
+function powFps(fps) {
+  if (!TOUCH || SET.fps || POW.saver || STATE !== 'play' || PAUSED) { POW.lowN = 0; return; }
+  if (fps < 45) { if (++POW.lowN >= 3) powSaver(TR('手機有啲熱，轉咗省電模式（每秒 30 格，畫質不變）')); } else POW.lowN = 0;
+}
+function powSaver(why) { if (POW.saver) return; POW.saver = true; fpsSelSync(); if (why) toast(why + TR('——設定入面可以改返'), 4.2); }
+// battery (Android shows it to web pages): at 20% and not charging, 自動 saves power
+try { if (navigator.getBattery) navigator.getBattery().then(B => { const chk = () => { if (TOUCH && !SET.fps && !B.charging && B.level <= .2) powSaver(TR('電量低，轉咗省電模式（畫質不變）')); }; chk(); B.addEventListener('levelchange', chk); B.addEventListener('chargingchange', chk); }).catch(() => { }); } catch (e) { }
+// ---------- fur by distance ----------
+const _pwf = new THREE.Frustum(), _pwm = new THREE.Matrix4(), _pws = new THREE.Sphere(), _pwv = new THREE.Vector3(), _pwb = new THREE.Box3();
+function powOwner(m) {
+  let o = POW.own.get(m); if (o) return o;
+  let r = m; while (r.parent && r.parent !== scene) r = r.parent;
+  let h = 8; try { _pwb.setFromObject(r); const s = _pwb.getSize(_pwv); if (isFinite(s.y) && s.y > .5 && s.y < 600) h = s.y; } catch (e) { }
+  o = { r, h }; POW.own.set(m, o); return o;
+}
+function furLod() {
+  if (!furMeshes.length || window.__NOFURLOD) return;
+  camera.updateMatrixWorld(); _pwm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _pwf.setFromProjectionMatrix(_pwm);
+  const mid = Math.max(2, Math.ceil(SHELLS * .6)), far = Math.min(SHELLS, 2);
+  for (const m of furMeshes) {
+    if (m.userData.toy) continue;
+    const O = powOwner(m); O.r.getWorldPosition(_pwv); _pwv.y += O.h * .5;
+    _pws.center.copy(_pwv); _pws.radius = O.h * .8 + 2;
+    if (!_pwf.intersectsSphere(_pws)) { m.count = 0; continue; }
+    const k = camera.position.distanceTo(_pwv) / O.h;
+    m.count = k < 12 ? SHELLS : k < 26 ? Math.min(SHELLS, mid) : far;
+  }
+}
+// ---------- the sound sleeps while the game is in the background (solo; online keeps talking) ----------
+document.addEventListener('visibilitychange', () => {
+  const C = typeof AU !== 'undefined' && AU.ctx; if (!C || NET.on) return;
+  try { if (document.hidden) C.suspend(); else if (C.state === 'suspended') C.resume(); } catch (e) { }
+});
+// ---------- the setting: 自動 / 60 流暢 / 30 省電 ----------
+function fpsSelSync() {
+  const v = SET.fps ? String(SET.fps) : 'auto';
+  document.querySelectorAll('.fsel button').forEach(b => b.classList.toggle('on', b.dataset.f === v));
+  const n = $('fpsNote'); if (n) n.textContent = !SET.fps && POW.saver ? TR('而家：省電（每秒 30 格）') : '';
+}
+document.querySelectorAll('.fsel button').forEach(b => b.addEventListener('click', () => {
+  const f = b.dataset.f; SET.fps = f === 'auto' ? undefined : +f; if (f !== 'auto') POW.saver = false; POW.lowN = 0; saveSet(); fpsSelSync();
+}));
+fpsSelSync();
+
 requestAnimationFrame(frame);
 init().catch(e => { console.error(e); $('err').textContent = TR('載入失敗：') + (e && e.stack || e); });
-if (location.hash === '#dev') window.__VC = () => VC; if (location.hash === '#dev') window.__bn = { toyLook, fireGun, get aimRes() { return aimRes; }, impEnd, PRO, setQuest, GUIDE, MP_CH, mpChOf, journeyCard, roleCard, guideKitchenFilm, FILM_MPKIT, abSpotsFind, JAR, jarInput, jarJail, jarHint, prankGrab, prankRelease, impNote, THREE, knock, PRK, prankShove, prankThrow, prankYell, prankTarget, prankLaunch, IMP, impDeal, impPress, impCard, impCrewDown, LF, lfRoute, lfEligible, protoAll, protoGroup, protoTry, protoReach, TT, teamCallFx, ttPlace, OUT, outLean, WIN, winApply, supportAt, solidAt, PEST, CAGES, pestArrive, pestLeave, cageOpen, BK, zipInput, zipNear, inStore, linePt, get bDoor() { return door; }, ACD, abilCD, LOOSE, looseHeld, useHeld, primaryDown, pouchTakeOut, POUCH, looseInput, get T() { return T; }, CINE, cineStart, cineAt, cineSay, SC, scBell, filmPlay, filmEnd, FILM_RECESS, FILM_ESSAY, FILM_END, MPQ_SCHOOL, MPQ_PARK, scFilm, mpSchoolMarker, say, toast, chapterBanner, emoShow, GHOST, ghostPing, watchCycle, keys, grade, RL, REAL, ST, MAT, HUMANS, humanBody, humanAnim, humanGait, buildHuman, SOLID, POUCH, pouchUse, pouchOpen, pouchClose, PROPS, get party() { return party; }, get cols() { return cols; }, ZONES, ZL, STATIC, get LV() { return LV; }, dayCloudTex, camera, MOLE, moleDig, softAt, switchTo, LP, WARPS, PK, SLIDE, parkLit, moonShade, NLOG, netLogText, nlog, LOBBY, mpSaveLoad, mpApplySave, setMyName, hostFreeze, toyUnfreezeAll, UNSTK, unstuck, unInside, PORT, PRO, PO, portalOut, proSkip, prC, prPad, MP_PRO, WATCH, watchCycle, watchTarget, STICK, EMO, EMOTES, renderSticker, emoKit, emoKitDone, emoBuildAll, TTL, titleSetup, titleEnd, RoomEnvironment, livingGet, RF, RFH, RFG, rfHatch, rfTopAt, rfHip, rfGab, FILM_RIDGE, startRoof, birdSees, birdGrab, RF_NEST, get CPS() { return CPS; }, emoDo, emoShow, emoOpen, emoClose, UPS, humanFloor, roomOf, navNearest, ACTS, roomSteps, brainIncident, react, agentRoom, OLDB, YS, AGB, GS, camPowered, doorOpen, mpChecklist, HB, HX, hxSet, hxNear, navPath, NAVN, KM, KID, LIV, scene, THREE, MUS, ARR, BANK, AU, SET, toyFreeze, useProto, TAKE, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, ST, pressButton, LANES, pause, garageHear, TEST, testWarp, WARPS, testAll, startChapter2, NC, batPing, tortShell, crewJoin, hideK, startGame, startChapter, openChapters, step: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); return window.__bn.info(); }, press: c => { pressed[c] = true; }, respawn, batteries, applyQ, chars, party, cam, mom, startMomVisit, switchTo, setQuest, resizables, renderer, keys, get crackBox() { return crackBox; }, get leader() { return leader; }, get STK() { return STK; }, NET, mpConnect, mpPick, mpStartGame, get world() { return { quest, cp, PROTO, LEVEL }; }, TOY, toyFreeze, chamTongue, sqCarry, sqScout, get tongueAim() { return tongueAim; }, SCOUT, joinCham, IDS, roomFor, sizeNotice, useProto, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, VIALS, CRUMBS, stackPress, stackSolve, isBase, bearShove, pushTarget, loadLevel, get LEVEL() { return LEVEL; }, KS, KM, CAT, KID, joinGecko, get cp() { return cp; }, get state() { return STATE; }, set state(v) { STATE = v; }, get meter() { return meter; }, set meter(v) { meter = v; }, get quest() { return quest; }, pauseNow: () => pause(), UNL, unlockKey, openRoster, isUnlocked, buildPartyHUD, hogRoll, coonThrow, frogSwitch, inDark, pebN: () => CREW.peb.length, CREW, get W() { return { ZONES, ZL, BO, HO, LIV, LP, WC, NPCW, enterZone, zoneAt, applyResize, LEVELS, colsNear, cols, crackBox, END_TXT, GS, YS, DECK, GY, WC, ventOpen, latchOpen, mpMarker, zoneFloor, KS }; }, info: () => ({ fps: $('fps').textContent, state: STATE, lv: LEVEL, pos: leader && leader.pos.toArray().map(v => +v.toFixed(2)), st: leader && leader.state, climbing: leader && !!leader.climbing, mom: mom.mode, meter: +meter.toFixed(2), quest, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
+if (location.hash === '#dev') window.__VC = () => VC; if (location.hash === '#dev') window.__bn = { POW, powSkip, powCap, powStatic, furLod, furMeshes, SET, get SHELLS() { return SHELLS; }, toyLook, fireGun, get aimRes() { return aimRes; }, impEnd, PRO, setQuest, GUIDE, MP_CH, mpChOf, journeyCard, roleCard, guideKitchenFilm, FILM_MPKIT, abSpotsFind, JAR, jarInput, jarJail, jarHint, prankGrab, prankRelease, impNote, THREE, knock, PRK, prankShove, prankThrow, prankYell, prankTarget, prankLaunch, IMP, impDeal, impPress, impCard, impCrewDown, LF, lfRoute, lfEligible, protoAll, protoGroup, protoTry, protoReach, TT, teamCallFx, ttPlace, OUT, outLean, WIN, winApply, supportAt, solidAt, PEST, CAGES, pestArrive, pestLeave, cageOpen, BK, zipInput, zipNear, inStore, linePt, get bDoor() { return door; }, ACD, abilCD, LOOSE, looseHeld, useHeld, primaryDown, pouchTakeOut, POUCH, looseInput, get T() { return T; }, CINE, cineStart, cineAt, cineSay, SC, scBell, filmPlay, filmEnd, FILM_RECESS, FILM_ESSAY, FILM_END, MPQ_SCHOOL, MPQ_PARK, scFilm, mpSchoolMarker, say, toast, chapterBanner, emoShow, GHOST, ghostPing, watchCycle, keys, grade, RL, REAL, ST, MAT, HUMANS, humanBody, humanAnim, humanGait, buildHuman, SOLID, POUCH, pouchUse, pouchOpen, pouchClose, PROPS, get party() { return party; }, get cols() { return cols; }, ZONES, ZL, STATIC, get LV() { return LV; }, dayCloudTex, camera, MOLE, moleDig, softAt, switchTo, LP, WARPS, PK, SLIDE, parkLit, moonShade, NLOG, netLogText, nlog, LOBBY, mpSaveLoad, mpApplySave, setMyName, hostFreeze, toyUnfreezeAll, UNSTK, unstuck, unInside, PORT, PRO, PO, portalOut, proSkip, prC, prPad, MP_PRO, WATCH, watchCycle, watchTarget, STICK, EMO, EMOTES, renderSticker, emoKit, emoKitDone, emoBuildAll, TTL, titleSetup, titleEnd, RoomEnvironment, livingGet, RF, RFH, RFG, rfHatch, rfTopAt, rfHip, rfGab, FILM_RIDGE, startRoof, birdSees, birdGrab, RF_NEST, get CPS() { return CPS; }, emoDo, emoShow, emoOpen, emoClose, UPS, humanFloor, roomOf, navNearest, ACTS, roomSteps, brainIncident, react, agentRoom, OLDB, YS, AGB, GS, camPowered, doorOpen, mpChecklist, HB, HX, hxSet, hxNear, navPath, NAVN, KM, KID, LIV, scene, THREE, MUS, ARR, BANK, AU, SET, toyFreeze, useProto, TAKE, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, ST, pressButton, LANES, pause, garageHear, TEST, testWarp, WARPS, testAll, startChapter2, NC, batPing, tortShell, crewJoin, hideK, startGame, startChapter, openChapters, step: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); return window.__bn.info(); }, press: c => { pressed[c] = true; }, respawn, batteries, applyQ, chars, party, cam, mom, startMomVisit, switchTo, setQuest, resizables, renderer, keys, get crackBox() { return crackBox; }, get leader() { return leader; }, get STK() { return STK; }, NET, mpConnect, mpPick, mpStartGame, get world() { return { quest, cp, PROTO, LEVEL }; }, TOY, toyFreeze, chamTongue, sqCarry, sqScout, get tongueAim() { return tongueAim; }, SCOUT, joinCham, IDS, roomFor, sizeNotice, useProto, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, VIALS, CRUMBS, stackPress, stackSolve, isBase, bearShove, pushTarget, loadLevel, get LEVEL() { return LEVEL; }, KS, KM, CAT, KID, joinGecko, get cp() { return cp; }, get state() { return STATE; }, set state(v) { STATE = v; }, get meter() { return meter; }, set meter(v) { meter = v; }, get quest() { return quest; }, pauseNow: () => pause(), UNL, unlockKey, openRoster, isUnlocked, buildPartyHUD, hogRoll, coonThrow, frogSwitch, inDark, pebN: () => CREW.peb.length, CREW, get W() { return { ZONES, ZL, BO, HO, LIV, LP, WC, NPCW, enterZone, zoneAt, applyResize, LEVELS, colsNear, cols, crackBox, END_TXT, GS, YS, DECK, GY, WC, ventOpen, latchOpen, mpMarker, zoneFloor, KS }; }, info: () => ({ fps: $('fps').textContent, state: STATE, lv: LEVEL, pos: leader && leader.pos.toArray().map(v => +v.toFixed(2)), st: leader && leader.state, climbing: leader && !!leader.climbing, mom: mom.mode, meter: +meter.toFixed(2), quest, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
 
 </script>
 </body>

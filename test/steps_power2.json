@@ -1,0 +1,3 @@
+[{"eval": "(async()=>{ const b=window.__bn; window.__NODET=true; document.getElementById('chaps').hidden=true; await b.startChapter2(); for(let i=0;i<160 && b.state!=='play';i++) await new Promise(r=>setTimeout(r,250)); b.step(10); return [b.LEVEL]; })()"},
+ {"eval": "(async()=>{ const b=window.__bn, R=b.renderer; const W=ms=>new Promise(r=>setTimeout(r,ms)); window.__NR=false; await W(800); let f0=R.info.render.frame; await W(1500); const play=R.info.render.frame-f0; b.pauseNow(); await W(400); f0=R.info.render.frame; await W(1500); const paused=R.info.render.frame-f0; document.getElementById('resume').click(); await W(400); f0=R.info.render.frame; await W(1500); const again=R.info.render.frame-f0; window.__NR=true; return {play, paused, again, state:b.state}; })()"}
+]
