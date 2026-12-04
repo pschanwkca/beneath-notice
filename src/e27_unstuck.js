@@ -74,7 +74,7 @@ function unstuck(how) {
 function unstuckTick(dt) {
   if (!WORLD || STATE !== 'play') { UNSTK.hold = 0; unChip(); return; }
   const L = leader; if (!L || !mine(L)) { unChip(); return; }
-  const free = C => !C.frozen && !C.carried && !C.climbing && !C.mantle && !C.zip && !C.line && !C.caged && !C.on && !C.hop && !C.ptw && !C.roost && !(C.pullT > 0);
+  const free = C => !C.frozen && !C.carried && !C.climbing && !C.mantle && !C.zip && !C.line && !C.caged && !C.on && !C.hop && !C.ptw && !C.roost && !(C.pullT > 0) && !C.grabBy && !C.fling;   // (held or flung by a teammate: they're moving you)
   // remember good places to come back to
   UNSTK.t -= dt;
   if (UNSTK.t <= 0 && free(L) && L.grounded && !isBase(L) && LEVEL !== 'portal') {
@@ -96,7 +96,7 @@ function unstuckTick(dt) {
   }
   // pushing on the stick but going nowhere → offer the way out
   const mv = readMove();
-  if (mv.m > .3 && free(L) && !L.pushing && !PAUSED && !isBase(L)) {
+  if (mv.m > .3 && free(L) && !L.pushing && !L.grabbing && !PAUSED && !isBase(L)) {   // (holding someone: the stick spins them, you're not stuck)
     if (!UNSTK.ref) { UNSTK.ref = L.pos.clone(); UNSTK.moveT = 0; }
     UNSTK.moveT += dt;
     if (L.pos.distanceTo(UNSTK.ref) > 1.6) { UNSTK.ref.copy(L.pos); UNSTK.moveT = 0; }

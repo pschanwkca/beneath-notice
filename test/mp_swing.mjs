@@ -51,6 +51,8 @@ const seq = [['KeyW'], ['KeyW', 'KeyD'], ['KeyD'], ['KeyD', 'KeyS'], ['KeyS'], [
 for (let c = 0; c < 5; c++) for (const k of seq) { await ev(A, k => { for (const q of ['KeyW', 'KeyA', 'KeyS', 'KeyD']) window.__bn.keys[q] = k.includes(q); }, k); await wait(55); }
 await ev(A, () => { for (const q of ['KeyW', 'KeyA', 'KeyS', 'KeyD']) window.__bn.keys[q] = false; });
 log('A spin', await ev(A, () => [+window.__bn.PRK.grab.w.toFixed(2), window.__bn.leader.state]));
+log('A sees B', await ev(A, bid => { const b = window.__bn, V = b.chars[bid], L = b.leader; return { heldBy: V.heldBy, tilt: +(V.swTilt || 0).toFixed(2), lift: +(V.pos.y - L.pos.y).toFixed(1), r: +Math.hypot(V.pos.x - L.pos.x, V.pos.z - L.pos.z).toFixed(1), state: V.state }; }, 'bear'));
+await ev(A, () => { for (const id of ['rcard', 'jcard', 'howto', 'chap']) { const e = document.getElementById(id); if (e) e.classList.remove('on'); } }); await shot(A, 'mpsw_grabber_spin');
 await B.bringToFront(); await wait(600);
 log('B view', await ev(B, aid => { const b = window.__bn, L = b.leader, Ac = b.chars[aid]; const want = Math.atan2(L.pos.x - Ac.pos.x, L.pos.z - Ac.pos.z); let d = want - b.cam.yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return { grabBy: L.grabBy, lift: +(L.pos.y - Ac.pos.y).toFixed(1), tilt: +(L.swTilt || 0).toFixed(2), camOff: +d.toFixed(2), AswW: +(Ac.swW || 0).toFixed(1), Astate: Ac.state }; }, 'dad'));
 await shot(B, 'mpsw_victim');

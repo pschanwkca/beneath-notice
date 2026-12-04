@@ -32,20 +32,20 @@ function swingTryMouse() { const C = leader; if (!C || PRK.grab || !swingCan(C) 
 function swingCan(C) { return C && mine(C) && STATE === 'play' && !C.frozen && !(typeof GHOST !== 'undefined' && GHOST.on) && !C.climbing && !C.mantle && !C.carried && !C.on && !(C.tumble > 0) && !EMO.open && !POUCH.open; }
 // ---------- taking hold, letting go ----------
 function swingGrab(C, T) {
-  PRK.grab = { id: T.id, t: 0, w: 0, th: Math.atan2(T.pos.x - C.pos.x, T.pos.z - C.pos.z), phi: null }; C.grabbing = true; C.yaw = PRK.grab.th;
+  PRK.grab = { id: T.id, t: 0, w: 0, th: Math.atan2(T.pos.x - C.pos.x, T.pos.z - C.pos.z), phi: null }; C.grabbing = true; C.yaw = PRK.grab.th; T.heldBy = C.id; T.swTh = null;
   grabSet(T, C.id, true); SND.push(); impNote('grab', C.id, T.id); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) { }
 }
 function prankRelease(C) { swingRelease(C, false); }   // (let go gently: the jar, a wriggle, a fall)
 function swingRelease(C, fling) {
   const Gb = PRK.grab; if (!Gb) return; PRK.grab = null; PRK.mHold = PRK.tHold = false; swPathShow(false);
   if (C) { C.grabbing = false; C.swingLock = false; C.swW = 0; C.swTilt = 0; }
-  const V = chars[Gb.id]; if (!V) return;
+  const V = chars[Gb.id]; if (!V) return; if (V.heldBy === (C && C.id)) V.heldBy = null; if (!mine(V)) { V.swTilt = 0; V.swTh = null; }
   if (fling && Math.abs(Gb.w) > SW.THROW && C) { swingFling(C, V, Gb.w, Gb.th); return; }
   if (V.grabBy === (C && C.id)) grabSet(V, C.id, false); else if (NET.on && C) nsend({ t: 'grab', id: V.id, by: C.id, on: 0 });
 }
 function grabSet(T, by, on) { if (mine(T)) grabApply(T, on ? by : null); if (NET.on) nsend({ t: 'grab', id: T.id, by, on: on ? 1 : 0 }); }
 function grabApply(T, by) {
-  const was = T.grabBy; T.grabBy = by; T.grabT = 0; T.struggle = 0; T.swTh = null;
+  const was = T.grabBy; T.grabBy = by; T.heldBy = by; T.grabT = 0; T.struggle = 0; T.swTh = null;
   if (by && T === leader) toast(`${prkWho(chars[by])}捉住咗你！狂撳跳掣掙甩佢`, 2.4);
   if (!by) { T.swTilt = 0; if (was && T === leader) T.vel.y = Math.max(T.vel.y, 12); }
 }
@@ -63,7 +63,8 @@ function swingFling(C, V, w, th) {
   if (C === leader) toast(`揈咗${prkWho(V)}出去！`, 1.4);
 }
 function flingApplyAny(V, p, v, by) {
-  if (!mine(V)) { V.grabBy = null; V.swTilt = 0; return; }
+  V.heldBy = null; V.swTh = null;
+  if (!mine(V)) { V.grabBy = null; V.swTilt = 0; V.flSeen = { t: 0 }; return; }   // (someone else's player: their game flies them; we just tumble them on the way)
   V.grabBy = null; V.swTh = null; V.struggle = 0; V.pos.copy(p); V.climbing = false; V.mantle = null; V.on = null; V.hop = null; V.crouch = false;
   V.fling = { t: 0, by, x: p.x, z: p.z, roll: 0 };
   if (V === leader) { V.vel.copy(v); V.grounded = false; V.tumble = 1.6; toast(`${prkWho(chars[by])}揈咗你出去！`, 1.6); }
@@ -120,14 +121,33 @@ function grabberTick(C, dt) {
   if (spin) { C.state = 'swing'; C.spd = Math.abs(Gb.w); if (!Gb.snd || T - Gb.snd > Math.PI * 2 / Math.max(2, Math.abs(Gb.w))) { Gb.snd = T; SND.swish(); } }
   swPath(C, V, Gb);
 }
+// how far round, and how fast, as this machine sees it: the grabber's own game knows; anyone else spins
+// it on locally from the grabber's speed and eases it back to the angle the grabber last sent
+function swingSpin(V, Gc, dt) {
+  if (Gc === leader && PRK.grab && PRK.grab.id === V.id) return [PRK.grab.th, PRK.grab.w];
+  const w = Gc.state === 'swing' ? (Gc.swW || 0) : 0;
+  if (V.swTh == null) V.swTh = Gc.yaw; V.swTh += w * dt; V.swTh = angDamp(V.swTh, Gc.yaw + (Math.abs(w) > SW.SPIN ? w * .05 : 0), Math.abs(w) > SW.SPIN ? 3 : 12, dt);
+  return [V.swTh, w];
+}
+// players owned by another machine, held by someone: every screen swings them round itself
+// (their own game does the same, so everyone sees them lifted and tipped — not standing still)
+function heldShow(dt) {
+  for (const V of party) {
+    if (V.flSeen) { V.flSeen.t += dt; V.flRoll = V.flSeen.t * 11; if (V.flSeen.t > 1.1 || (V.flSeen.t > .25 && V.state !== 'tumble' && V.state !== 'air')) { V.flSeen = null; V.flRoll = 0; } }
+    if (mine(V) || !V.heldBy) continue; const Gc = chars[V.heldBy];
+    if (!Gc || V.frozen || V.jail || Gc.pos.distanceTo(V.pos) > 60) { V.heldBy = null; V.swTilt = 0; V.swTh = null; continue; }
+    const [th, w] = swingSpin(V, Gc, dt), lift = clamp((Math.abs(w) - 2) / 8, 0, 1), d = Gc.r + V.r + .6 + lift * V.h * .55;
+    const ax = Gc.pos.x + Math.sin(th) * d, az = Gc.pos.z + Math.cos(th) * d;
+    if (!solidAt(ax, Gc.pos.y + V.h * .5, az)) { V.pos.x = ax; V.pos.z = az; } else if (Math.abs(w) > SW.SPIN && Gc === leader && PRK.grab) { PRK.grab.w *= .35; SND.thud(.12); }   // (swung into a wall)
+    V.pos.y = Math.max(Gc.pos.y + lift * Gc.h * .55, supportAt(V.pos.x, V.pos.z, V.r * .5, Gc.pos.y + 1)[0]);
+    V.yaw = th + Math.PI; V.swTilt = lift * 1.25; if (lift > .1) V.state = 'air'; if (V.disp) V.disp.copy(V.pos);
+  }
+}
 // the one being swung (run by whoever owns them): round the grabber, lifted off their feet as it speeds up
 function grabVictimTick(V, dt) {
   const Gc = chars[V.grabBy]; V.grabT = (V.grabT || 0) + dt;
   if (!Gc || Gc.frozen || V.frozen || V.jail || V.grabT > GRAB_MAX + 2 || Gc.pos.distanceTo(V.pos) > 44) { grabApply(V, null); return; }
-  let th, w;
-  if (Gc === leader && PRK.grab && PRK.grab.id === V.id) { th = PRK.grab.th; w = PRK.grab.w; }   // (the grabber's on this machine)
-  else { w = Gc.state === 'swing' ? (Gc.swW || 0) : 0;   // (from the network: spin on locally, eased back to what the grabber says)
-    if (V.swTh == null) V.swTh = Gc.yaw; V.swTh += w * dt; V.swTh = angDamp(V.swTh, Gc.yaw + (Math.abs(w) > SW.SPIN ? w * .05 : 0), Math.abs(w) > SW.SPIN ? 3 : 12, dt); th = V.swTh; }
+  const [th, w] = swingSpin(V, Gc, dt);
   const lift = clamp((Math.abs(w) - 2) / 8, 0, 1), d = Gc.r + V.r + .6 + lift * V.h * .55;
   const ax = Gc.pos.x + Math.sin(th) * d, az = Gc.pos.z + Math.cos(th) * d, ay = Gc.pos.y + lift * Gc.h * .55;
   const k = 1 - Math.exp(-(Math.abs(w) > SW.SPIN ? 30 : 14) * dt), nx = lerp(V.pos.x, ax, k), nz = lerp(V.pos.z, az, k);

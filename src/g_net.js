@@ -231,6 +231,7 @@ function netInterp(dt) {
     if (C.id === 'mole') C.dig = n.st === 'dig'; if (C.id === 'tort') C.shell = n.st === 'shell';   // (now everyone can play them online: hidden underground, or in the shell, on every screen — the people looking for you see it too)
     if (C.disp) C.disp.copy(C.pos);
   }
+  heldShow(dt);   // (someone held by someone: every screen swings them round itself — e52_swing)
   if (NET.client) for (const r of resizables) if (r.net) {
     const q = r.net; const kk = 1 - Math.exp(-10 * dt); const moved = Math.abs(q[0] - r.cx) + Math.abs(q[1] - r.cz) + Math.abs(q[2] - r.y0) > .005;
     r.cx += (q[0] - r.cx) * kk; r.cz += (q[1] - r.cz) * kk; r.y0 += (q[2] - r.y0) * kk; r.target = q[3]; if (moved) applyResize(r);
@@ -357,7 +358,7 @@ function netMsg(d, from) {
     case 'freed': if (!NET.host) jarFreed(d); break;
     case 'ring': noiseRing(V3(...d.p)); if (d.v) { SND.clang(d.v); for (let i = 0; i < 16; i++) emit(V3(d.p[0], d.p[1] + 1, d.p[2]), V3(R(-30, 30), R(10, 40), R(-30, 30)), new THREE.Color(.5, .45, .4), R(.3, .8), R(.4, .9), 300, 1); } break;
     case 'fling': { const C = chars[d.id]; if (!C) break; if (NET.host && d.by) impNote('sw', d.by, d.id); flingApplyAny(C, V3(...d.p), V3(...d.v), d.by); } break;   // (thrown by someone else: whoever owns them flies them — e52_swing)
-    case 'grab': { const C = chars[d.id]; if (!C) break; if (NET.host) impNote(d.on ? 'grab' : 'ungrab', d.by, d.id);
+    case 'grab': { const C = chars[d.id]; if (!C) break; if (NET.host) impNote(d.on ? 'grab' : 'ungrab', d.by, d.id); C.heldBy = d.on ? d.by : null; if (!d.on) { C.swTilt = 0; C.swTh = null; }
       if (mine(C) && (d.on || C.grabBy === d.by)) grabApply(C, d.on ? d.by : null);
       if (!d.on && d.x && PRK.grab && PRK.grab.id === d.id && leader.id === d.by) { PRK.grab = null; leader.grabbing = false; leader.swingLock = false; leader.swTilt = 0; swPathShow(false); toast(`${prkWho(C)}掙甩咗`, 1.6); } } break;
     case 'rev': netApplyRevive(d); break;

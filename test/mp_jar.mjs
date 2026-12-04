@@ -51,7 +51,7 @@ const away = () => ev(A, () => { for (const C of window.__bn.party) if (!window.
 // the crew grabs the impostor at the jar's mouth
 const yaw = jar[3] + Math.PI / 2;   // (facing along the jar, towards its mouth's outside: doesn't matter much)
 await tp(Cr, jar[0] + Math.cos(jar[3]) * 6, jar[1] + .6, jar[2] - Math.sin(jar[3]) * 6, 0); await tp(I, jar[0] + Math.cos(jar[3]) * 6, jar[1] + .6, jar[2] - Math.sin(jar[3]) * 6 + 5); await away(); await wait(1200);
-await tp(Cr, jar[0] + Math.cos(jar[3]) * 6, jar[1] + .6, jar[2] - Math.sin(jar[3]) * 6, 0); await tp(I, jar[0] + Math.cos(jar[3]) * 6, jar[1] + .6, jar[2] - Math.sin(jar[3]) * 6 + 5); await wait(600);
+await tp(Cr, jar[0] + Math.cos(jar[3]) * 6, jar[1] + .6, jar[2] - Math.sin(jar[3]) * 6, 0); await tp(I, jar[0] + Math.cos(jar[3]) * 6, jar[1] + .6, jar[2] - Math.sin(jar[3]) * 6 + 5); await away(); await wait(600); await away();
 log('Cr sees', await ev(Cr, () => { const t = window.__bn.swingTarget(window.__bn.leader); return t && t.id; }));
 await ev(Cr, () => { const b = window.__bn; b.swingGrab(b.leader, b.swingTarget(b.leader)); }); await wait(800);
 log('grabbed', [await ev(I, () => window.__bn.leader.grabBy), await ev(Cr, () => [!!window.__bn.PRK.grab, document.getElementById('hint').textContent])]);
@@ -67,7 +67,7 @@ await wait(4500); for (const p of [A, B]) await ev(p, () => document.getElementB
 [I, Cr] = await pick(); log('round 2 impostor', sA.me ? 'A (host)' : 'B (client)');
 // the impostor locks up an innocent: 冤枉, the lids jam; then lets them out
 await Cr.bringToFront(); await tp(I, jar[0] + Math.cos(jar[3]) * 6, jar[1] + .6, jar[2] - Math.sin(jar[3]) * 6, 0); await tp(Cr, jar[0] + Math.cos(jar[3]) * 6, jar[1] + .6, jar[2] - Math.sin(jar[3]) * 6 + 5); await away(); await wait(1500); await tp(I, jar[0] + Math.cos(jar[3]) * 6, jar[1] + .6, jar[2] - Math.sin(jar[3]) * 6, 0);
-log('I sees', await until(I, () => !!window.__bn.swingTarget(window.__bn.leader), 8000), await ev(I, () => { const b = window.__bn, L = b.leader; const t = b.swingTarget(L); return [t && t.id, L.id, [L.pos.x, L.pos.y, L.pos.z].map(Math.round), +L.yaw.toFixed(2), b.party.map(c => [c.id, [c.pos.x, c.pos.y, c.pos.z].map(Math.round), !!c.grabBy, !!c.jail, c.root.visible, !!c.frozen])]; }));
+log('I sees', [await until(I, () => !!window.__bn.swingTarget(window.__bn.leader), 8000), await ev(I, () => { const b = window.__bn, L = b.leader; const t = b.swingTarget(L); return [t && t.id, L.id, [L.pos.x, L.pos.y, L.pos.z].map(Math.round), +L.yaw.toFixed(2), b.party.map(c => [c.id, [c.pos.x, c.pos.y, c.pos.z].map(Math.round), !!c.grabBy, !!c.jail, c.root.visible, !!c.frozen])]; })]);
 await ev(I, () => { const b = window.__bn; b.swingGrab(b.leader, b.swingTarget(b.leader)); }); await wait(900);
 log('I holds', await ev(I, () => { const b = window.__bn, L = b.leader; return [b.PRK.grab && b.PRK.grab.id, L.climbing, L.tumble, L.state, b.state]; }));
 await ev(I, () => { const b = window.__bn; b.jarInput(b.leader); }); await wait(1500);
