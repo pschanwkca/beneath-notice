@@ -209,7 +209,7 @@ function netWatch() {
 }
 function netSendChars() {
   const c = [];
-  for (const C of party) if (C.owner === NET.me) c.push([C.id, +C.pos.x.toFixed(2), +C.pos.y.toFixed(2), +C.pos.z.toFixed(2), +C.yaw.toFixed(3), C.state, +(C.spd || 0).toFixed(1), (C.crouch ? 1 : 0) | (C.climbing ? 2 : 0) | (C.gliding ? 4 : 0) | (C.shoveT > 0 ? 8 : 0) | (C.pushing ? 16 : 0) | (C.grabbing ? 32 : 0), Math.round(C.stamina), C.stamMax || 100, +(C.camo || 0).toFixed(2), C.on || '']);
+  for (const C of party) if (C.owner === NET.me) c.push([C.id, +C.pos.x.toFixed(2), +C.pos.y.toFixed(2), +C.pos.z.toFixed(2), +C.yaw.toFixed(3), C.state, +(C.spd || 0).toFixed(1), (C.crouch ? 1 : 0) | (C.climbing ? 2 : 0) | (C.gliding ? 4 : 0) | (C.shoveT > 0 ? 8 : 0) | (C.pushing ? 16 : 0) | (C.grabbing ? 32 : 0) | ((C.swW || 0) < 0 ? 64 : 0), Math.round(C.stamina), C.stamMax || 100, +(C.camo || 0).toFixed(2), C.on || '']);
   if (c.length) nsend({ t: 'p', lv: LEVEL, c });
 }
 function netRecvChars(d, from) {
@@ -227,7 +227,7 @@ function netInterp(dt) {
     const dx = tx - C.pos.x, dy = ty - C.pos.y, dz = tz - C.pos.z;
     if (dx * dx + dy * dy + dz * dz > 900) C.pos.set(tx, ty, tz); else { C.pos.x += dx * k; C.pos.y += dy * k; C.pos.z += dz * k; }
     C.yaw = angDamp(C.yaw, n.yaw, 14, dt); if (!C.frozen) C.state = n.st; C.spd = n.spd;
-    C.crouch = !!(n.fl & 1); C.gliding = !!(n.fl & 4); if ((n.fl & 8) && !(C.shoveT > 0)) C.shoveT = .38; C.pushing = !!(n.fl & 16); C.grabbing = !!(n.fl & 32);
+    C.crouch = !!(n.fl & 1); C.gliding = !!(n.fl & 4); if ((n.fl & 8) && !(C.shoveT > 0)) C.shoveT = .38; C.pushing = !!(n.fl & 16); C.grabbing = !!(n.fl & 32); C.swW = n.st === 'swing' ? (n.fl & 64 ? -1 : 1) * (n.spd || 0) : 0;
     if (C.id === 'mole') C.dig = n.st === 'dig'; if (C.id === 'tort') C.shell = n.st === 'shell';   // (now everyone can play them online: hidden underground, or in the shell, on every screen — the people looking for you see it too)
     if (C.disp) C.disp.copy(C.pos);
   }
@@ -356,13 +356,10 @@ function netMsg(d, from) {
     case 'jailR': if (!NET.host) jarApply(d); break;
     case 'freed': if (!NET.host) jarFreed(d); break;
     case 'ring': noiseRing(V3(...d.p)); if (d.v) { SND.clang(d.v); for (let i = 0; i < 16; i++) emit(V3(d.p[0], d.p[1] + 1, d.p[2]), V3(R(-30, 30), R(10, 40), R(-30, 30)), new THREE.Color(.5, .45, .4), R(.3, .8), R(.4, .9), 300, 1); } break;
-    case 'knock': { const C = chars[d.id]; if (!C) break; if (d.fx) prankFx(C, d.fx); if (NET.host && d.by) impNote(d.fx === 'hit' ? 'hit' : 'sh', d.by, d.id); if (d.th) prankDrop(d.th);   // (anyone shoved, hit, stepped on — whoever owns them applies it)
-      if (mine(C)) prankApply(C, V3(d.x, C.pos.y, d.z), NET.my === d.id ? d.m : null, d.pw || 1); } break;
+    case 'fling': { const C = chars[d.id]; if (!C) break; if (NET.host && d.by) impNote('sw', d.by, d.id); flingApplyAny(C, V3(...d.p), V3(...d.v), d.by); } break;   // (thrown by someone else: whoever owns them flies them — e52_swing)
     case 'grab': { const C = chars[d.id]; if (!C) break; if (NET.host) impNote(d.on ? 'grab' : 'ungrab', d.by, d.id);
       if (mine(C) && (d.on || C.grabBy === d.by)) grabApply(C, d.on ? d.by : null);
-      if (!d.on && d.x && PRK.grab && PRK.grab.id === d.id && leader.id === d.by) { PRK.grab = null; leader.grabbing = false; toast(`${prkWho(C)}掙甩咗`, 1.6); } } break;
-    case 'thr': prankLaunch(V3(...d.a), V3(...d.b), d.d, d.k, d.id, d.by, false); break;
-    case 'yell': { const C = chars[d.id]; prankYellFx(C, d.w); if (NET.host) impNote('yell', d.id); if (NET.host && C) noise(V3(C.pos.x, C.pos.y + 1, C.pos.z), 1.3); } break;
+      if (!d.on && d.x && PRK.grab && PRK.grab.id === d.id && leader.id === d.by) { PRK.grab = null; leader.grabbing = false; leader.swingLock = false; leader.swTilt = 0; swPathShow(false); toast(`${prkWho(C)}掙甩咗`, 1.6); } } break;
     case 'rev': netApplyRevive(d); break;
     case 'pull': { const C = chars[d.id]; if (C && mine(C) && !C.frozen) startPull(C, V3(...d.hang), V3(...d.to)); break; }
     case 'stam': { const C = chars[d.id]; if (C && mine(C)) { C.stamMax = d.max; C.stamina = Math.min(C.stamMax, C.stamina + (d.st || 0)); refreshPartyHUD(); } break; }

@@ -91,7 +91,7 @@ function jarHint(L) {
   const V = PRK.grab && chars[PRK.grab.id], key = TOUCH ? '按「用」' : '<kbd>E</kbd>';
   if (V && !J.occ && NET.slots[V.id]) return JAR.cd > T ? `樽蓋卡住咗——${Math.ceil(JAR.cd - T)} 秒後先用得` : `${key} 閂蓋：將${prkWho(V)}關入玻璃樽，揭佢係咪內鬼`;
   if (J.occ && !J.imp) return `${key} 打開樽蓋放${prkWho(chars[J.occ])}出嚟`;
-  if (!J.occ && !V) return `玻璃樽：${TOUCH ? '按住「惡搞」' : '按住 <kbd>Z</kbd>'} 捉住你懷疑嘅人，拖到樽口再 ${key} 閂蓋`;
+  if (!J.occ && !V) return `玻璃樽：${TOUCH ? '按住「捉人」' : '按住 <kbd>Z</kbd>'} 捉住你懷疑嘅人，拖到樽口再 ${key} 閂蓋`;
   return '';
 }
 // ---------- the host decides ----------

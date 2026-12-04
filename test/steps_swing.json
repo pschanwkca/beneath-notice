@@ -1,0 +1,41 @@
+[
+ {
+  "eval": "(async()=>{ const b=window.__bn; window.__NODET=true; document.getElementById('chaps').hidden=true; await b.startChapter2(); for(let i=0;i<160 && b.state!=='play';i++) await new Promise(r=>setTimeout(r,250)); b.step(10); const L=b.leader, S=b.party.find(c=>c!==L && c.id!=='cham'); const put=(C,x,z,y)=>{ C.pos.set(x,0,z); C.vel.set(0,0,0); C.queue=[]; if(C.disp) C.disp.copy(C.pos); if(y!==undefined) C.yaw=y; }; put(L,-40,40,0); b.step(4); put(L,-40,40,0); put(S,-40,45,Math.PI); b.party.filter(c=>c!==L&&c!==S).forEach((c,i)=>put(c,-55+i*30,22)); b.cam.yaw=Math.PI; b.cam.pitch=.3; b.step(1); window.__T={L,S,put}; return [b.LEVEL, L.id, S.id, !!b.swingTarget(L) && b.swingTarget(L).id, b.party.map(c=>[c.id, Math.round(c.pos.x), Math.round(c.pos.z), c.root.visible])]; })()"
+ },
+ {
+  "eval": "(()=>{ const b=window.__bn, {L,S}=window.__T; b.keys.KeyZ=true; b.step(2); const g=b.PRK.grab; return ['grab', g&&g.id, S.grabBy, L.grabbing]; })()"
+ },
+ {
+  "eval": "(()=>{ const b=window.__bn, {L,S}=window.__T; const seq=[['KeyW'],['KeyW','KeyD'],['KeyD'],['KeyD','KeyS'],['KeyS'],['KeyS','KeyA'],['KeyA'],['KeyA','KeyW']]; const ws=[]; for(let c=0;c<4;c++){ for(const k of seq){ for(const q of ['KeyW','KeyA','KeyS','KeyD']) b.keys[q]=k.includes(q); b.step(3); } ws.push(+b.PRK.grab.w.toFixed(2)); } for(const q of ['KeyW','KeyA','KeyS','KeyD']) b.keys[q]=false; const p0=[L.pos.x,L.pos.z].map(v=>+v.toFixed(1)); const sq=[S.pos.x-L.pos.x, S.pos.y-L.pos.y, S.pos.z-L.pos.z].map(v=>+v.toFixed(1)); return ['spin up', ws, 'grabber at', p0, 'sq offset', sq, 'tilt', +(S.swTilt||0).toFixed(2), L.state]; })()"
+ },
+ {
+  "eval": "(()=>{ window.__CAMO={p:[-40+24,8,40-10], t:[-40,3.5,40]}; return 1; })()"
+ },
+ {
+  "frame": 1
+ },
+ {
+  "frame": 1
+ },
+ {
+  "shot": "sw_side"
+ },
+ {
+  "eval": "(()=>{ const b=window.__bn; const w0=b.PRK.grab.w; b.step(30); const w1=b.PRK.grab.w; b.step(30); const w2=b.PRK.grab.w; window.__CAMO={p:[-40+22,14,40+22], t:[-40,3,40]}; return ['coast (momentum)', +w0.toFixed(2), +w1.toFixed(2), +w2.toFixed(2)]; })()"
+ },
+ {
+  "frame": 1
+ },
+ {
+  "frame": 1
+ },
+ {
+  "shot": "sw_spin"
+ },
+ {
+  "eval": "(()=>{ const b=window.__bn, {L,S}=window.__T; window.__CAMO=null; const seq=[['KeyW'],['KeyW','KeyD'],['KeyD'],['KeyD','KeyS'],['KeyS'],['KeyS','KeyA'],['KeyA'],['KeyA','KeyW']]; for(let c=0;c<3;c++) for(const k of seq){ for(const q of ['KeyW','KeyA','KeyS','KeyD']) b.keys[q]=k.includes(q); b.step(3); } for(const q of ['KeyW','KeyA','KeyS','KeyD']) b.keys[q]=false; const w=b.PRK.grab.w, x0=S.pos.x, z0=S.pos.z; b.keys.KeyZ=false; b.step(1); const fl=!!S.kb && S.kb.fly, vy=S.kb&&S.kb.vy, vh=S.kb&&Math.hypot(S.kb.vx,S.kb.vz); let n=0; for(;n<200 && (S.kb||S.fling);n++) b.step(1); return ['fling at w', +w.toFixed(2), 'fly', fl, 'v', [Math.round(vh||0), Math.round(vy||0)], 'landed after', n, 'distance', +Math.hypot(S.pos.x-x0,S.pos.z-z0).toFixed(1), 'pos', [S.pos.x,S.pos.y,S.pos.z].map(v=>Math.round(v)), 'grab now', b.PRK.grab]; })()"
+ },
+ {
+  "eval": "(()=>{ const b=window.__bn, {L,S,put}=window.__T; put(L,-40,40,0); put(S,-40,45,Math.PI); b.step(2); b.keys.KeyZ=true; b.step(2); b.keys.KeyW=true; b.step(40); b.keys.KeyW=false; const d=[L.pos.x+40, L.pos.z-40].map(v=>+v.toFixed(1)); const sd=+Math.hypot(S.pos.x-L.pos.x,S.pos.z-L.pos.z).toFixed(1); b.keys.KeyZ=false; b.step(2); return ['walk holding', d, 'sq dist', sd, 'released', !b.PRK.grab, S.grabBy]; })()"
+ }
+]

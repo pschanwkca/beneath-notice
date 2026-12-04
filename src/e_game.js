@@ -75,8 +75,8 @@ canvas.addEventListener('mousedown', e => {
   if (!dragMode) { requestLock(); return; }
   mbtn = e.button; dragDist = 0;
 });
-addEventListener('mouseup', e => { if (e.button === 0) keys.Mouse0 = false; if (e.button === 2) keys.Mouse2 = false; if (dragMode && mbtn >= 0 && dragDist < 6 && STATE === 'play') { primaryDown(mbtn); keys.Mouse0 = false; } mbtn = -1; });
-function primaryDown(btn) { const L = leader; if (!L) return; if (btn === 0 && looseHeld(L)) { useHeld(L); return; } if (L.id === 'bear') { if (btn === 0) { keys.Mouse0 = true; bearShove(); } else if (btn === 2) keys.Mouse2 = true; return; } if (L.id === 'cham') { if (btn === 0) chamTongue(); return; } if (L.id === 'sq') { if (btn === 0) sqCarry(); else if (btn === 2) sqScout(); return; } if (L.id === 'hog') { if (btn === 0) hogRoll(); return; } if (L.id === 'coon') { if (btn === 0) coonThrow(); return; } if (L.id === 'rab' || L.id === 'frog') { if (btn === 0) { if (!POUCH.open) keys.Mouse0 = true; } else if (btn === 2 && L.id === 'frog') frogSwitch(); else if (btn === 2) pouchDown(); return; } if (L.id === 'bat') { if (btn === 0) batPing(); return; } if (L.id === 'tort') { if (btn === 0) tortShell(); return; } if (L.id === 'mole') { if (btn === 0) moleDig(); return; } fireGun(btn === 0); }
+addEventListener('mouseup', e => { if (e.button === 0) keys.Mouse0 = false; if (e.button === 2) { keys.Mouse2 = false; PRK.mHold = false; } if (dragMode && mbtn >= 0 && dragDist < 6 && STATE === 'play') { primaryDown(mbtn); keys.Mouse0 = false; } mbtn = -1; });
+function primaryDown(btn) { const L = leader; if (!L) return; if (btn === 2 && swingTryMouse()) return; if (btn === 0 && looseHeld(L)) { useHeld(L); return; } if (L.id === 'bear') { if (btn === 0) { keys.Mouse0 = true; bearShove(); } else if (btn === 2) keys.Mouse2 = true; return; } if (L.id === 'cham') { if (btn === 0) chamTongue(); return; } if (L.id === 'sq') { if (btn === 0) sqCarry(); else if (btn === 2) sqScout(); return; } if (L.id === 'hog') { if (btn === 0) hogRoll(); return; } if (L.id === 'coon') { if (btn === 0) coonThrow(); return; } if (L.id === 'rab' || L.id === 'frog') { if (btn === 0) { if (!POUCH.open) keys.Mouse0 = true; } else if (btn === 2 && L.id === 'frog') frogSwitch(); else if (btn === 2) pouchDown(); return; } if (L.id === 'bat') { if (btn === 0) batPing(); return; } if (L.id === 'tort') { if (btn === 0) tortShell(); return; } if (L.id === 'mole') { if (btn === 0) moleDig(); return; } fireGun(btn === 0); }
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('wheel', e => { cam.dist = clamp(cam.dist + e.deltaY * .012, 8, 42); }, { passive: true });
 
@@ -198,7 +198,7 @@ function updLeader(C, dt) {
   const ctl = STATE === 'play' && !(C.tumble > 0) && !PAUSED;
   // the bottom of a tower can still walk, carrying everyone on top (slower; no jumping or climbing)
   const base = isBase(C); C.stackN = base ? towerSize(C) - 1 : 0; C.colH = base ? towerH(C) : 0;
-  const mv = ctl ? readMove() : { x: 0, y: 0, m: 0, run: false }; const inX = mv.x, inY = mv.y;
+  const mv = ctl && !C.swingLock ? readMove() : { x: 0, y: 0, m: 0, run: false }; const inX = mv.x, inY = mv.y;   // (spinning someone round: the stick turns the spin — e52_swing)
   const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
   let wx = fx * inY + rx * inX, wz = fz * inY + rz * inX; const wl = Math.hypot(wx, wz); if (wl > 0) { wx /= wl; wz /= wl; }
   if (ctl && pressed.KeyC) { if (C.crouch && ceilAt(C.pos.x, C.pos.z, C.pos.y + .1)[0] < C.pos.y + C.h) toast('上面太矮，企唔起身'); else { C.crouch = !C.crouch; C.autoCrouch = false; } }
@@ -333,7 +333,7 @@ function pushTrail(L) {
 function pathLen(F, L) { let s = 0, px = F.pos.x, py = F.pos.y, pz = F.pos.z; for (const q of F.queue) { s += Math.hypot(q.x - px, q.y - py, q.z - pz); px = q.x; py = q.y; pz = q.z; } return s + Math.hypot(L.pos.x - px, L.pos.y - py, L.pos.z - pz); }
 function updFollower(F, L, dt) {
   if (F.kb) { folKbTick(F, dt); return; }   // (shoved, hit, or made to jump — e52_prank)
-  if (F.grabBy) { grabVictimTick(F, dt); F.state = 'idle'; F.spd = 0; return; } if (F.jail) { jailTick(F, dt); return; }
+  if (F.grabBy) { grabVictimTick(F, dt); F.spd = 0; return; } if (F.jail) { jailTick(F, dt); return; }
   if (F.dig) molePop(F, true);
   if (F.shell || F.roost) { F.spd = 0; F.state = F.shell ? 'shell' : 'roost'; F.disp && F.disp.copy(F.pos); return; }
   let Lp = pathLen(F, L);
@@ -415,7 +415,7 @@ function updCam(dt) {
   if (EMO.open) { EMO.dx += mouseDX; EMO.dy += mouseDY; mouseDX = mouseDY = 0; }
   if (POUCH.open) { POUCH.dx += mouseDX; POUCH.dy += mouseDY; mouseDX = mouseDY = 0; }
   if (STATE === 'play' && !PAUSED) { cam.yaw -= mouseDX * .0024 * SET.sens; cam.pitch = clamp(cam.pitch + mouseDY * .0022 * SET.sens * (SET.inv ? -1 : 1), -1.4, 1.35); }
-  mouseDX = mouseDY = 0;
+  mouseDX = mouseDY = 0; swingCam(dt);   // (held by someone: you look at them)
   const L = watchTarget() || ghostCamTarget() || leader; const ty = L.pos.y + L.h * (L.crouch ? .62 : .8);
   cam.tgt.x = damp(cam.tgt.x, L.pos.x, 16, dt); cam.tgt.y = damp(cam.tgt.y, ty, 10, dt); cam.tgt.z = damp(cam.tgt.z, L.pos.z, 16, dt);
   const d = cam.dist * (L.climbing ? 1.18 : 1) * (L.on || isBase(L) ? 1.3 : 1) * (L.id === '_ghost' ? 1.5 : 1);
@@ -717,10 +717,10 @@ function updHUD(dt) {
 
 // ---------- animation ----------
 function animChar(C, dt) {
-  if (C.frozen) { C.root.position.copy(C.pos); C.root.rotation.set(C.toyTilt || 0, C.yaw, C.toyRoll || 0); return; }
+  if (C.frozen) { C.root.position.copy(C.pos); C.root.rotation.order = 'XYZ'; C.root.rotation.set(C.toyTilt || 0, C.yaw, C.toyRoll || 0); return; }
   if (C !== leader && C.tumble > 0) C.tumble = Math.max(0, C.tumble - dt);
   C.t += dt; const k = C.k, b = C.body, st = C.state, spd = C.spd || 0;
-  C.root.position.copy(C !== leader && C.disp && party.includes(C) ? C.disp : C.pos); C.root.rotation.set(0, C.yaw, 0);
+  C.root.position.copy(C !== leader && C.disp && party.includes(C) ? C.disp : C.pos); C.root.rotation.order = 'YXZ'; C.root.rotation.set((C.swTilt || 0) + (C.flRoll || 0), C.yaw, 0);   // (swung round: lifted and tipped outward; flung: head over heels)
   let legA = 0, armA = 0, bob = 0, lean = 0, roll = 0, armZ = 0, legZ = 0, armX = 0, legT = 0, armAlt = 0;
   if (st === 'walk' || st === 'sneak' || st === 'stackwalk') {
     const prev = C.phase; C.phase += dt * spd / (.95 * k) * 1.25; const s = Math.sin(C.phase); const a = clamp(spd / 13, .35, 1);
@@ -839,13 +839,13 @@ function update(dt) {
     if (!NET.on && !EMO.open && !POUCH.open) for (let i = 0; i < party.length; i++) if (pressed['Digit' + (i + 1)]) switchTo(party[i]);
     if (!NET.on) if (pressed.Tab) { const act = party.filter(C => !C.frozen); if (act.length > 1) switchTo(act[(act.indexOf(leader) + 1) % act.length]); }
     if (pressed.KeyR) useProto();
-    prankInput();   // (Z shove · X throw · B shout — e52_prank)
+    swingInput(dt);   // (hold Z / right mouse / 捉人: grab, spin round, let go — e52_swing)
     if (!NET.on) for (const C of party) if (pressed['sw_' + C.id]) switchTo(C);
     if (pressed.KeyC || pressed.Tab) setTimeout(refreshPartyHUD, 30);
     if (pressed.KeyH) { hudOn = !hudOn; $('hud').classList.toggle('off', !hudOn); }
     if (pressed.KeyF && !GHOST.on) stackPress(); crewInput(leader, !leader.frozen && mine(leader));
     const lockL = !mine(leader) || leader.frozen || !!leader.on || !!leader.hop || leader.pullT > 0 || !!leader.ptw;
-    if (!lockL) { const sub = dt > 1 / 30 ? 2 : 1; for (let s = 0; s < sub; s++) updLeader(leader, dt / sub); bearDrag(dt); if (leader.grabBy) grabVictimTick(leader, dt); if (leader.jail) jailTick(leader, dt); }
+    if (!lockL) { const sub = dt > 1 / 30 ? 2 : 1; for (let s = 0; s < sub; s++) updLeader(leader, dt / sub); bearDrag(dt); if (leader.grabBy) grabVictimTick(leader, dt); if (leader.jail) jailTick(leader, dt); } swingPost();
     updHops(dt); stackInput(); stackSolve(dt);
     if (!lockL) pushTrail(leader); for (const F of party) if (F !== leader && !F.on && !F.hop && !F.drop && !F.frozen && !F.carried && !F.ptw && mine(F) && !isBase(F)) updFollower(F, leader, dt);
     updCarry(dt); updTongueAim(); updVentFx(dt);
@@ -970,7 +970,7 @@ function setupTouch() {
   hold('tbStack', () => { pressed.KeyF = true; });
   hold('tbProto', () => { pressed.KeyR = true; });
   hold('tbImp', () => { pressed.ImpQ = true; });
-  hold('tbPrank', () => { PRK.tdown = T; PRK.tYell = false; }, () => { if (PRK.tdown && !PRK.tYell) pressed.PrankTap = true; PRK.tdown = 0; if (PRK.tGrab) { PRK.tGrab = false; PRK.tRel = true; } });
+  hold('tbGrab', () => { PRK.tHold = true; }, () => { PRK.tHold = false; });
   hold('tbUse', () => { pressed.KeyE = true; });
   hold('tbAct', () => { if (looseHeld(leader)) { useHeld(leader); return; } const id = leader.id; if (id === 'cham') chamTongue(); else if (id === 'sq') sqCarry(); else if (id === 'hog') hogRoll(); else if (id === 'coon') coonThrow(); else if (id === 'rab' || id === 'frog') keys.Mouse0 = true; else if (id === 'bat') batPing(); else if (id === 'tort') tortShell(); else if (id === 'mole') moleDig(); }, () => { keys.Mouse0 = false; });
   hold('tbScout', () => { if (leader.id === 'frog') frogSwitch(); else sqScout(); });

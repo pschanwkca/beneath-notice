@@ -1,4 +1,4 @@
-// Online: 惡搞 — shove another player, hit one with a thrown pea, shout (the host's Mom hears it), shove a computer teammate from either side.
+// Online: 捉人迴旋揈 — A grabs B, spins them round (B watches A), lets go: B flies on B's own game.
 import { chromium, devices } from '/opt/npm-tools/node_modules/playwright/index.mjs';
 import fs from 'fs'; import path from 'path';
 const root = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
@@ -40,28 +40,41 @@ await wait(1500); await ev(B, () => { document.getElementById('resume').click();
 
 const tp = (p, x, y, z, yaw) => ev(p, ([x, y, z, yaw]) => { const L = window.__bn.leader; L.pos.set(x, y, z); L.vel.set(0, 0, 0); L.climbing = false; L.mantle = null; if (yaw !== undefined) L.yaw = yaw; }, [x, y, z, yaw]);
 const aId = await ev(A, () => window.__bn.leader.id), bId = await ev(B, () => window.__bn.leader.id);
-// A shoves B
+
 const away = () => ev(A, () => { for (const C of window.__bn.party) if (!window.__bn.NET.slots[C.id]) { C.pos.set(-60, 0.6, -120); C.queue = []; } });
-await tp(B, 100, 0.6, 5); await tp(A, 100, 0.6, 0, 0); await away(); await wait(1200); await tp(A, 100, 0.6, 0, 0); await away(); await wait(300);
-log('A sees B in front', await ev(A, () => { const t = window.__bn.prankTarget(window.__bn.leader); return t && t.id; }));
-await ev(A, () => window.__bn.prankShove(window.__bn.leader)); await wait(400);
-log('B shoved', [await ev(B, () => [+(window.__bn.leader.tumble || 0).toFixed(2), document.getElementById('toast').textContent])]);
-await wait(1500);
-// B throws a pea at A
-await tp(A, 100, 0.6, 40); await tp(B, 100, 0.6, 0, 0); await wait(1200); await tp(A, 100, 0.6, 40);
-await ev(B, id => { const b = window.__bn, A = b.chars[id], L = b.leader; b.prankLaunch(new b.THREE.Vector3(L.pos.x, L.pos.y + 4, L.pos.z + 2), new b.THREE.Vector3(A.pos.x, A.pos.y + 2, A.pos.z), .45, 0, 'tst1', L.id, true); }, aId);
-await B.bringToFront(); log('A hit', await until(A, () => window.__bn.leader.tumble > 0, 12000), await ev(A, () => document.getElementById('toast').textContent));
-await wait(1500);
-// B shouts: A sees the bubble; A's Mom (the host's) hears it
-const km0 = await ev(A, () => window.__bn.KM.mode);
-await ev(B, () => { window.__bn.PRK.cd.yell = 0; window.__bn.prankYell(window.__bn.leader); }); await wait(800);
-log('shout', [await ev(A, id => window.__bn.PRK.yb[id] && window.__bn.PRK.yb[id].x, bId), km0, await ev(A, () => [window.__bn.KM.mode, +window.__bn.HB.sus.toFixed(2)])]);
-// a computer teammate shoved by the client (the host owns it)
+await tp(B, 100, 0.6, 5); await tp(A, 100, 0.6, 0, 0); await away(); await wait(1200); await tp(B, 100, 0.6, 5); await tp(A, 100, 0.6, 0, 0); await away(); await wait(300);
+await A.bringToFront();
+log('A sees B', await ev(A, () => { const t = window.__bn.swingTarget(window.__bn.leader); return t && t.id; }));
+await ev(A, () => { window.__bn.keys.KeyZ = true; }); await wait(300);
+log('grabbed', [await ev(A, () => window.__bn.PRK.grab && window.__bn.PRK.grab.id), await until(B, () => !!window.__bn.leader.grabBy, 5000)]);
+const seq = [['KeyW'], ['KeyW', 'KeyD'], ['KeyD'], ['KeyD', 'KeyS'], ['KeyS'], ['KeyS', 'KeyA'], ['KeyA'], ['KeyA', 'KeyW']];
+for (let c = 0; c < 5; c++) for (const k of seq) { await ev(A, k => { for (const q of ['KeyW', 'KeyA', 'KeyS', 'KeyD']) window.__bn.keys[q] = k.includes(q); }, k); await wait(55); }
+await ev(A, () => { for (const q of ['KeyW', 'KeyA', 'KeyS', 'KeyD']) window.__bn.keys[q] = false; });
+log('A spin', await ev(A, () => [+window.__bn.PRK.grab.w.toFixed(2), window.__bn.leader.state]));
+await B.bringToFront(); await wait(600);
+log('B view', await ev(B, aid => { const b = window.__bn, L = b.leader, Ac = b.chars[aid]; const want = Math.atan2(L.pos.x - Ac.pos.x, L.pos.z - Ac.pos.z); let d = want - b.cam.yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return { grabBy: L.grabBy, lift: +(L.pos.y - Ac.pos.y).toFixed(1), tilt: +(L.swTilt || 0).toFixed(2), camOff: +d.toFixed(2), AswW: +(Ac.swW || 0).toFixed(1), Astate: Ac.state }; }, 'dad'));
+await shot(B, 'mpsw_victim');
+await A.bringToFront(); await wait(200);
+await ev(A, () => { const b = window.__bn; for (let c = 0; c < 1; c++); });
+for (const k of seq) { await ev(A, k => { for (const q of ['KeyW', 'KeyA', 'KeyS', 'KeyD']) window.__bn.keys[q] = k.includes(q); }, k); await wait(55); }
+await ev(A, () => { for (const q of ['KeyW', 'KeyA', 'KeyS', 'KeyD']) window.__bn.keys[q] = false; });
+await shot(A, 'mpsw_grabber');
+const b0 = await ev(B, () => [window.__bn.leader.pos.x, window.__bn.leader.pos.z]);
+log('release at w', await ev(A, () => { const w = window.__bn.PRK.grab ? +window.__bn.PRK.grab.w.toFixed(2) : null; window.__bn.keys.KeyZ = false; return w; }));
+await B.bringToFront();
+log('B flew', [await until(B, () => !!window.__bn.leader.fling, 4000), await until(B, () => !window.__bn.leader.fling, 8000), await ev(B, b0 => { const L = window.__bn.leader; return [+Math.hypot(L.pos.x - b0[0], L.pos.z - b0[1]).toFixed(1), L.grabBy, document.getElementById('toast').textContent]; }, b0)]);
+log('A free', await ev(A, () => [window.__bn.PRK.grab, window.__bn.leader.grabbing, window.__bn.leader.swingLock]));
+// a computer teammate, swung by the client (the host owns it)
 const ai = await ev(A, () => window.__bn.party.find(c => !window.__bn.NET.slots[c.id]).id);
-await ev(A, id => { const C = window.__bn.chars[id]; C.pos.set(160, 0.6, 85); C.queue = []; }, ai); await tp(B, 160, 0.6, 80, 0); await wait(1200);
-await ev(A, id => { const C = window.__bn.chars[id]; C.pos.set(160, 0.6, 85); C.queue = []; }, ai); await tp(B, 160, 0.6, 80, 0); await wait(600);
-log('B sees the AI in front', await ev(B, () => { const t = window.__bn.prankTarget(window.__bn.leader); return t && t.id; }), ai);
-await ev(B, () => window.__bn.prankShove(window.__bn.leader)); await wait(300);
-log('AI stumbles on host', await ev(A, id => [!!window.__bn.chars[id].kb, window.__bn.chars[id].state], ai));
-log('errors', logs.filter(l => /PAGEERROR/.test(l)).slice(0, 6));
+await tp(B, 140, 0.6, 0, 0); await ev(A, ([id]) => { const C = window.__bn.chars[id]; C.pos.set(140, 0.6, 5); C.queue = []; }, [ai]); await wait(900); await tp(B, 140, 0.6, 0, 0); await ev(A, ([id]) => { const C = window.__bn.chars[id]; C.pos.set(140, 0.6, 5); C.queue = []; }, [ai]); await wait(400);
+await B.bringToFront(); for (let k = 0; k < 3; k++) { await tp(B, 140, 0.6, 0, 0); await ev(A, ([id]) => { const C = window.__bn.chars[id]; C.pos.set(140, 0.6, 5); C.queue = []; }, [ai]); if (await until(B, () => !!window.__bn.swingTarget(window.__bn.leader), 2500)) break; }
+log('B sees AI', await ev(B, () => { const t = window.__bn.swingTarget(window.__bn.leader); return t && t.id; }));
+await ev(B, () => { window.__bn.keys.KeyZ = true; }); await wait(300);
+for (let c = 0; c < 3; c++) for (const k of seq) { await ev(B, k => { for (const q of ['KeyW', 'KeyA', 'KeyS', 'KeyD']) window.__bn.keys[q] = k.includes(q); }, k); await wait(55); }
+await ev(B, () => { for (const q of ['KeyW', 'KeyA', 'KeyS', 'KeyD']) window.__bn.keys[q] = false; });
+const a0 = await ev(A, id => [window.__bn.chars[id].pos.x, window.__bn.chars[id].pos.z], ai);
+log('B spin AI', await ev(B, () => [window.__bn.PRK.grab && +window.__bn.PRK.grab.w.toFixed(1)]));
+await ev(B, () => { window.__bn.keys.KeyZ = false; }); await A.bringToFront(); await wait(2500);
+log('AI flew (host)', await ev(A, ([id, a0]) => { const C = window.__bn.chars[id]; return [+Math.hypot(C.pos.x - a0[0], C.pos.z - a0[1]).toFixed(1), C.grabBy]; }, [ai, a0]));
+log('errors', logs.filter(l => /PAGEERROR|error/i.test(l) && !/WebGL|GPU stall|favicon/i.test(l)).slice(0, 8));
 await browser.close();

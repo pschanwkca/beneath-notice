@@ -18,7 +18,7 @@
 //    roles are shown with a few awards (神探, 最佳演員, 冤枉王…), and after a few seconds dealt again.
 // =====================================================================
 const IMP = { n: 0, ids: [], me: false, charge: 3, cd: 0, regen: 0, round: 0, host: [], stash: {}, lastQ: -1, dealT: 0, cardT: 0, st: {}, task: null, tp: null, caught: [], catcher: null };
-const IMP_GOAL = { s: 2, y: 2, p: 4 };   // (steal · toys · pranks)
+const IMP_GOAL = { s: 2, y: 2, p: 2 };   // (steal · toys · fling a teammate)
 const IMP_MAX = 3, IMP_CD = 20, IMP_REGEN = 90, IMP_NEAR = 16;
 function impCount(n) { if (window.__IMPN !== undefined) return window.__IMPN; return n >= 8 ? 2 : n >= 4 ? 1 : 0; }
 function impPlayers() { return IDS.filter(id => NET.slots[id]); }
@@ -49,14 +49,14 @@ function impCard(kind, d) {
     const mate = IMP.ids.filter(id => id !== NET.my);
     h = `<small class="k">你嘅身份</small><h2>內鬼</h2>
       <q>幫我拖住佢哋——唔好俾教授整好部機。<cite>—— 前拍檔（喺牆入面）</cite></q>
-      <p>目標：令其他人<b>全部變晒玩具</b>，或者做完前拍檔三件事：偷 2 支 Prototype、令 2 個隊友變玩具、推或者掟中隊友 4 次。唔好俾人捉入玻璃樽。</p>
+      <p>目標：令其他人<b>全部變晒玩具</b>，或者做完前拍檔三件事：偷 2 支 Prototype、令 2 個隊友變玩具、揈飛隊友 2 次。唔好俾人捉入玻璃樽。</p>
       ${mate.length ? `<p>另一個內鬼：<b>${impName(mate[0])}</b>（只有你哋兩個知）</p>` : ''}
       <div class="ik">${TOUCH ? '按「破壞」' : '<kbd>Q</kbd>'} 搞破壞：喺隊友身邊＝偷一支 Prototype · 其他地方＝整跌嘢、引人過嚟（3 次，慢慢回復）</div>`;
   } else if (kind === 'crew') {
     h = `<small class="k">你嘅身份</small><h2>隊員</h2>
       <p>呢局有 <b>${IMP.n} 個內鬼</b>扮成隊友。</p>
       <p>Prototype 無端端少咗、突然有嘢跌落地引人過嚟……可能就係佢做。</p>
-      <p>懷疑邊個？${TOUCH ? '按住「惡搞」' : '按住 <kbd>Z</kbd>'} 捉住佢，拖入<b>玻璃樽</b>閂蓋就知。捉錯人：佢要關 30 秒，所有樽蓋卡住 90 秒。</p>
+      <p>懷疑邊個？${TOUCH ? '按住「捉人」' : '按住 <kbd>Z</kbd>'} 捉住佢，拖入<b>玻璃樽</b>閂蓋就知。捉錯人：佢要關 30 秒，所有樽蓋卡住 90 秒。</p>
       <p>目標：一齊去到下一章，或者捉晒內鬼。</p>`;
   } else {
     const names = (d.ids || []).map(impName).join('、'), st = d.st || 0;
@@ -82,11 +82,10 @@ function impEnd(w, why) {
 }
 function impShowEnd(d) { IMP.n = 0; IMP.ids = []; IMP.me = false; IMP.tp = null; document.documentElement.classList.remove('imp'); jarFreeAll(); impCard('end', d); }
 // ---------- the host keeps score: for the impostors' three jobs, and for the awards ----------
-function impSt(id) { return IMP.st[id] || (IMP.st[id] = { sh: 0, hit: 0, yell: 0, toy: 0, wrong: 0, caught: 0, grabbed: 0 }); }
+function impSt(id) { return IMP.st[id] || (IMP.st[id] = { sw: 0, flown: 0, toy: 0, wrong: 0, caught: 0, grabbed: 0 }); }
 function impNote(k, by, id) {
   if (!NET.on || !NET.host || !IMP.round) return; const live = IMP.host.length > 0;
-  if (k === 'sh' || k === 'hit') { if (by && NET.slots[by]) impSt(by)[k]++; if (live && IMP.host.includes(by) && NET.slots[id] && !IMP.host.includes(id)) impTask('p'); }
-  else if (k === 'yell') { if (NET.slots[by]) impSt(by).yell++; }
+  if (k === 'sw') { if (by && NET.slots[by]) impSt(by).sw++; if (NET.slots[id]) impSt(id).flown++; if (live && IMP.host.includes(by) && NET.slots[id] && !IMP.host.includes(id)) impTask('p'); }
   else if (k === 'grab') { if (NET.slots[id]) impSt(id).grabbed++; }
   else if (k === 'toy') { if (NET.slots[id]) impSt(id).toy++; if (live && NET.slots[id] && !IMP.host.includes(id)) impTask('y'); }
   else if (k === 'steal') { if (live) impTask('s'); }
@@ -103,7 +102,7 @@ function impJailed(id, by, imp) {
     if (IMP.host.every(h => IMP.caught.includes(h))) setTimeout(() => impEnd('crew', 'caught'), 2200); }
   else impSt(id).wrong++;
 }
-const IMP_AW = { det: '神探', act: '最佳演員', wrong: '冤枉王', push: '推人王', loud: '大聲公', toys: '玩具收藏家' };
+const IMP_AW = { det: '神探', act: '最佳演員', wrong: '冤枉王', push: '揈人王', loud: '空中飛人', toys: '玩具收藏家' };
 function impAwardName(k) { return IMP_AW[k] || k; }
 function impAwards(w) {
   const S = IMP.st, ids = Object.keys(S), aw = [];
@@ -111,8 +110,8 @@ function impAwards(w) {
   if (IMP.catcher) aw.push(['det', IMP.catcher]);
   if (w === 'imp') { const a = IMP.host.find(id => !(S[id] && S[id].grabbed) && !IMP.caught.includes(id)); if (a) aw.push(['act', a]); }
   let x; if ((x = top(s => s.wrong, 1))) aw.push(['wrong', x]);
-  if ((x = top(s => s.sh + s.hit, 3))) aw.push(['push', x]);
-  if (aw.length < 4 && (x = top(s => s.yell, 2))) aw.push(['loud', x]);
+  if ((x = top(s => s.sw, 2))) aw.push(['push', x]);
+  if (aw.length < 4 && (x = top(s => s.flown, 2))) aw.push(['loud', x]);
   if (aw.length < 4 && (x = top(s => s.toy, 2))) aw.push(['toys', x]);
   return aw.slice(0, 4);
 }
@@ -161,7 +160,7 @@ function impTick(dt) {
   const txt = L && L.jail ? '俾人捉咗入樽' : !k ? '變咗玩具——等隊友救' : IMP.charge <= 0 ? `用晒 · ${Math.ceil(IMP_REGEN - IMP.regen)} 秒回復` : IMP.cd > 0 ? `冷卻 ${Math.ceil(IMP.cd)} 秒` : k === 'steal' ? '偷 Prototype' : '整嘈引人';
   const tp = IMP.tp, key = `${txt}|${IMP.charge}|${tp ? tp.s + '' + tp.y + tp.p : ''}`;
   if (hud._k !== key) { hud._k = key; hud.querySelector('.it').textContent = txt; hud.querySelector('.ic').innerHTML = Array.from({ length: IMP_MAX }, (_, i) => `<i class="${i < IMP.charge ? 'f' : ''}"></i>`).join('');
-    const tk = hud.querySelector('.tk'); if (tk) tk.innerHTML = tp ? [['s', '偷 Prototype'], ['y', '隊友變玩具'], ['p', '推／掟中隊友']].map(([k, n]) => `<span class="${tp[k] >= IMP_GOAL[k] ? 'ok' : ''}">${n} ${Math.min(tp[k], IMP_GOAL[k])}/${IMP_GOAL[k]}</span>`).join('') : ''; }
+    const tk = hud.querySelector('.tk'); if (tk) tk.innerHTML = tp ? [['s', '偷 Prototype'], ['y', '隊友變玩具'], ['p', '揈飛隊友']].map(([k, n]) => `<span class="${tp[k] >= IMP_GOAL[k] ? 'ok' : ''}">${n} ${Math.min(tp[k], IMP_GOAL[k])}/${IMP_GOAL[k]}</span>`).join('') : ''; }
   hud.classList.add('on'); hud.classList.toggle('ready', !!k && IMP.charge > 0 && IMP.cd <= 0);
 }
 

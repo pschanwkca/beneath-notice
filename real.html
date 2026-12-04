@@ -304,8 +304,8 @@ html.touch .qneed{margin-top:5px}html.touch .qneed .l{display:none}html.touch .q
 .ybub span{display:block;padding:12px 18px 13px;background:#fff6cf;color:#e0402f;font:800 17px/1 "Fredoka","Noto Sans TC";letter-spacing:.04em;white-space:nowrap;clip-path:polygon(50% 0%,58% 14%,72% 3%,74% 20%,92% 12%,86% 30%,100% 34%,88% 48%,100% 62%,84% 66%,92% 86%,72% 78%,66% 98%,54% 84%,42% 100%,36% 82%,18% 92%,20% 72%,0% 70%,12% 54%,0% 40%,16% 32%,6% 14%,26% 18%,30% 0%,42% 14%)}
 .ybub.pop span{animation:ybPop .5s cubic-bezier(.2,1.8,.4,1) both}
 @keyframes ybPop{0%{transform:scale(.3) rotate(-14deg)}60%{transform:scale(1.12) rotate(4deg)}100%{transform:scale(1) rotate(-3deg)}}
-#tbPrank{display:none}
-html.touch #tbPrank{display:block;right:182px;bottom:2px;width:54px;height:54px;border-color:rgba(255,196,92,.62)!important;color:#ffd27a}
+#tbGrab{display:none}
+html.touch #tbGrab{display:block;right:182px;bottom:2px;width:54px;height:54px;border-color:rgba(255,196,92,.62)!important;color:#ffd27a}
 /* 內鬼: the secret role card, the impostor's own little status pill, their 破壞 button */
 #impCard{position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse at center,rgba(0,0,0,.35),transparent 70%)}
 #impCard.on{opacity:1;pointer-events:auto}
@@ -1022,7 +1022,7 @@ html.touch .chap.room .logo{font-size:13px}
 <div id="touch" class="touchui" hidden>
   <div class="joyhint">移動</div>
   <div class="joy" id="joyBase"><i id="joyKnob"></i></div>
-  <div class="tbtns"><button class="tb" id="tbPrank" aria-label="惡搞"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2.1L13.8 7.8L19.1 4.9L16.2 10.2L21.9 13.2L16.2 13.8L19.1 19.1L13.8 16.2L10.8 21.9L10.2 16.2L4.9 19.1L7.8 13.8L2.1 10.8L7.8 10.2L4.9 4.9L10.2 7.8z"/></svg><b>惡搞</b></span></button>
+  <div class="tbtns"><button class="tb" id="tbGrab" aria-label="捉人"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 12a7.6 7.6 0 1 1-2.25-5.4"/><path d="M17.8 2.6v4.2h-4.2"/><circle cx="12" cy="12" r="2.3"/><circle cx="19.6" cy="13.6" r="1.4"/></svg><b>捉人</b></span></button>
     <button class="tb" id="tbJump"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 13.5l5-5 5 5"/><path d="M7 19l5-5 5 5" opacity=".5"/></svg><b>跳</b></span></button>
     <button class="tb" id="tbCrouch"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 4.2c1.5 0 2.4 1.6 2.4 3.5s-1 3.7-2.4 3.7-2.5-1.6-2.5-3.5.9-3.7 2.5-3.7z"/><path d="M15.4 9.6c1.5 0 2.4 1.6 2.4 3.5s-1 3.7-2.4 3.7-2.5-1.6-2.5-3.5.9-3.7 2.5-3.7z"/><path d="M7.5 14.3h2.3M14.3 19.7h2.3"/></svg><b>潛行</b></span></button>
     <button class="tb" id="tbSwap"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h13.5l-3.2-3.2"/><path d="M20 15.5H6.5l3.2 3.2"/></svg><b>換人</b></span></button>
@@ -1145,7 +1145,7 @@ html.touch .chap.room .logo{font-size:13px}
       <div><span>角色能力</span><span>左鍵／右鍵</span></div>
       <div><span>疊羅漢</span><span><kbd>F</kbd></span></div>
       <div><span>用 Prototype 救隊友</span><span><kbd>R</kbd></span></div>
-      <div><span>惡搞：推人／掟嘢／大叫（會引人過嚟）</span><span><kbd>Z</kbd><kbd>X</kbd><kbd>B</kbd></span></div>
+      <div><span>捉人：按住捉住隊友，方向鍵轉圈越轉越快，放手就揈出去</span><span><kbd>Z</kbd> 或右鍵</span></div>
       <div><span>捉住人拖走（按住；拖入玻璃樽揭內鬼）</span><span>按住 <kbd>Z</kbd></span></div>
       <div><span>表情（按住揀）</span><span><kbd>T</kbd></span></div>
       <div><span>叫隊友過嚟集合（多人）</span><span><kbd>G</kbd></span></div>
@@ -1158,7 +1158,7 @@ html.touch .chap.room .logo{font-size:13px}
       <div><span>跳／潛行／換人／能力</span><span>右下按鈕</span></div>
       <div><span>疊羅漢</span><span>「疊」按鈕</span></div>
       <div><span>換角色</span><span>點右上頭像</span></div>
-      <div><span>惡搞：撳＝推人／掟嘢，按住＝捉人（冇人就大叫）</span><span>左邊「惡搞」</span></div>
+      <div><span>捉人：按住捉住隊友，搖桿轉圈越轉越快，放手就揈出去</span><span>右邊「捉人」</span></div>
     </div>
     <div class="note"><span class="desk">第一章 · 屋企 · 走向牆壁按住前進就會攀爬</span><span class="mob">第一章 · 屋企 · 撞向牆壁並繼續前進就會攀爬</span></div>
   </div>
@@ -1349,6 +1349,10 @@ Object.assign(I18N_EN, {"唔好俾大人見到": "Don't let the grown-ups see yo
 Object.assign(I18N_ENT, {"<div class=\"hc\"><div class=\"hh\"><div><small class=\"k\">點樣玩</small><h2>細到冇人留意</h2></div><p>{0}</p></div>\n    <div class=\"hp\">{1}</div>\n    <div class=\"hf\"><span class=\"hx\">{2}</span>\n      <button class=\"hgo\">{3}{4}</button></div></div>": "<div class=\"hc\"><div class=\"hh\"><div><small class=\"k\">HOW TO PLAY</small><h2>Too small to notice</h2></div><p>{0}</p></div>\n    <div class=\"hp\">{1}</div>\n    <div class=\"hf\"><span class=\"hx\">{2}</span>\n      <button class=\"hgo\">{3}{4}</button></div></div>"});
 // battery saver (e56)
 Object.assign(I18N_EN, {"手機有啲熱，轉咗省電模式（每秒 30 格，畫質不變）": "Your phone is warming up — switched to battery saver (30 frames a second, same picture)", "——設定入面可以改返": " — you can change it back in Settings", "電量低，轉咗省電模式（畫質不變）": "Battery low — switched to battery saver (same picture)", "而家：省電（每秒 30 格）": "Now: battery saver (30 frames a second)", "幀數": "Frame rate", "自動": "Auto", "60 流暢": "60 smooth", "30 省電": "30 saver"});
+// grab and swing (e52_swing)
+Object.assign(I18N_EN, {" 米": " m", " 厘米": " cm", "前面冇人捉得到——行埋隊友身邊先": "Nobody in reach — get right next to a teammate first", "捉人：按住「捉人」捉住隊友，搖桿轉圈越轉越快，放手就揈佢出去": "Grab: hold “Grab” to take hold of a teammate, turn the stick in circles to spin faster and faster, let go and they fly", "捉人：按住 Z（或右鍵）捉住隊友，方向鍵轉圈越轉越快，放手就揈佢出去": "Grab: hold Z (or right-click) to take hold of a teammate, turn the movement keys in circles to spin faster and faster, let go and they fly", "按住「捉人」": "Hold “Grab”", "揈人王": "Flinger", "空中飛人": "Frequent flyer", "揈飛隊友": "Fling teammates", "推得郁重嘢，揈人都揈得最遠": "Pushes heavy things — and flings people furthest", "多人：按住「捉人」捉住隊友，搖桿轉圈，放手揈佢出去": "Online: hold “Grab” on a teammate, turn the stick in circles, let go to fling them", "多人：按住 <kbd>Z</kbd>（或右鍵）捉住隊友，方向鍵轉圈，放手揈出去 · <kbd>G</kbd> 叫隊友集合": "Online: hold <kbd>Z</kbd> (or right-click) on a teammate, turn the movement keys in circles, let go to fling · <kbd>G</kbd> call the team", "捉人": "Grab", "捉人：按住捉住隊友，方向鍵轉圈越轉越快，放手就揈出去": "Grab: hold to take hold of a teammate, turn the movement keys in circles to spin faster, let go to fling", "捉人：按住捉住隊友，搖桿轉圈越轉越快，放手就揈出去": "Grab: hold to take hold of a teammate, turn the stick in circles to spin faster, let go to fling", "<kbd>Z</kbd> 或右鍵": "<kbd>Z</kbd> or right-click", "右邊「捉人」": "“Grab” on the right"});
+Object.assign(I18N_ENT, {"揈咗{0}出去！": "Flung {0} away!", "{0}揈咗你出去！": "{0} flung you away!", "飛咗 {0}！": "Flew {0}!", "<small class=\"k\">你嘅身份</small><h2>內鬼</h2>\n      <q>幫我拖住佢哋——唔好俾教授整好部機。<cite>—— 前拍檔（喺牆入面）</cite></q>\n      <p>目標：令其他人<b>全部變晒玩具</b>，或者做完前拍檔三件事：偷 2 支 Prototype、令 2 個隊友變玩具、揈飛隊友 2 次。唔好俾人捉入玻璃樽。</p>\n      {0}\n      <div class=\"ik\">{1} 搞破壞：喺隊友身邊＝偷一支 Prototype · 其他地方＝整跌嘢、引人過嚟（3 次，慢慢回復）</div>": "<small class=\"k\">YOUR ROLE</small><h2>Impostor</h2>\n      <q>Hold them up for me — don't let the professor fix his machine.<cite>— the ex-partner (in the wall)</cite></q>\n      <p>Goal: get <b>everyone else turned into toys</b>, or do the ex-partner's three jobs: pocket 2 Prototypes, get 2 teammates turned into toys, fling teammates 2 times. Don't get locked in a glass jar.</p>\n      {0}\n      <div class=\"ik\">{1} to sabotage: next to a teammate = pocket a Prototype · anywhere else = knock something over and draw people in (3 charges, slowly refill)</div>", "<div class=\"ic\"><div class=\"rh\">{0}<div><small class=\"k\">你嘅角色</small><h3>{1}<em>{2}</em></h3></div></div>\n    <p class=\"only\"><b>只有你：</b>{3}</p><p><b>用喺：</b>{4}</p><p class=\"how\">{5}{6}</p></div>": "<div class=\"ic\"><div class=\"rh\">{0}<div><small class=\"k\">YOUR CHARACTER</small><h3>{1}<em>{2}</em></h3></div></div>\n    <p class=\"only\"><b>Only you: </b>{3}</p><p><b>Useful for: </b>{4}</p><p class=\"how\">{5}{6}</p></div>"});
+Object.assign(I18N_EN, {" 或右鍵": " or right-click", "或右鍵": "or right-click"});
 
 // =====================================================================
 //  Language: 中文 (default) or English.  ?lang=en / ?lang=zh in the address, or the button on the title
@@ -3390,8 +3394,8 @@ canvas.addEventListener('mousedown', e => {
   if (!dragMode) { requestLock(); return; }
   mbtn = e.button; dragDist = 0;
 });
-addEventListener('mouseup', e => { if (e.button === 0) keys.Mouse0 = false; if (e.button === 2) keys.Mouse2 = false; if (dragMode && mbtn >= 0 && dragDist < 6 && STATE === 'play') { primaryDown(mbtn); keys.Mouse0 = false; } mbtn = -1; });
-function primaryDown(btn) { const L = leader; if (!L) return; if (btn === 0 && looseHeld(L)) { useHeld(L); return; } if (L.id === 'bear') { if (btn === 0) { keys.Mouse0 = true; bearShove(); } else if (btn === 2) keys.Mouse2 = true; return; } if (L.id === 'cham') { if (btn === 0) chamTongue(); return; } if (L.id === 'sq') { if (btn === 0) sqCarry(); else if (btn === 2) sqScout(); return; } if (L.id === 'hog') { if (btn === 0) hogRoll(); return; } if (L.id === 'coon') { if (btn === 0) coonThrow(); return; } if (L.id === 'rab' || L.id === 'frog') { if (btn === 0) { if (!POUCH.open) keys.Mouse0 = true; } else if (btn === 2 && L.id === 'frog') frogSwitch(); else if (btn === 2) pouchDown(); return; } if (L.id === 'bat') { if (btn === 0) batPing(); return; } if (L.id === 'tort') { if (btn === 0) tortShell(); return; } if (L.id === 'mole') { if (btn === 0) moleDig(); return; } fireGun(btn === 0); }
+addEventListener('mouseup', e => { if (e.button === 0) keys.Mouse0 = false; if (e.button === 2) { keys.Mouse2 = false; PRK.mHold = false; } if (dragMode && mbtn >= 0 && dragDist < 6 && STATE === 'play') { primaryDown(mbtn); keys.Mouse0 = false; } mbtn = -1; });
+function primaryDown(btn) { const L = leader; if (!L) return; if (btn === 2 && swingTryMouse()) return; if (btn === 0 && looseHeld(L)) { useHeld(L); return; } if (L.id === 'bear') { if (btn === 0) { keys.Mouse0 = true; bearShove(); } else if (btn === 2) keys.Mouse2 = true; return; } if (L.id === 'cham') { if (btn === 0) chamTongue(); return; } if (L.id === 'sq') { if (btn === 0) sqCarry(); else if (btn === 2) sqScout(); return; } if (L.id === 'hog') { if (btn === 0) hogRoll(); return; } if (L.id === 'coon') { if (btn === 0) coonThrow(); return; } if (L.id === 'rab' || L.id === 'frog') { if (btn === 0) { if (!POUCH.open) keys.Mouse0 = true; } else if (btn === 2 && L.id === 'frog') frogSwitch(); else if (btn === 2) pouchDown(); return; } if (L.id === 'bat') { if (btn === 0) batPing(); return; } if (L.id === 'tort') { if (btn === 0) tortShell(); return; } if (L.id === 'mole') { if (btn === 0) moleDig(); return; } fireGun(btn === 0); }
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('wheel', e => { cam.dist = clamp(cam.dist + e.deltaY * .012, 8, 42); }, { passive: true });
 
@@ -3513,7 +3517,7 @@ function updLeader(C, dt) {
   const ctl = STATE === 'play' && !(C.tumble > 0) && !PAUSED;
   // the bottom of a tower can still walk, carrying everyone on top (slower; no jumping or climbing)
   const base = isBase(C); C.stackN = base ? towerSize(C) - 1 : 0; C.colH = base ? towerH(C) : 0;
-  const mv = ctl ? readMove() : { x: 0, y: 0, m: 0, run: false }; const inX = mv.x, inY = mv.y;
+  const mv = ctl && !C.swingLock ? readMove() : { x: 0, y: 0, m: 0, run: false }; const inX = mv.x, inY = mv.y;   // (spinning someone round: the stick turns the spin — e52_swing)
   const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
   let wx = fx * inY + rx * inX, wz = fz * inY + rz * inX; const wl = Math.hypot(wx, wz); if (wl > 0) { wx /= wl; wz /= wl; }
   if (ctl && pressed.KeyC) { if (C.crouch && ceilAt(C.pos.x, C.pos.z, C.pos.y + .1)[0] < C.pos.y + C.h) toast(TR('上面太矮，企唔起身')); else { C.crouch = !C.crouch; C.autoCrouch = false; } }
@@ -3648,7 +3652,7 @@ function pushTrail(L) {
 function pathLen(F, L) { let s = 0, px = F.pos.x, py = F.pos.y, pz = F.pos.z; for (const q of F.queue) { s += Math.hypot(q.x - px, q.y - py, q.z - pz); px = q.x; py = q.y; pz = q.z; } return s + Math.hypot(L.pos.x - px, L.pos.y - py, L.pos.z - pz); }
 function updFollower(F, L, dt) {
   if (F.kb) { folKbTick(F, dt); return; }   // (shoved, hit, or made to jump — e52_prank)
-  if (F.grabBy) { grabVictimTick(F, dt); F.state = 'idle'; F.spd = 0; return; } if (F.jail) { jailTick(F, dt); return; }
+  if (F.grabBy) { grabVictimTick(F, dt); F.spd = 0; return; } if (F.jail) { jailTick(F, dt); return; }
   if (F.dig) molePop(F, true);
   if (F.shell || F.roost) { F.spd = 0; F.state = F.shell ? 'shell' : 'roost'; F.disp && F.disp.copy(F.pos); return; }
   let Lp = pathLen(F, L);
@@ -3730,7 +3734,7 @@ function updCam(dt) {
   if (EMO.open) { EMO.dx += mouseDX; EMO.dy += mouseDY; mouseDX = mouseDY = 0; }
   if (POUCH.open) { POUCH.dx += mouseDX; POUCH.dy += mouseDY; mouseDX = mouseDY = 0; }
   if (STATE === 'play' && !PAUSED) { cam.yaw -= mouseDX * .0024 * SET.sens; cam.pitch = clamp(cam.pitch + mouseDY * .0022 * SET.sens * (SET.inv ? -1 : 1), -1.4, 1.35); }
-  mouseDX = mouseDY = 0;
+  mouseDX = mouseDY = 0; swingCam(dt);   // (held by someone: you look at them)
   const L = watchTarget() || ghostCamTarget() || leader; const ty = L.pos.y + L.h * (L.crouch ? .62 : .8);
   cam.tgt.x = damp(cam.tgt.x, L.pos.x, 16, dt); cam.tgt.y = damp(cam.tgt.y, ty, 10, dt); cam.tgt.z = damp(cam.tgt.z, L.pos.z, 16, dt);
   const d = cam.dist * (L.climbing ? 1.18 : 1) * (L.on || isBase(L) ? 1.3 : 1) * (L.id === '_ghost' ? 1.5 : 1);
@@ -4032,10 +4036,10 @@ function updHUD(dt) {
 
 // ---------- animation ----------
 function animChar(C, dt) {
-  if (C.frozen) { C.root.position.copy(C.pos); C.root.rotation.set(C.toyTilt || 0, C.yaw, C.toyRoll || 0); return; }
+  if (C.frozen) { C.root.position.copy(C.pos); C.root.rotation.order = 'XYZ'; C.root.rotation.set(C.toyTilt || 0, C.yaw, C.toyRoll || 0); return; }
   if (C !== leader && C.tumble > 0) C.tumble = Math.max(0, C.tumble - dt);
   C.t += dt; const k = C.k, b = C.body, st = C.state, spd = C.spd || 0;
-  C.root.position.copy(C !== leader && C.disp && party.includes(C) ? C.disp : C.pos); C.root.rotation.set(0, C.yaw, 0);
+  C.root.position.copy(C !== leader && C.disp && party.includes(C) ? C.disp : C.pos); C.root.rotation.order = 'YXZ'; C.root.rotation.set((C.swTilt || 0) + (C.flRoll || 0), C.yaw, 0);   // (swung round: lifted and tipped outward; flung: head over heels)
   let legA = 0, armA = 0, bob = 0, lean = 0, roll = 0, armZ = 0, legZ = 0, armX = 0, legT = 0, armAlt = 0;
   if (st === 'walk' || st === 'sneak' || st === 'stackwalk') {
     const prev = C.phase; C.phase += dt * spd / (.95 * k) * 1.25; const s = Math.sin(C.phase); const a = clamp(spd / 13, .35, 1);
@@ -4154,13 +4158,13 @@ function update(dt) {
     if (!NET.on && !EMO.open && !POUCH.open) for (let i = 0; i < party.length; i++) if (pressed['Digit' + (i + 1)]) switchTo(party[i]);
     if (!NET.on) if (pressed.Tab) { const act = party.filter(C => !C.frozen); if (act.length > 1) switchTo(act[(act.indexOf(leader) + 1) % act.length]); }
     if (pressed.KeyR) useProto();
-    prankInput();   // (Z shove · X throw · B shout — e52_prank)
+    swingInput(dt);   // (hold Z / right mouse / 捉人: grab, spin round, let go — e52_swing)
     if (!NET.on) for (const C of party) if (pressed['sw_' + C.id]) switchTo(C);
     if (pressed.KeyC || pressed.Tab) setTimeout(refreshPartyHUD, 30);
     if (pressed.KeyH) { hudOn = !hudOn; $('hud').classList.toggle('off', !hudOn); }
     if (pressed.KeyF && !GHOST.on) stackPress(); crewInput(leader, !leader.frozen && mine(leader));
     const lockL = !mine(leader) || leader.frozen || !!leader.on || !!leader.hop || leader.pullT > 0 || !!leader.ptw;
-    if (!lockL) { const sub = dt > 1 / 30 ? 2 : 1; for (let s = 0; s < sub; s++) updLeader(leader, dt / sub); bearDrag(dt); if (leader.grabBy) grabVictimTick(leader, dt); if (leader.jail) jailTick(leader, dt); }
+    if (!lockL) { const sub = dt > 1 / 30 ? 2 : 1; for (let s = 0; s < sub; s++) updLeader(leader, dt / sub); bearDrag(dt); if (leader.grabBy) grabVictimTick(leader, dt); if (leader.jail) jailTick(leader, dt); } swingPost();
     updHops(dt); stackInput(); stackSolve(dt);
     if (!lockL) pushTrail(leader); for (const F of party) if (F !== leader && !F.on && !F.hop && !F.drop && !F.frozen && !F.carried && !F.ptw && mine(F) && !isBase(F)) updFollower(F, leader, dt);
     updCarry(dt); updTongueAim(); updVentFx(dt);
@@ -4285,7 +4289,7 @@ function setupTouch() {
   hold('tbStack', () => { pressed.KeyF = true; });
   hold('tbProto', () => { pressed.KeyR = true; });
   hold('tbImp', () => { pressed.ImpQ = true; });
-  hold('tbPrank', () => { PRK.tdown = T; PRK.tYell = false; }, () => { if (PRK.tdown && !PRK.tYell) pressed.PrankTap = true; PRK.tdown = 0; if (PRK.tGrab) { PRK.tGrab = false; PRK.tRel = true; } });
+  hold('tbGrab', () => { PRK.tHold = true; }, () => { PRK.tHold = false; });
   hold('tbUse', () => { pressed.KeyE = true; });
   hold('tbAct', () => { if (looseHeld(leader)) { useHeld(leader); return; } const id = leader.id; if (id === 'cham') chamTongue(); else if (id === 'sq') sqCarry(); else if (id === 'hog') hogRoll(); else if (id === 'coon') coonThrow(); else if (id === 'rab' || id === 'frog') keys.Mouse0 = true; else if (id === 'bat') batPing(); else if (id === 'tort') tortShell(); else if (id === 'mole') moleDig(); }, () => { keys.Mouse0 = false; });
   hold('tbScout', () => { if (leader.id === 'frog') frogSwitch(); else sqScout(); });
@@ -10641,7 +10645,7 @@ function netWatch() {
 }
 function netSendChars() {
   const c = [];
-  for (const C of party) if (C.owner === NET.me) c.push([C.id, +C.pos.x.toFixed(2), +C.pos.y.toFixed(2), +C.pos.z.toFixed(2), +C.yaw.toFixed(3), C.state, +(C.spd || 0).toFixed(1), (C.crouch ? 1 : 0) | (C.climbing ? 2 : 0) | (C.gliding ? 4 : 0) | (C.shoveT > 0 ? 8 : 0) | (C.pushing ? 16 : 0) | (C.grabbing ? 32 : 0), Math.round(C.stamina), C.stamMax || 100, +(C.camo || 0).toFixed(2), C.on || '']);
+  for (const C of party) if (C.owner === NET.me) c.push([C.id, +C.pos.x.toFixed(2), +C.pos.y.toFixed(2), +C.pos.z.toFixed(2), +C.yaw.toFixed(3), C.state, +(C.spd || 0).toFixed(1), (C.crouch ? 1 : 0) | (C.climbing ? 2 : 0) | (C.gliding ? 4 : 0) | (C.shoveT > 0 ? 8 : 0) | (C.pushing ? 16 : 0) | (C.grabbing ? 32 : 0) | ((C.swW || 0) < 0 ? 64 : 0), Math.round(C.stamina), C.stamMax || 100, +(C.camo || 0).toFixed(2), C.on || '']);
   if (c.length) nsend({ t: 'p', lv: LEVEL, c });
 }
 function netRecvChars(d, from) {
@@ -10659,7 +10663,7 @@ function netInterp(dt) {
     const dx = tx - C.pos.x, dy = ty - C.pos.y, dz = tz - C.pos.z;
     if (dx * dx + dy * dy + dz * dz > 900) C.pos.set(tx, ty, tz); else { C.pos.x += dx * k; C.pos.y += dy * k; C.pos.z += dz * k; }
     C.yaw = angDamp(C.yaw, n.yaw, 14, dt); if (!C.frozen) C.state = n.st; C.spd = n.spd;
-    C.crouch = !!(n.fl & 1); C.gliding = !!(n.fl & 4); if ((n.fl & 8) && !(C.shoveT > 0)) C.shoveT = .38; C.pushing = !!(n.fl & 16); C.grabbing = !!(n.fl & 32);
+    C.crouch = !!(n.fl & 1); C.gliding = !!(n.fl & 4); if ((n.fl & 8) && !(C.shoveT > 0)) C.shoveT = .38; C.pushing = !!(n.fl & 16); C.grabbing = !!(n.fl & 32); C.swW = n.st === 'swing' ? (n.fl & 64 ? -1 : 1) * (n.spd || 0) : 0;
     if (C.id === 'mole') C.dig = n.st === 'dig'; if (C.id === 'tort') C.shell = n.st === 'shell';   // (now everyone can play them online: hidden underground, or in the shell, on every screen — the people looking for you see it too)
     if (C.disp) C.disp.copy(C.pos);
   }
@@ -10788,13 +10792,10 @@ function netMsg(d, from) {
     case 'jailR': if (!NET.host) jarApply(d); break;
     case 'freed': if (!NET.host) jarFreed(d); break;
     case 'ring': noiseRing(V3(...d.p)); if (d.v) { SND.clang(d.v); for (let i = 0; i < 16; i++) emit(V3(d.p[0], d.p[1] + 1, d.p[2]), V3(R(-30, 30), R(10, 40), R(-30, 30)), new THREE.Color(.5, .45, .4), R(.3, .8), R(.4, .9), 300, 1); } break;
-    case 'knock': { const C = chars[d.id]; if (!C) break; if (d.fx) prankFx(C, d.fx); if (NET.host && d.by) impNote(d.fx === 'hit' ? 'hit' : 'sh', d.by, d.id); if (d.th) prankDrop(d.th);   // (anyone shoved, hit, stepped on — whoever owns them applies it)
-      if (mine(C)) prankApply(C, V3(d.x, C.pos.y, d.z), NET.my === d.id ? d.m : null, d.pw || 1); } break;
+    case 'fling': { const C = chars[d.id]; if (!C) break; if (NET.host && d.by) impNote('sw', d.by, d.id); flingApplyAny(C, V3(...d.p), V3(...d.v), d.by); } break;   // (thrown by someone else: whoever owns them flies them — e52_swing)
     case 'grab': { const C = chars[d.id]; if (!C) break; if (NET.host) impNote(d.on ? 'grab' : 'ungrab', d.by, d.id);
       if (mine(C) && (d.on || C.grabBy === d.by)) grabApply(C, d.on ? d.by : null);
-      if (!d.on && d.x && PRK.grab && PRK.grab.id === d.id && leader.id === d.by) { PRK.grab = null; leader.grabbing = false; toast(TRT`${prkWho(C)}掙甩咗`, 1.6); } } break;
-    case 'thr': prankLaunch(V3(...d.a), V3(...d.b), d.d, d.k, d.id, d.by, false); break;
-    case 'yell': { const C = chars[d.id]; prankYellFx(C, d.w); if (NET.host) impNote('yell', d.id); if (NET.host && C) noise(V3(C.pos.x, C.pos.y + 1, C.pos.z), 1.3); } break;
+      if (!d.on && d.x && PRK.grab && PRK.grab.id === d.id && leader.id === d.by) { PRK.grab = null; leader.grabbing = false; leader.swingLock = false; leader.swTilt = 0; swPathShow(false); toast(TRT`${prkWho(C)}掙甩咗`, 1.6); } } break;
     case 'rev': netApplyRevive(d); break;
     case 'pull': { const C = chars[d.id]; if (C && mine(C) && !C.frozen) startPull(C, V3(...d.hang), V3(...d.to)); break; }
     case 'stam': { const C = chars[d.id]; if (C && mine(C)) { C.stamMax = d.max; C.stamina = Math.min(C.stamMax, C.stamina + (d.st || 0)); refreshPartyHUD(); } break; }
@@ -12039,7 +12040,7 @@ function portalResumeLand(S) {
 // who joined or dropped, how good each link is, frame rate, rescues and errors. One tap copies it as
 // plain text that a player can paste into a chat and send in.
 const NLOG = { t0: performance.now(), lines: [], fps: 0, sumT: 0, mode: '', lv: '', peer: {} };
-const NLOG_BUILD = '20261201-0502';
+const NLOG_BUILD = '20261204-0532';
 function nlog(s) {
   const d = new Date(), p2 = n => String(n).padStart(2, '0');   // the clock time, so "it broke around 9:30" can be matched
   NLOG.lines.push(`${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}  ${s}`); if (NLOG.lines.length > 500) NLOG.lines.splice(0, NLOG.lines.length - 500);
@@ -17214,7 +17215,7 @@ function lfNet(G, x, z, yaw, sit, dt) {
 //    roles are shown with a few awards (神探, 最佳演員, 冤枉王…), and after a few seconds dealt again.
 // =====================================================================
 const IMP = { n: 0, ids: [], me: false, charge: 3, cd: 0, regen: 0, round: 0, host: [], stash: {}, lastQ: -1, dealT: 0, cardT: 0, st: {}, task: null, tp: null, caught: [], catcher: null };
-const IMP_GOAL = { s: 2, y: 2, p: 4 };   // (steal · toys · pranks)
+const IMP_GOAL = { s: 2, y: 2, p: 2 };   // (steal · toys · fling a teammate)
 const IMP_MAX = 3, IMP_CD = 20, IMP_REGEN = 90, IMP_NEAR = 16;
 function impCount(n) { if (window.__IMPN !== undefined) return window.__IMPN; return n >= 8 ? 2 : n >= 4 ? 1 : 0; }
 function impPlayers() { return IDS.filter(id => NET.slots[id]); }
@@ -17245,14 +17246,14 @@ function impCard(kind, d) {
     const mate = IMP.ids.filter(id => id !== NET.my);
     h = TRT`<small class="k">你嘅身份</small><h2>內鬼</h2>
       <q>幫我拖住佢哋——唔好俾教授整好部機。<cite>—— 前拍檔（喺牆入面）</cite></q>
-      <p>目標：令其他人<b>全部變晒玩具</b>，或者做完前拍檔三件事：偷 2 支 Prototype、令 2 個隊友變玩具、推或者掟中隊友 4 次。唔好俾人捉入玻璃樽。</p>
+      <p>目標：令其他人<b>全部變晒玩具</b>，或者做完前拍檔三件事：偷 2 支 Prototype、令 2 個隊友變玩具、揈飛隊友 2 次。唔好俾人捉入玻璃樽。</p>
       ${mate.length ? TRT`<p>另一個內鬼：<b>${impName(mate[0])}</b>（只有你哋兩個知）</p>` : ''}
       <div class="ik">${TOUCH ? TR('按「破壞」') : '<kbd>Q</kbd>'} 搞破壞：喺隊友身邊＝偷一支 Prototype · 其他地方＝整跌嘢、引人過嚟（3 次，慢慢回復）</div>`;
   } else if (kind === 'crew') {
     h = TRT`<small class="k">你嘅身份</small><h2>隊員</h2>
       <p>呢局有 <b>${IMP.n} 個內鬼</b>扮成隊友。</p>
       <p>Prototype 無端端少咗、突然有嘢跌落地引人過嚟……可能就係佢做。</p>
-      <p>懷疑邊個？${TOUCH ? TR('按住「惡搞」') : TR('按住 <kbd>Z</kbd>')} 捉住佢，拖入<b>玻璃樽</b>閂蓋就知。捉錯人：佢要關 30 秒，所有樽蓋卡住 90 秒。</p>
+      <p>懷疑邊個？${TOUCH ? TR('按住「捉人」') : TR('按住 <kbd>Z</kbd>')} 捉住佢，拖入<b>玻璃樽</b>閂蓋就知。捉錯人：佢要關 30 秒，所有樽蓋卡住 90 秒。</p>
       <p>目標：一齊去到下一章，或者捉晒內鬼。</p>`;
   } else {
     const names = (d.ids || []).map(impName).join('、'), st = d.st || 0;
@@ -17278,11 +17279,10 @@ function impEnd(w, why) {
 }
 function impShowEnd(d) { IMP.n = 0; IMP.ids = []; IMP.me = false; IMP.tp = null; document.documentElement.classList.remove('imp'); jarFreeAll(); impCard('end', d); }
 // ---------- the host keeps score: for the impostors' three jobs, and for the awards ----------
-function impSt(id) { return IMP.st[id] || (IMP.st[id] = { sh: 0, hit: 0, yell: 0, toy: 0, wrong: 0, caught: 0, grabbed: 0 }); }
+function impSt(id) { return IMP.st[id] || (IMP.st[id] = { sw: 0, flown: 0, toy: 0, wrong: 0, caught: 0, grabbed: 0 }); }
 function impNote(k, by, id) {
   if (!NET.on || !NET.host || !IMP.round) return; const live = IMP.host.length > 0;
-  if (k === 'sh' || k === 'hit') { if (by && NET.slots[by]) impSt(by)[k]++; if (live && IMP.host.includes(by) && NET.slots[id] && !IMP.host.includes(id)) impTask('p'); }
-  else if (k === 'yell') { if (NET.slots[by]) impSt(by).yell++; }
+  if (k === 'sw') { if (by && NET.slots[by]) impSt(by).sw++; if (NET.slots[id]) impSt(id).flown++; if (live && IMP.host.includes(by) && NET.slots[id] && !IMP.host.includes(id)) impTask('p'); }
   else if (k === 'grab') { if (NET.slots[id]) impSt(id).grabbed++; }
   else if (k === 'toy') { if (NET.slots[id]) impSt(id).toy++; if (live && NET.slots[id] && !IMP.host.includes(id)) impTask('y'); }
   else if (k === 'steal') { if (live) impTask('s'); }
@@ -17299,7 +17299,7 @@ function impJailed(id, by, imp) {
     if (IMP.host.every(h => IMP.caught.includes(h))) setTimeout(() => impEnd('crew', 'caught'), 2200); }
   else impSt(id).wrong++;
 }
-const IMP_AW = { det: TR('神探'), act: TR('最佳演員'), wrong: TR('冤枉王'), push: TR('推人王'), loud: TR('大聲公'), toys: TR('玩具收藏家') };
+const IMP_AW = { det: TR('神探'), act: TR('最佳演員'), wrong: TR('冤枉王'), push: TR('揈人王'), loud: TR('空中飛人'), toys: TR('玩具收藏家') };
 function impAwardName(k) { return IMP_AW[k] || k; }
 function impAwards(w) {
   const S = IMP.st, ids = Object.keys(S), aw = [];
@@ -17307,8 +17307,8 @@ function impAwards(w) {
   if (IMP.catcher) aw.push(['det', IMP.catcher]);
   if (w === 'imp') { const a = IMP.host.find(id => !(S[id] && S[id].grabbed) && !IMP.caught.includes(id)); if (a) aw.push(['act', a]); }
   let x; if ((x = top(s => s.wrong, 1))) aw.push(['wrong', x]);
-  if ((x = top(s => s.sh + s.hit, 3))) aw.push(['push', x]);
-  if (aw.length < 4 && (x = top(s => s.yell, 2))) aw.push(['loud', x]);
+  if ((x = top(s => s.sw, 2))) aw.push(['push', x]);
+  if (aw.length < 4 && (x = top(s => s.flown, 2))) aw.push(['loud', x]);
   if (aw.length < 4 && (x = top(s => s.toy, 2))) aw.push(['toys', x]);
   return aw.slice(0, 4);
 }
@@ -17357,47 +17357,34 @@ function impTick(dt) {
   const txt = L && L.jail ? TR('俾人捉咗入樽') : !k ? TR('變咗玩具——等隊友救') : IMP.charge <= 0 ? TRT`用晒 · ${Math.ceil(IMP_REGEN - IMP.regen)} 秒回復` : IMP.cd > 0 ? TRT`冷卻 ${Math.ceil(IMP.cd)} 秒` : k === 'steal' ? TR('偷 Prototype') : TR('整嘈引人');
   const tp = IMP.tp, key = `${txt}|${IMP.charge}|${tp ? tp.s + '' + tp.y + tp.p : ''}`;
   if (hud._k !== key) { hud._k = key; hud.querySelector('.it').textContent = txt; hud.querySelector('.ic').innerHTML = Array.from({ length: IMP_MAX }, (_, i) => `<i class="${i < IMP.charge ? 'f' : ''}"></i>`).join('');
-    const tk = hud.querySelector('.tk'); if (tk) tk.innerHTML = tp ? [['s', TR('偷 Prototype')], ['y', TR('隊友變玩具')], ['p', TR('推／掟中隊友')]].map(([k, n]) => `<span class="${tp[k] >= IMP_GOAL[k] ? 'ok' : ''}">${n} ${Math.min(tp[k], IMP_GOAL[k])}/${IMP_GOAL[k]}</span>`).join('') : ''; }
+    const tk = hud.querySelector('.tk'); if (tk) tk.innerHTML = tp ? [['s', TR('偷 Prototype')], ['y', TR('隊友變玩具')], ['p', TR('揈飛隊友')]].map(([k, n]) => `<span class="${tp[k] >= IMP_GOAL[k] ? 'ok' : ''}">${n} ${Math.min(tp[k], IMP_GOAL[k])}/${IMP_GOAL[k]}</span>`).join('') : ''; }
   hud.classList.add('on'); hud.classList.toggle('ready', !!k && IMP.charge > 0 && IMP.cd <= 0);
 }
 
 $('impCard') && $('impCard').addEventListener('pointerdown', impCardOff);
 
 // =====================================================================
-//  惡搞 · tricks anyone can play on anyone — friendly fire is always on
-//  Z  推人  tap: shove whoever's right in front of you: they tumble (off a ledge, if they were standing
-//          at one; into someone's sight, if they're looking). 老友 shoves twice as hard. A computer
-//          teammate just stumbles a step (it won't go over an edge).
-//     捉人  hold Z: grab them and drag them along (you walk slower) till you let go — or they mash
-//          jump and wriggle free. Drag the one you suspect into a glass jar (e53_jar).
-//  X  掟嘢  flick a pea / a paper ball / a bead where the crosshair points: a hit knocks them off
-//          their feet for a moment. Silent to the humans (that's 阿浣's slingshot's job).
-//  B  大叫  shout: everyone close by jumps, and the humans come to see what that was — the way to
-//          get a friend caught, or to pull the grown-ups off somewhere.
-//  Phone: 惡搞 — tap: shove if someone's in reach, otherwise throw · hold: grab whoever's in reach, else shout.
-//  Online: the one doing it decides who got hit; whoever owns the one hit applies it (g_net 'knock').
+//  捉人迴旋揈 · grab a teammate (or a rival), swing them round and round, let go and they fly
+//  Hold Z (or the right mouse button, when someone's right in front of you) — phone: hold 捉人.
+//  Turn the movement keys / the stick in circles and the swing builds speed; it has momentum:
+//  each circle adds to it, stop turning and it carries on, slowing down. Let go of the button
+//  and they fly off the way they were going at that moment — the faster the spin, the further.
+//  Held without spinning you just walk them along (to a glass jar, say — e53_jar).
+//  The one being swung watches the one swinging them. Mash jump to wriggle free.
+//  Online: the grabber's game spins and throws; whoever owns the one thrown flies them (g_net 'fling').
 // =====================================================================
-const PRK = { cd: { shove: 0, throw: 0, yell: 0 }, items: [], n: 0, yb: {}, tdown: 0, tYell: false, zDown: 0, grab: null };
-const GRAB_HOLD = .22, GRAB_MAX = 14;
-const PRK_CD = { shove: 1.1, throw: 1.3, yell: 8 };
-const PRK_PITCH = { dad: 1, sq: 1.35, bear: .78, cham: 1.15, hog: 1.25, rab: 1.3, coon: 1.08, frog: 1.18, bat: 1.5, tort: .88, mole: 1.05 };
-const PRK_YELL = [TR('喂！！'), TR('嘩——！'), TR('喂喂喂！'), TR('呀——！'), TR('睇住呀！')];
-let _prkG = null;
-function prkItems() {
-  if (_prkG) return _prkG;
-  return (_prkG = [
-    { g: new THREE.SphereGeometry(.55, 12, 9), m: new THREE.MeshStandardMaterial({ color: 0x74c24e, roughness: .45 }) },                                  // a pea
-    { g: new THREE.IcosahedronGeometry(.8, 0), m: new THREE.MeshStandardMaterial({ color: 0xf2eee4, roughness: .95, flatShading: true }) },               // a paper ball
-    { g: new THREE.CylinderGeometry(.5, .5, .62, 12), m: new THREE.MeshPhysicalMaterial({ color: 0xe8463c, roughness: .3, clearcoat: .7 }) }            // a bead
-  ]);
-}
-function prkVol(p) { return clamp(1.15 - camera.position.distanceTo(p) / 520, .06, 1); }
+const PRK = { grab: null, mHold: false, tHold: false, was: false, told: false, noOne: 0 };
+const GRAB_MAX = 22;                                   // (seconds anyone can be held)
+const SW = { WMAX: 13, K: .8, FR: .5, FR_IDLE: .65, SPIN: 1.3, THROW: 2.2 };
+const SW_MASS = { bear: 1.45, tort: 1.35, hog: 1.15, coon: 1.05, mole: 1, dad: 1, cham: .9, frog: .85, rab: .85, gecko: .75, sq: .8, bat: .7 };   // heavy ones spin slower and fly less far
+const SW_POW = { bear: 1.3, hog: 1.1, coon: 1.05, tort: .85, bat: .8, gecko: .85 };   // and some arms are stronger
 function prkWho(C) { return C ? partyName(C.id) : ''; }
-// who's right in front of you (and close enough to touch)
-function prankTarget(C) {
+function wrapPi(a) { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }
+// who's right in front of you (and close enough to take hold of)
+function swingTarget(C) {
   const fx = Math.sin(C.yaw), fz = Math.cos(C.yaw); let best = null, bd = 1e9;
   for (const T of party) {
-    if (T === C || T.frozen || T.dig || !T.root.visible || T.carried || T.jail) continue;
+    if (T === C || T.frozen || T.dig || !T.root.visible || T.carried || T.jail || T.grabBy) continue;
     const dx = T.pos.x - C.pos.x, dz = T.pos.z - C.pos.z, d = Math.hypot(dx, dz);
     if (d > C.r + T.r + 6 || Math.abs(T.pos.y - C.pos.y) > Math.max(C.h, T.h) * .8) continue;
     if (d > .5 && (dx * fx + dz * fz) / d < .3) continue;
@@ -17405,160 +17392,157 @@ function prankTarget(C) {
   }
   return best;
 }
-// knocked about: a player's own character tumbles (e_game knock); a computer teammate stumbles
-function prankApply(C, from, msg, pw) { if (C === leader) knock(C, from, msg, pw); else folKnock(C, from, pw); }
-function prankHit(T, from, pw, msg, fx, th, by) {
-  prankFx(T, fx); impNote(fx === 'hit' ? 'hit' : 'sh', by, T.id); if (mine(T)) prankApply(T, from, mine(T) && T === leader ? msg : null, pw);
-  if (NET.on) nsend({ t: 'knock', id: T.id, x: from.x, z: from.z, m: msg, pw, fx, th, by });
+// the right mouse button grabs only when someone's right there; otherwise it's the character's own move
+function swingTryMouse() { const C = leader; if (!C || PRK.grab || !swingCan(C) || C.jail || C.grabBy || !swingTarget(C)) return false; PRK.mHold = true; return true; }
+function swingCan(C) { return C && mine(C) && STATE === 'play' && !C.frozen && !(typeof GHOST !== 'undefined' && GHOST.on) && !C.climbing && !C.mantle && !C.carried && !C.on && !(C.tumble > 0) && !EMO.open && !POUCH.open; }
+// ---------- taking hold, letting go ----------
+function swingGrab(C, T) {
+  PRK.grab = { id: T.id, t: 0, w: 0, th: Math.atan2(T.pos.x - C.pos.x, T.pos.z - C.pos.z), phi: null }; C.grabbing = true; C.yaw = PRK.grab.th;
+  grabSet(T, C.id, true); SND.push(); impNote('grab', C.id, T.id); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) { }
 }
-function prankFx(T, fx) {
-  const head = V3(T.pos.x, T.pos.y + T.h * .95, T.pos.z), v = prkVol(head);
-  if (fx === 'hit') { tone(620, 190, .13, .09 * v, 'square'); nz(.06, 2600, 2, .12 * v);
-    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28; emit(head, V3(Math.cos(a) * 9, R(6, 12), Math.sin(a) * 9), new THREE.Color(2.4, 2, .5), R(.25, .4), R(.5, .8), 60, 2); } }
-  else if (fx === 'shove') { SND.thud(.16 * v); for (let i = 0; i < 7; i++) emit(V3(T.pos.x, T.pos.y + .4, T.pos.z), V3(R(-9, 9), R(2, 7), R(-9, 9)), new THREE.Color(.32, .29, .26), R(.25, .5), R(.35, .6), 30, 2); }
+function prankRelease(C) { swingRelease(C, false); }   // (let go gently: the jar, a wriggle, a fall)
+function swingRelease(C, fling) {
+  const Gb = PRK.grab; if (!Gb) return; PRK.grab = null; PRK.mHold = PRK.tHold = false; swPathShow(false);
+  if (C) { C.grabbing = false; C.swingLock = false; C.swW = 0; C.swTilt = 0; }
+  const V = chars[Gb.id]; if (!V) return;
+  if (fling && Math.abs(Gb.w) > SW.THROW && C) { swingFling(C, V, Gb.w, Gb.th); return; }
+  if (V.grabBy === (C && C.id)) grabSet(V, C.id, false); else if (NET.on && C) nsend({ t: 'grab', id: V.id, by: C.id, on: 0 });
 }
-// a computer teammate: a short stumble, kept on the level it's on
+function grabSet(T, by, on) { if (mine(T)) grabApply(T, on ? by : null); if (NET.on) nsend({ t: 'grab', id: T.id, by, on: on ? 1 : 0 }); }
+function grabApply(T, by) {
+  const was = T.grabBy; T.grabBy = by; T.grabT = 0; T.struggle = 0; T.swTh = null;
+  if (by && T === leader) toast(TRT`${prkWho(chars[by])}捉住咗你！狂撳跳掣掙甩佢`, 2.4);
+  if (!by) { T.swTilt = 0; if (was && T === leader) T.vel.y = Math.max(T.vel.y, 12); }
+}
+// ---------- the throw ----------
+function swingVel(C, V, w, th) {
+  const s = Math.sign(w) || 1, a = Math.min(Math.abs(w), SW.WMAX), m = SW_MASS[V.id] || 1, p = SW_POW[C.id] || 1, k = p / Math.sqrt(m);
+  const tx = Math.cos(th) * s, tz = -Math.sin(th) * s;   // (the way they're going round at that moment)
+  const vh = (22 + a * 9.5) * k, vy = (28 + a * 4.6) * Math.min(1.15, k);
+  return V3(tx * vh, vy, tz * vh);
+}
+function swingFling(C, V, w, th) {
+  const v = swingVel(C, V, w, th), p = V.pos.clone(); p.y += .6;
+  flingApplyAny(V, p, v, C.id); if (NET.on) nsend({ t: 'fling', id: V.id, by: C.id, p: p.toArray().map(x => +x.toFixed(2)), v: v.toArray().map(x => +x.toFixed(1)) });
+  impNote('sw', C.id, V.id); SND.swish(); cam.shake = Math.max(cam.shake, .18);
+  if (C === leader) toast(TRT`揈咗${prkWho(V)}出去！`, 1.4);
+}
+function flingApplyAny(V, p, v, by) {
+  if (!mine(V)) { V.grabBy = null; V.swTilt = 0; return; }
+  V.grabBy = null; V.swTh = null; V.struggle = 0; V.pos.copy(p); V.climbing = false; V.mantle = null; V.on = null; V.hop = null; V.crouch = false;
+  V.fling = { t: 0, by, x: p.x, z: p.z, roll: 0 };
+  if (V === leader) { V.vel.copy(v); V.grounded = false; V.tumble = 1.6; toast(TRT`${prkWho(chars[by])}揈咗你出去！`, 1.6); }
+  else { V.kb = { vx: v.x, vz: v.z, vy: v.y, t: 1.6, fly: true }; V.tumble = 1.6; }
+}
+// landing: a puff of dust, a thud, and how far that was
+function flingTick(C, dt) {
+  const F = C.fling; if (!F) return; F.t += dt; F.roll += dt * 11;
+  const ground = C === leader ? C.grounded : !!(C.kb && C.kb.gr);
+  if ((ground && F.t > .15) || F.t > 3.5 || C.frozen || C.grabBy) {
+    C.fling = null; C.swTilt = 0; C.flRoll = 0; if (C === leader) C.tumble = Math.min(C.tumble || 0, .35); else if (C.kb) C.kb.t = Math.min(C.kb.t, .2);
+    if (ground) { const d = Math.hypot(C.pos.x - F.x, C.pos.z - F.z), cm = d * 4 / ((chars.dad && chars.dad.h) || 5);
+      SND.thud(.22 * clamp(1.15 - camera.position.distanceTo(C.pos) / 520, .06, 1)); for (let i = 0; i < 10; i++) emit(V3(C.pos.x, C.pos.y + .4, C.pos.z), V3(R(-12, 12), R(3, 9), R(-12, 12)), new THREE.Color(.34, .31, .28), R(.3, .6), R(.4, .7), 30, 2);
+      if (C === leader || chars[F.by] === leader) toast(TRT`飛咗 ${cm >= 100 ? (cm / 100).toFixed(1) + TR(' 米') : Math.round(cm) + TR(' 厘米')}！`, 1.5); }
+    return;
+  }
+  C.flRoll = F.roll;   // (tumbling head over heels on the way)
+}
+// a computer teammate knocked about: a short hop, kept on the level it's on (or, flung, wherever it lands)
 function folKnock(F, from, pw) {
   const dx = F.pos.x - from.x, dz = F.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
   F.kb = { vx: dx / d * 30 * pw, vz: dz / d * 30 * pw, vy: 12 + 22 * pw, t: .3 + .4 * Math.min(1, pw) }; F.tumble = F.kb.t;
 }
 function folKbTick(F, dt) {
-  const K = F.kb; K.t -= dt; K.vy = Math.max(TERM, K.vy - G * dt);
+  const K = F.kb; K.t -= dt; K.vy = Math.max(TERM, K.vy - G * dt); K.gr = false;
   const nx = F.pos.x + K.vx * dt, nz = F.pos.z + K.vz * dt, [s0] = supportAt(F.pos.x, F.pos.z, F.r * .55, F.pos.y + 1), [s1] = supportAt(nx, nz, F.r * .55, F.pos.y + 1);
-  if (s1 > s0 - 3 && s1 < F.pos.y + 1.2 && !solidAt(nx, F.pos.y + F.h * .5, nz)) { F.pos.x = nx; F.pos.z = nz; } else { K.vx *= -.2; K.vz *= -.2; }
+  const wall = solidAt(nx, F.pos.y + F.h * .5, nz) || (s1 > F.pos.y + 1.2);
+  if (!wall && (K.fly || s1 > s0 - 3)) { F.pos.x = nx; F.pos.z = nz; } else { K.vx *= K.fly ? -.25 : -.2; K.vz *= K.fly ? -.25 : -.2; }
   const [sup] = supportAt(F.pos.x, F.pos.z, F.r * .55, F.pos.y + 1); F.pos.y += K.vy * dt; let gr = false;
   if (F.pos.y <= sup) { F.pos.y = sup; K.vy = 0; gr = true; const k = Math.max(0, 1 - 7 * dt); K.vx *= k; K.vz *= k; }
-  F.tumble = Math.max(F.tumble || 0, .05); F.state = 'tumble'; F.spd = 0;
+  const top = ceilAt ? ceilAt(F.pos.x, F.pos.z, F.pos.y)[0] : 1e9; if (F.pos.y + F.h > top && K.vy > 0) { K.vy = 0; F.pos.y = top - F.h; }
+  K.gr = gr; F.tumble = Math.max(F.tumble || 0, .05); F.state = 'tumble'; F.spd = 0; flingTick(F, dt);
   if (K.t <= 0 && gr) { F.kb = null; F.tumble = 0; }
   return true;
 }
-// ---------- Z: shove ----------
-function prankShove(C) {
-  C.shoveT = .38; SND.push(); const T = prankTarget(C); if (!T) { SND.swish(); return; }
-  const fx = Math.sin(C.yaw), fz = Math.cos(C.yaw);
-  prankHit(T, V3(T.pos.x - fx * 4, T.pos.y, T.pos.z - fz * 4), C.id === 'bear' ? 1.3 : .72, TRT`${prkWho(C)}推咗你一下！`, 'shove', null, C.id);
-  cam.shake = Math.max(cam.shake, .1);
+// ---------- the swing: turning the stick round builds speed ----------
+const _swF = V3(), _swR = V3();
+function grabberTick(C, dt) {
+  const Gb = PRK.grab, V = chars[Gb.id]; Gb.t += dt;
+  if (!V || V.frozen || V.jail || V.dig || C.frozen || C.climbing || C.tumble > 0 || Gb.t > GRAB_MAX || V.pos.distanceTo(C.pos) > 40 || Math.abs(V.pos.y - C.pos.y) > 14) { swingRelease(C, false); return; }
+  const mv = readMove(); let cranked = false;
+  if (mv.m > .45) {
+    const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
+    const phi = Math.atan2(fx * mv.y + rx * mv.x, fz * mv.y + rz * mv.x);
+    if (Gb.phi !== null) { const d = wrapPi(phi - Gb.phi);
+      if (Math.abs(d) > .01 && Math.abs(d) < 2.4) { cranked = true;   // (each bit of a circle pushes the spin: the same way speeds it up, the other way brakes)
+        const m = SW_MASS[V.id] || 1, p = SW_POW[C.id] || 1; Gb.w = clamp(Gb.w + d * SW.K * p / m, -SW.WMAX, SW.WMAX); } }
+    Gb.phi = phi;
+  } else Gb.phi = null;
+  Gb.w *= Math.exp(-(cranked || mv.m > .45 ? SW.FR : SW.FR_IDLE) * dt);   // (momentum: it carries on, slowing down)
+  const spin = Math.abs(Gb.w) > SW.SPIN; C.swingLock = spin;
+  if (spin) { Gb.th += Gb.w * dt; C.yaw = Gb.th; } else { Gb.th = angDamp(Gb.th, C.yaw, 10, dt); if (Math.abs(Gb.w) < .05) Gb.w = 0; }
+  C.swW = Gb.w; const lift = clamp((Math.abs(Gb.w) - 2) / 8, 0, 1); C.swTilt = -.18 * lift;   // (leaning back against the pull)
+  if (spin) { C.state = 'swing'; C.spd = Math.abs(Gb.w); if (!Gb.snd || T - Gb.snd > Math.PI * 2 / Math.max(2, Math.abs(Gb.w))) { Gb.snd = T; SND.swish(); } }
+  swPath(C, V, Gb);
 }
-// ---------- X: throw ----------
-function prankThrow(C) {
-  ray.setFromCamera(_sc, camera); const o = ray.ray.origin.clone(), dir = ray.ray.direction.clone();
-  const [t] = rayHit(o, dir, 340); const to = o.addScaledVector(dir, Math.min(t, 340) - .3);
-  const from = V3(C.pos.x + Math.sin(C.yaw) * 1.2, C.pos.y + C.h * .8, C.pos.z + Math.cos(C.yaw) * 1.2);
-  if (from.distanceTo(to) > 280) to.copy(from).addScaledVector(V3().subVectors(to, from).normalize(), 280);
-  C.yaw = Math.atan2(to.x - from.x, to.z - from.z);
-  const k = Math.floor(rnd() * 3), id = `${NET.my || 'me'}:${++PRK.n}`, dur = clamp(from.distanceTo(to) / 150, .22, 1.7);
-  prankLaunch(from, to, dur, k, id, C.id, true); if (NET.on) nsend({ t: 'thr', a: from.toArray(), b: to.toArray(), d: dur, k, id, by: C.id });
-  C.thrT = .32; SND.swish();
+// the one being swung (run by whoever owns them): round the grabber, lifted off their feet as it speeds up
+function grabVictimTick(V, dt) {
+  const Gc = chars[V.grabBy]; V.grabT = (V.grabT || 0) + dt;
+  if (!Gc || Gc.frozen || V.frozen || V.jail || V.grabT > GRAB_MAX + 2 || Gc.pos.distanceTo(V.pos) > 44) { grabApply(V, null); return; }
+  let th, w;
+  if (Gc === leader && PRK.grab && PRK.grab.id === V.id) { th = PRK.grab.th; w = PRK.grab.w; }   // (the grabber's on this machine)
+  else { w = Gc.state === 'swing' ? (Gc.swW || 0) : 0;   // (from the network: spin on locally, eased back to what the grabber says)
+    if (V.swTh == null) V.swTh = Gc.yaw; V.swTh += w * dt; V.swTh = angDamp(V.swTh, Gc.yaw + (Math.abs(w) > SW.SPIN ? w * .05 : 0), Math.abs(w) > SW.SPIN ? 3 : 12, dt); th = V.swTh; }
+  const lift = clamp((Math.abs(w) - 2) / 8, 0, 1), d = Gc.r + V.r + .6 + lift * V.h * .55;
+  const ax = Gc.pos.x + Math.sin(th) * d, az = Gc.pos.z + Math.cos(th) * d, ay = Gc.pos.y + lift * Gc.h * .55;
+  const k = 1 - Math.exp(-(Math.abs(w) > SW.SPIN ? 30 : 14) * dt), nx = lerp(V.pos.x, ax, k), nz = lerp(V.pos.z, az, k);
+  if (!solidAt(nx, V.pos.y + V.h * .5, nz) && !solidAt(nx, V.pos.y + 1, nz)) { V.pos.x = nx; V.pos.z = nz; } else if (Math.abs(w) > SW.SPIN && Gc === leader && PRK.grab) { PRK.grab.w *= .35; SND.thud(.12); }   // (swung into a wall: thump, and the spin dies)
+  V.pos.y = Math.max(lerp(V.pos.y, ay, k), supportAt(V.pos.x, V.pos.z, V.r * .5, V.pos.y + 1)[0]);
+  V.vel.set(0, 0, 0); V.grounded = lift < .1; V.yaw = th + Math.PI; V.swTilt = lift * 1.25; V.state = lift > .1 ? 'air' : 'idle';
+  const wr = V === leader ? pressed.Space : rnd() < dt * .25;   // (a computer teammate wriggles too, now and then)
+  if (wr) { V.struggle = (V.struggle || 0) + (V === leader ? (Math.abs(w) > 6 ? .1 : .2) : .34); V.squash = -.35;   // (dizzy at speed: harder to get away)
+    if (V.struggle >= 1) { grabApply(V, null); if (NET.on) nsend({ t: 'grab', id: V.id, by: Gc.id, on: 0, x: 1 }); if (Gc === leader && PRK.grab && PRK.grab.id === V.id) { PRK.grab = null; Gc.grabbing = false; Gc.swingLock = false; Gc.swTilt = 0; swPathShow(false); }
+      if (V === leader) knock(V, Gc.pos, TR('掙甩咗！'), .35); else folKnock(V, Gc.pos, .35); } }
 }
-function prankLaunch(a, b, dur, k, id, by, mineOne) {
-  const I = prkItems()[k] || prkItems()[0], m = new THREE.Mesh(I.g, I.m); m.castShadow = true; m.position.copy(a); fxGroup.add(m);
-  PRK.items.push({ m, a: a.clone(), b: b.clone(), t: 0, dur, h: Math.min(30, a.distanceTo(b) * .2) + 3, id, by, mine: mineOne, rest: 0, fall: 0 });
+// the one being held looks at whoever's holding them (the camera swings round with the spin)
+function swingCam(dt) {
+  const L = leader, Gc = L && L.grabBy && chars[L.grabBy]; if (!Gc) return false;
+  const want = Math.atan2(L.pos.x - Gc.pos.x, L.pos.z - Gc.pos.z);
+  cam.yaw = angDamp(cam.yaw, want, 26, dt); cam.pitch = damp(cam.pitch, .16, 4, dt); return true;
 }
-function prankDrop(id) { const i = PRK.items.findIndex(P => P.id === id); if (i >= 0) { const P = PRK.items[i]; fxGroup.remove(P.m); PRK.items.splice(i, 1); } }
-function prankItemsTick(dt) {
-  for (let i = PRK.items.length - 1; i >= 0; i--) {
-    const P = PRK.items[i], M = P.m;
-    if (P.rest) { if ((P.rest -= dt) <= 0) { fxGroup.remove(M); PRK.items.splice(i, 1); } continue; }   // (lies there a moment, then it's gone)
-    P.t += dt; const u = Math.min(1, P.t / P.dur);
-    if (u < 1) { M.position.lerpVectors(P.a, P.b, u); M.position.y += Math.sin(u * Math.PI) * P.h; }
-    else { const [s] = supportAt(M.position.x, M.position.z, .3, M.position.y + .5); if (M.position.y - s > .7) { P.fall = Math.max(TERM, P.fall - G * dt); M.position.y = Math.max(s + .55, M.position.y + P.fall * dt); } }
-    M.rotation.x += dt * 13; M.rotation.z += dt * 8;
-    if (P.mine) for (const T of party) {   // (only the thrower's game decides who it hit)
-      if (T.id === P.by || T.frozen || T.dig || !T.root.visible) continue; const p = M.position;
-      if (Math.hypot(p.x - T.pos.x, p.z - T.pos.z) < T.r + .9 && p.y > T.pos.y - .4 && p.y < T.pos.y + T.h + .6) {
-        prankHit(T, V3(p.x - (P.b.x - P.a.x) * .05, T.pos.y, p.z - (P.b.z - P.a.z) * .05), .42, TRT`${prkWho(chars[P.by])}掟中你！`, 'hit', P.id, P.by);
-        fxGroup.remove(M); PRK.items.splice(i, 1); break;
-      }
-    }
-    if (PRK.items[i] !== P) continue;
-    const [s] = supportAt(M.position.x, M.position.z, .3, M.position.y + .5);
-    if (u >= 1 && M.position.y - s <= .75) { P.rest = 3; M.rotation.set(R(0, 3), R(0, 6), 0); nz(.05, 3400, 2, .05 * prkVol(M.position));
-      for (let k = 0; k < 5; k++) emit(M.position.clone(), V3(R(-6, 6), R(3, 8), R(-6, 6)), new THREE.Color(.45, .42, .38), R(.12, .25), R(.25, .45), 200, 1); }
-  }
+// ---------- where they'd land: a dotted arc that swings round with you ----------
+let _swP = null; const SWP_N = 18;
+function swPathMesh() {
+  if (_swP) return _swP; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SWP_N * 3), 3));
+  const a = new Float32Array(SWP_N); for (let i = 0; i < SWP_N; i++) a[i] = 1 - i / SWP_N; g.setAttribute('aA', new THREE.BufferAttribute(a, 1));
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: true, uniforms: { uS: { value: 1 }, uC: { value: new THREE.Color(1.5, 1.05, .5) } },
+    vertexShader: 'attribute float aA; varying float vA; uniform float uS; void main(){ vA=aA; vec4 mv=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mv; gl_PointSize=clamp(uS*(.55+.45*aA)/-mv.z,2.5,8.); }',
+    fragmentShader: 'varying float vA; uniform vec3 uC; void main(){ vec2 q=gl_PointCoord-.5; float r=length(q); if(r>.5) discard; gl_FragColor=vec4(uC,(1.-smoothstep(.38,.5,r))*(.3+.55*vA)); }' });
+  _swP = new THREE.Points(g, m); _swP.frustumCulled = false; _swP.visible = false; _swP.renderOrder = 5; fxGroup.add(_swP); return _swP;
 }
-// ---------- B: shout ----------
-function prankYell(C) {
-  const w = Math.floor(rnd() * PRK_YELL.length); prankYellFx(C, w); impNote('yell', C.id); if (NET.on) nsend({ t: 'yell', id: C.id, w });
-  if (!NET.client) noise(V3(C.pos.x, C.pos.y + 1, C.pos.z), 1.3);   // (a shout: the cooker hood doesn't drown it)
+function swPathShow(on) { if (_swP) _swP.visible = on; }
+function swPath(C, V, Gb) {
+  const P = swPathMesh(); if (Math.abs(Gb.w) < SW.THROW + .4) { P.visible = false; return; }
+  const v = swingVel(C, V, Gb.w, Gb.th), p0 = V.pos, pos = P.geometry.attributes.position, dtS = .055; let x = p0.x, y = p0.y + .6, z = p0.z, vy = v.y, n = 0;
+  for (let i = 0; i < SWP_N; i++) { pos.setXYZ(i, x, y, z); n++; x += v.x * dtS; z += v.z * dtS; y += vy * dtS; vy -= G * dtS;
+    if (vy < 0 && y <= supportAt(x, z, .5, y + 2)[0]) { for (let j = i + 1; j < SWP_N; j++) pos.setXYZ(j, x, supportAt(x, z, .5, y + 2)[0] + .3, z); break; } }
+  pos.needsUpdate = true; P.material.uniforms.uS.value = RS.h * renderer.getPixelRatio() * .9; P.visible = true;
 }
-function prankYellFx(C, w) {
-  if (!C) return; PRK.yb[C.id] = { t: 0, x: PRK_YELL[w] || PRK_YELL[0] };
-  prankShoutSnd(PRK_PITCH[C.id] || 1, prkVol(C.pos));
-  // whoever's close jumps out of their skin (each game does its own)
-  for (const T of party) { if (T === C || T.frozen || !mine(T) || T.dig) continue; if (Math.hypot(T.pos.x - C.pos.x, T.pos.z - C.pos.z) > 34 || Math.abs(T.pos.y - C.pos.y) > 8) continue;
-    if (T === leader) { if (T.grounded && !T.climbing && !T.mantle && !T.on) { T.vel.y = Math.max(T.vel.y, 30); T.grounded = false; T.squash = -.6; } }
-    else if (!T.kb && !T.on && !T.hop) T.kb = { vx: 0, vz: 0, vy: 22, t: .25 }; }
-}
-function prankShoutSnd(pitch, vol) {
-  const A = AU.ctx; if (!A || vol < .02) return; const t = A.currentTime, f0 = 300 * pitch;
-  const o = A.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f0 * .85, t); o.frequency.linearRampToValueAtTime(f0 * 1.3, t + .08); o.frequency.exponentialRampToValueAtTime(f0 * .78, t + .46);
-  const g = A.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5 * vol, t + .035); g.gain.setValueAtTime(.5 * vol, t + .3); g.gain.exponentialRampToValueAtTime(.0001, t + .55);
-  const f1 = A.createBiquadFilter(); f1.type = 'bandpass'; f1.Q.value = 4; f1.frequency.setValueAtTime(640 * pitch, t); f1.frequency.linearRampToValueAtTime(520 * pitch, t + .45);
-  const f2 = A.createBiquadFilter(); f2.type = 'bandpass'; f2.Q.value = 6; f2.frequency.setValueAtTime(1850 * pitch, t); f2.frequency.linearRampToValueAtTime(2250 * pitch, t + .45);
-  o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); g.connect(AU.out); o.start(t); o.stop(t + .6);
-  nz(.07, 2800, .9, .07 * vol);
-}
-// ---------- input + every frame ----------
-// ---------- hold Z: grab and drag ----------
-// The grabber's game keeps the hold; the one grabbed is moved by whoever owns them (grabVictimTick).
-function prankGrab(C, T) {
-  PRK.grab = { id: T.id, t: 0 }; C.grabbing = true; grabSet(T, C.id, true); SND.push(); impNote('grab', C.id, T.id);
-}
-function prankRelease(C) { const G = PRK.grab; if (!G) return; PRK.grab = null; PRK.tGrab = false; if (C) C.grabbing = false; const T = chars[G.id]; if (T && T.grabBy === (C && C.id)) grabSet(T, C.id, false); else if (T && NET.on) nsend({ t: 'grab', id: T.id, by: C.id, on: 0 }); }
-function grabSet(T, by, on) { if (mine(T)) grabApply(T, on ? by : null); if (NET.on) nsend({ t: 'grab', id: T.id, by, on: on ? 1 : 0 }); }
-function grabApply(T, by) {
-  const was = T.grabBy; T.grabBy = by; T.grabT = 0; T.struggle = 0;
-  if (by && T === leader) toast(TRT`${prkWho(chars[by])}捉住咗你！狂撳跳掣掙甩佢`, 2.4);
-  if (!by && was && T === leader) T.vel.y = Math.max(T.vel.y, 12);
-}
-function grabberTick(C) {   // (let go when it stops making sense)
-  const G = PRK.grab, V = chars[G.id]; G.t += 1 / 60;
-  if (!V || V.frozen || V.jail || V.dig || C.frozen || C.climbing || C.tumble > 0 || G.t > GRAB_MAX || V.pos.distanceTo(C.pos) > 40 || Math.abs(V.pos.y - C.pos.y) > 12) prankRelease(C);
-}
-// the one being dragged (run by their owner): pulled to just in front of the grabber; mash jump to get away
-function grabVictimTick(C, dt) {
-  const G = chars[C.grabBy]; C.grabT = (C.grabT || 0) + dt;
-  if (!G || G.frozen || C.frozen || C.jail || C.grabT > GRAB_MAX + 2 || G.pos.distanceTo(C.pos) > 44) { grabApply(C, null); return; }
-  const fx = Math.sin(G.yaw), fz = Math.cos(G.yaw), d = G.r + C.r + .6, ax = G.pos.x + fx * d, az = G.pos.z + fz * d;
-  const k = 1 - Math.exp(-14 * dt), nx = lerp(C.pos.x, ax, k), nz = lerp(C.pos.z, az, k);
-  if (!solidAt(nx, C.pos.y + C.h * .5, nz) && !solidAt(nx, C.pos.y + 1, nz)) { C.pos.x = nx; C.pos.z = nz; }
-  C.vel.x = 0; C.vel.z = 0; C.yaw = angDamp(C.yaw, G.yaw + Math.PI, 10, dt);
-  const wr = C === leader ? pressed.Space : rnd() < dt * .25;   // (a computer teammate wriggles too, now and then)
-  if (wr) { C.struggle = (C.struggle || 0) + (C === leader ? .2 : 1); C.squash = -.35;
-    if (C.struggle >= 1) { grabApply(C, null); if (NET.on) nsend({ t: 'grab', id: C.id, by: G.id, on: 0, x: 1 }); if (G === leader && PRK.grab && PRK.grab.id === C.id) { PRK.grab = null; G.grabbing = false; }
-      if (C === leader) { knock(C, G.pos, TR('掙甩咗！'), .35); } else folKnock(C, G.pos, .35); } }
-}
-function prankReady(k) { if (PRK.cd[k] > T) return false; PRK.cd[k] = T + PRK_CD[k]; return true; }
-function prankInput() {
-  const C = leader; const can = C && mine(C) && !C.frozen && !(typeof GHOST !== 'undefined' && GHOST.on) && !C.climbing && !C.mantle && !C.carried && !C.on && !(C.tumble > 0) && !EMO.open && !POUCH.open;
-  if (PRK.tdown && !PRK.tYell && T - PRK.tdown > .45) { PRK.tYell = true; const tg = C && can && !C.jail ? prankTarget(C) : null; if (tg) { PRK.tGrab = true; prankGrab(C, tg); } else pressed.KeyB = true; if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) { } }
-  if (PRK.tRel) { PRK.tRel = false; prankRelease(C); }
-  if (PRK.grab) grabberTick(C);
-  if (!can || C.jail || C.grabBy) { PRK.zDown = 0; if (PRK.grab && (!can || C.jail || C.grabBy)) prankRelease(C); return; }
-  if (pressed.PrankTap) { if (prankTarget(C)) { if (prankReady('shove')) prankShove(C); } else pressed.KeyX = true; }
-  // Z: a tap shoves; held, it grabs (and lets go when you do)
-  const z = !!keys.KeyZ;
-  if (z && !PRK.zDown) { PRK.zDown = T; PRK.zTried = false; const t0 = prankTarget(C); PRK.zTarget = t0 && t0.id; }   // (who was in front when you pressed it)
-  if (z && !PRK.grab && !PRK.zTried && T - PRK.zDown >= GRAB_HOLD) { PRK.zTried = true;
-    const t0 = PRK.zTarget && chars[PRK.zTarget], ok = t0 && !t0.frozen && !t0.jail && !t0.dig && Math.hypot(t0.pos.x - C.pos.x, t0.pos.z - C.pos.z) < C.r + t0.r + 9 && Math.abs(t0.pos.y - C.pos.y) < 8;
-    const tg = ok ? t0 : prankTarget(C); if (tg) prankGrab(C, tg); }
-  if (!z && PRK.zDown) { const held = T - PRK.zDown; PRK.zDown = 0; if (PRK.grab && !PRK.tGrab) prankRelease(C); else if (held < GRAB_HOLD && prankReady('shove')) prankShove(C); }
-  if (pressed.KeyX && prankReady('throw')) prankThrow(C);
-  if (pressed.KeyB) { if (PRK.cd.yell > T) toast(TRT`把聲仲未返（${Math.ceil(PRK.cd.yell - T)} 秒）`, 1.4); else if (prankReady('yell')) prankYell(C); }
+// ---------- input, every frame ----------
+function swingInput(dt) {
+  const C = leader, held = !!keys.KeyZ || PRK.mHold || PRK.tHold;
+  if (PRK.grab) grabberTick(C, dt);
+  if (!swingCan(C) || C.jail || C.grabBy) { if (PRK.grab) swingRelease(C, false); PRK.was = held; return; }
+  if (held && !PRK.was && !PRK.grab) { const tg = swingTarget(C); if (tg) swingGrab(C, tg); else if (!PRK.mHold && T - PRK.noOne > 6) { PRK.noOne = T; toast(TR('前面冇人捉得到——行埋隊友身邊先'), 1.6); } }
+  if (!held && PRK.was && PRK.grab) swingRelease(C, true);
+  PRK.was = held;
 }
 function prankTick(dt) {
-  prankItemsTick(dt);
-  if (!PRK.told && STATE === 'play' && playT > 40) { PRK.told = true; toast(TOUCH ? TR('惡搞：撳「惡搞」推人／掟嘢 · 按住捉人（冇人就大叫）') : TR('惡搞：Z 推人（按住捉人）· X 掟嘢 · B 大叫（會引人過嚟）'), 4.5); }
-  for (const id of IDS) {
-    const B = PRK.yb[id]; let el = $('yb-' + id);
-    if (!B) { if (el) el.classList.remove('on'); continue; }
-    B.t += dt; if (!el) { el = document.createElement('div'); el.id = 'yb-' + id; el.className = 'ybub'; el.innerHTML = '<span></span>'; $('hud').appendChild(el); }
-    if (el._x !== B.x) { el._x = B.x; el.firstChild.textContent = B.x; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
-    const C = chars[id], p = V3(C.pos.x, C.pos.y + C.h * 1.25, C.pos.z);
-    const on = B.t < 1.5 && party.includes(C) && project(p, el, 0, -10) && camera.position.distanceTo(p) < 700;
-    el.classList.toggle('on', on); if (B.t > 1.7) { delete PRK.yb[id]; el._x = null; }
-  }
+  if (!PRK.told && STATE === 'play' && playT > 40 && party.length > 1) { PRK.told = true; toast(TOUCH ? TR('捉人：按住「捉人」捉住隊友，搖桿轉圈越轉越快，放手就揈佢出去') : TR('捉人：按住 Z（或右鍵）捉住隊友，方向鍵轉圈越轉越快，放手就揈佢出去'), 5); }
+  if (leader && leader.fling) flingTick(leader, dt);
 }
+// after the leader has moved: someone spinning shows (and sends) it
+function swingPost() { const C = leader; if (C && C.swingLock && PRK.grab) { C.state = 'swing'; C.spd = Math.abs(C.swW || 0); } }
 
 // =====================================================================
 //  玻璃樽 · the jam jars where you lock up who you think is the impostor (online, 內鬼 rounds only)
@@ -17653,7 +17637,7 @@ function jarHint(L) {
   const V = PRK.grab && chars[PRK.grab.id], key = TOUCH ? TR('按「用」') : '<kbd>E</kbd>';
   if (V && !J.occ && NET.slots[V.id]) return JAR.cd > T ? TRT`樽蓋卡住咗——${Math.ceil(JAR.cd - T)} 秒後先用得` : TRT`${key} 閂蓋：將${prkWho(V)}關入玻璃樽，揭佢係咪內鬼`;
   if (J.occ && !J.imp) return TRT`${key} 打開樽蓋放${prkWho(chars[J.occ])}出嚟`;
-  if (!J.occ && !V) return TRT`玻璃樽：${TOUCH ? TR('按住「惡搞」') : TR('按住 <kbd>Z</kbd>')} 捉住你懷疑嘅人，拖到樽口再 ${key} 閂蓋`;
+  if (!J.occ && !V) return TRT`玻璃樽：${TOUCH ? TR('按住「捉人」') : TR('按住 <kbd>Z</kbd>')} 捉住你懷疑嘅人，拖到樽口再 ${key} 閂蓋`;
   return '';
 }
 // ---------- the host decides ----------
@@ -17789,7 +17773,7 @@ function guideHeader() {
 const ROLE = {
   dad: [TR('放大或者縮細嘢——連隊友都得'), TR('擋路嘅門擋、太細嘅窿、要墊腳嘅箱；射細隊友鑽窿，射大佢就易俾人見到')],
   sq: [TR('由高處滑翔落去，仲可以抱住隊友一齊飛'), TR('枱面、雪櫃頂、屋頂之間嘅大距離')],
-  bear: [TR('推得郁重嘢，推人都最大力'), TR('門擋、木箱、監視鏡頭')],
+  bear: [TR('推得郁重嘢，揈人都揈得最遠'), TR('門擋、木箱、監視鏡頭')],
   cham: [TR('企定唔郁就會變色隱形；伸脷攞遠處嘅細嘢'), TR('大人望過嚟嗰陣、攞唔到嘅零件')],
   hog: [TR('縮成波衝出去，撞跌擋路嘅嘢'), TR('架上嘅嘢、監視鏡頭、細件障礙物')],
   rab: [TR('跳到好高；育兒袋袋住幾件道具'), TR('高嘅掣、門扣；放彈簧墊幫隊友上去')],
@@ -17886,7 +17870,7 @@ function howtoShow(cb) {
   el.innerHTML = TRT`<div class="hc"><div class="hh"><div><small class="k">點樣玩</small><h2>細到冇人留意</h2></div><p>${net ? TR('一齊搵齊零件，變返大個。') : TR('帶住大家，搵方法變返大個。')}</p></div>
     <div class="hp">${P.map((p, i) => `<section style="--d:${(.12 + i * .09).toFixed(2)}s"><figure class="hi hi-${p.img}" style="background-image:url(${HOWTO_IMG[p.img] || ''})">${p.fx}<b class="hn">${i + 1}</b></figure>
       <h3>${p.n}</h3><p>${p.d}</p><div class="hks">${howtoKeys(p.k)}</div></section>`).join('')}</div>
-    <div class="hf"><span class="hx">${net ? (TOUCH ? TR('多人：「惡搞」掣推人掟嘢，「我喺度」叫隊友過嚟') : TR('多人：<kbd>Z</kbd> 推人 <kbd>X</kbd> 掟嘢 <kbd>B</kbd> 大叫 <kbd>G</kbd> 叫隊友集合')) : (TOUCH ? TR('暫停選單入面隨時睇返') : TR('<kbd>Esc</kbd> 暫停 · 暫停選單入面隨時睇返'))}</span>
+    <div class="hf"><span class="hx">${net ? (TOUCH ? TR('多人：按住「捉人」捉住隊友，搖桿轉圈，放手揈佢出去') : TR('多人：按住 <kbd>Z</kbd>（或右鍵）捉住隊友，方向鍵轉圈，放手揈出去 · <kbd>G</kbd> 叫隊友集合')) : (TOUCH ? TR('暫停選單入面隨時睇返') : TR('<kbd>Esc</kbd> 暫停 · 暫停選單入面隨時睇返'))}</span>
       <button class="hgo">${TOUCH ? TR('明白，開始') : TR('明白，開始')}${TOUCH ? '' : ' <kbd>Space</kbd>'}</button></div></div>`;
   HOWTO.on = true; HOWTO.cb = cb || null; HOWTO.t = performance.now();
   if (!net && STATE === 'play') { PAUSED = true; document.body.classList.add('howto-paused'); if (document.pointerLockElement) document.exitPointerLock(); }
@@ -17980,7 +17964,7 @@ fpsSelSync();
 
 requestAnimationFrame(frame);
 init().catch(e => { console.error(e); $('err').textContent = TR('載入失敗：') + (e && e.stack || e); });
-if (location.hash === '#dev') window.__VC = () => VC; if (location.hash === '#dev') window.__bn = { POW, powSkip, powCap, powStatic, furLod, furMeshes, SET, get SHELLS() { return SHELLS; }, toyLook, fireGun, get aimRes() { return aimRes; }, impEnd, PRO, setQuest, GUIDE, MP_CH, mpChOf, journeyCard, roleCard, guideKitchenFilm, FILM_MPKIT, abSpotsFind, JAR, jarInput, jarJail, jarHint, prankGrab, prankRelease, impNote, THREE, knock, PRK, prankShove, prankThrow, prankYell, prankTarget, prankLaunch, IMP, impDeal, impPress, impCard, impCrewDown, LF, lfRoute, lfEligible, protoAll, protoGroup, protoTry, protoReach, TT, teamCallFx, ttPlace, OUT, outLean, WIN, winApply, supportAt, solidAt, PEST, CAGES, pestArrive, pestLeave, cageOpen, BK, zipInput, zipNear, inStore, linePt, get bDoor() { return door; }, ACD, abilCD, LOOSE, looseHeld, useHeld, primaryDown, pouchTakeOut, POUCH, looseInput, get T() { return T; }, CINE, cineStart, cineAt, cineSay, SC, scBell, filmPlay, filmEnd, FILM_RECESS, FILM_ESSAY, FILM_END, MPQ_SCHOOL, MPQ_PARK, scFilm, mpSchoolMarker, say, toast, chapterBanner, emoShow, GHOST, ghostPing, watchCycle, keys, grade, RL, REAL, ST, MAT, HUMANS, humanBody, humanAnim, humanGait, buildHuman, SOLID, POUCH, pouchUse, pouchOpen, pouchClose, PROPS, get party() { return party; }, get cols() { return cols; }, ZONES, ZL, STATIC, get LV() { return LV; }, dayCloudTex, camera, MOLE, moleDig, softAt, switchTo, LP, WARPS, PK, SLIDE, parkLit, moonShade, NLOG, netLogText, nlog, LOBBY, mpSaveLoad, mpApplySave, setMyName, hostFreeze, toyUnfreezeAll, UNSTK, unstuck, unInside, PORT, PRO, PO, portalOut, proSkip, prC, prPad, MP_PRO, WATCH, watchCycle, watchTarget, STICK, EMO, EMOTES, renderSticker, emoKit, emoKitDone, emoBuildAll, TTL, titleSetup, titleEnd, RoomEnvironment, livingGet, RF, RFH, RFG, rfHatch, rfTopAt, rfHip, rfGab, FILM_RIDGE, startRoof, birdSees, birdGrab, RF_NEST, get CPS() { return CPS; }, emoDo, emoShow, emoOpen, emoClose, UPS, humanFloor, roomOf, navNearest, ACTS, roomSteps, brainIncident, react, agentRoom, OLDB, YS, AGB, GS, camPowered, doorOpen, mpChecklist, HB, HX, hxSet, hxNear, navPath, NAVN, KM, KID, LIV, scene, THREE, MUS, ARR, BANK, AU, SET, toyFreeze, useProto, TAKE, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, ST, pressButton, LANES, pause, garageHear, TEST, testWarp, WARPS, testAll, startChapter2, NC, batPing, tortShell, crewJoin, hideK, startGame, startChapter, openChapters, step: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); return window.__bn.info(); }, press: c => { pressed[c] = true; }, respawn, batteries, applyQ, chars, party, cam, mom, startMomVisit, switchTo, setQuest, resizables, renderer, keys, get crackBox() { return crackBox; }, get leader() { return leader; }, get STK() { return STK; }, NET, mpConnect, mpPick, mpStartGame, get world() { return { quest, cp, PROTO, LEVEL }; }, TOY, toyFreeze, chamTongue, sqCarry, sqScout, get tongueAim() { return tongueAim; }, SCOUT, joinCham, IDS, roomFor, sizeNotice, useProto, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, VIALS, CRUMBS, stackPress, stackSolve, isBase, bearShove, pushTarget, loadLevel, get LEVEL() { return LEVEL; }, KS, KM, CAT, KID, joinGecko, get cp() { return cp; }, get state() { return STATE; }, set state(v) { STATE = v; }, get meter() { return meter; }, set meter(v) { meter = v; }, get quest() { return quest; }, pauseNow: () => pause(), UNL, unlockKey, openRoster, isUnlocked, buildPartyHUD, hogRoll, coonThrow, frogSwitch, inDark, pebN: () => CREW.peb.length, CREW, get W() { return { ZONES, ZL, BO, HO, LIV, LP, WC, NPCW, enterZone, zoneAt, applyResize, LEVELS, colsNear, cols, crackBox, END_TXT, GS, YS, DECK, GY, WC, ventOpen, latchOpen, mpMarker, zoneFloor, KS }; }, info: () => ({ fps: $('fps').textContent, state: STATE, lv: LEVEL, pos: leader && leader.pos.toArray().map(v => +v.toFixed(2)), st: leader && leader.state, climbing: leader && !!leader.climbing, mom: mom.mode, meter: +meter.toFixed(2), quest, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
+if (location.hash === '#dev') window.__VC = () => VC; if (location.hash === '#dev') window.__bn = { POW, powSkip, powCap, powStatic, furLod, furMeshes, SET, get SHELLS() { return SHELLS; }, toyLook, fireGun, get aimRes() { return aimRes; }, impEnd, PRO, setQuest, GUIDE, MP_CH, mpChOf, journeyCard, roleCard, guideKitchenFilm, FILM_MPKIT, abSpotsFind, JAR, jarInput, jarJail, jarHint, swingGrab, swingRelease, swingTarget, grabberTick, swingVel, swingInput, SW, prankRelease, impNote, THREE, knock, PRK, IMP, impDeal, impPress, impCard, impCrewDown, LF, lfRoute, lfEligible, protoAll, protoGroup, protoTry, protoReach, TT, teamCallFx, ttPlace, OUT, outLean, WIN, winApply, supportAt, solidAt, PEST, CAGES, pestArrive, pestLeave, cageOpen, BK, zipInput, zipNear, inStore, linePt, get bDoor() { return door; }, ACD, abilCD, LOOSE, looseHeld, useHeld, primaryDown, pouchTakeOut, POUCH, looseInput, get T() { return T; }, CINE, cineStart, cineAt, cineSay, SC, scBell, filmPlay, filmEnd, FILM_RECESS, FILM_ESSAY, FILM_END, MPQ_SCHOOL, MPQ_PARK, scFilm, mpSchoolMarker, say, toast, chapterBanner, emoShow, GHOST, ghostPing, watchCycle, keys, grade, RL, REAL, ST, MAT, HUMANS, humanBody, humanAnim, humanGait, buildHuman, SOLID, POUCH, pouchUse, pouchOpen, pouchClose, PROPS, get party() { return party; }, get cols() { return cols; }, ZONES, ZL, STATIC, get LV() { return LV; }, dayCloudTex, camera, MOLE, moleDig, softAt, switchTo, LP, WARPS, PK, SLIDE, parkLit, moonShade, NLOG, netLogText, nlog, LOBBY, mpSaveLoad, mpApplySave, setMyName, hostFreeze, toyUnfreezeAll, UNSTK, unstuck, unInside, PORT, PRO, PO, portalOut, proSkip, prC, prPad, MP_PRO, WATCH, watchCycle, watchTarget, STICK, EMO, EMOTES, renderSticker, emoKit, emoKitDone, emoBuildAll, TTL, titleSetup, titleEnd, RoomEnvironment, livingGet, RF, RFH, RFG, rfHatch, rfTopAt, rfHip, rfGab, FILM_RIDGE, startRoof, birdSees, birdGrab, RF_NEST, get CPS() { return CPS; }, emoDo, emoShow, emoOpen, emoClose, UPS, humanFloor, roomOf, navNearest, ACTS, roomSteps, brainIncident, react, agentRoom, OLDB, YS, AGB, GS, camPowered, doorOpen, mpChecklist, HB, HX, hxSet, hxNear, navPath, NAVN, KM, KID, LIV, scene, THREE, MUS, ARR, BANK, AU, SET, toyFreeze, useProto, TAKE, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, ST, pressButton, LANES, pause, garageHear, TEST, testWarp, WARPS, testAll, startChapter2, NC, batPing, tortShell, crewJoin, hideK, startGame, startChapter, openChapters, step: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); return window.__bn.info(); }, press: c => { pressed[c] = true; }, respawn, batteries, applyQ, chars, party, cam, mom, startMomVisit, switchTo, setQuest, resizables, renderer, keys, get crackBox() { return crackBox; }, get leader() { return leader; }, get STK() { return STK; }, NET, mpConnect, mpPick, mpStartGame, get world() { return { quest, cp, PROTO, LEVEL }; }, TOY, toyFreeze, chamTongue, sqCarry, sqScout, get tongueAim() { return tongueAim; }, SCOUT, joinCham, IDS, roomFor, sizeNotice, useProto, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, VIALS, CRUMBS, stackPress, stackSolve, isBase, bearShove, pushTarget, loadLevel, get LEVEL() { return LEVEL; }, KS, KM, CAT, KID, joinGecko, get cp() { return cp; }, get state() { return STATE; }, set state(v) { STATE = v; }, get meter() { return meter; }, set meter(v) { meter = v; }, get quest() { return quest; }, pauseNow: () => pause(), UNL, unlockKey, openRoster, isUnlocked, buildPartyHUD, hogRoll, coonThrow, frogSwitch, inDark, pebN: () => CREW.peb.length, CREW, get W() { return { ZONES, ZL, BO, HO, LIV, LP, WC, NPCW, enterZone, zoneAt, applyResize, LEVELS, colsNear, cols, crackBox, END_TXT, GS, YS, DECK, GY, WC, ventOpen, latchOpen, mpMarker, zoneFloor, KS }; }, info: () => ({ fps: $('fps').textContent, state: STATE, lv: LEVEL, pos: leader && leader.pos.toArray().map(v => +v.toFixed(2)), st: leader && leader.state, climbing: leader && !!leader.climbing, mom: mom.mode, meter: +meter.toFixed(2), quest, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
 
 </script>
 </body>

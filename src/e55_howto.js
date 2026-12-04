@@ -25,7 +25,7 @@ function howtoShow(cb) {
   el.innerHTML = `<div class="hc"><div class="hh"><div><small class="k">點樣玩</small><h2>細到冇人留意</h2></div><p>${net ? '一齊搵齊零件，變返大個。' : '帶住大家，搵方法變返大個。'}</p></div>
     <div class="hp">${P.map((p, i) => `<section style="--d:${(.12 + i * .09).toFixed(2)}s"><figure class="hi hi-${p.img}" style="background-image:url(${HOWTO_IMG[p.img] || ''})">${p.fx}<b class="hn">${i + 1}</b></figure>
       <h3>${p.n}</h3><p>${p.d}</p><div class="hks">${howtoKeys(p.k)}</div></section>`).join('')}</div>
-    <div class="hf"><span class="hx">${net ? (TOUCH ? '多人：「惡搞」掣推人掟嘢，「我喺度」叫隊友過嚟' : '多人：<kbd>Z</kbd> 推人 <kbd>X</kbd> 掟嘢 <kbd>B</kbd> 大叫 <kbd>G</kbd> 叫隊友集合') : (TOUCH ? '暫停選單入面隨時睇返' : '<kbd>Esc</kbd> 暫停 · 暫停選單入面隨時睇返')}</span>
+    <div class="hf"><span class="hx">${net ? (TOUCH ? '多人：按住「捉人」捉住隊友，搖桿轉圈，放手揈佢出去' : '多人：按住 <kbd>Z</kbd>（或右鍵）捉住隊友，方向鍵轉圈，放手揈出去 · <kbd>G</kbd> 叫隊友集合') : (TOUCH ? '暫停選單入面隨時睇返' : '<kbd>Esc</kbd> 暫停 · 暫停選單入面隨時睇返')}</span>
       <button class="hgo">${TOUCH ? '明白，開始' : '明白，開始'}${TOUCH ? '' : ' <kbd>Space</kbd>'}</button></div></div>`;
   HOWTO.on = true; HOWTO.cb = cb || null; HOWTO.t = performance.now();
   if (!net && STATE === 'play') { PAUSED = true; document.body.classList.add('howto-paused'); if (document.pointerLockElement) document.exitPointerLock(); }
