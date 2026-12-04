@@ -297,8 +297,8 @@ function buildSunsetSky() {
 // the view: rows of roofs and trees all round, and the city's towers beyond the park (lights coming on)
 function buildSkyline() {
   const C = V3(600, 0, 0);
-  const ring = (r, y0, y1, t0, tl, map, rep) => { const g = new THREE.CylinderGeometry(r, r, y1 - y0, 160, 1, true, t0, tl); g.translate(C.x, (y0 + y1) / 2, C.z); map.wrapS = THREE.RepeatWrapping; map.repeat.set(rep, 1);
-    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, transparent: true, alphaTest: .5, side: THREE.BackSide, fog: true })); m.frustumCulled = false; LV.add(m); RF.rings.push(m); return m; };
+  const ring = (r, y0, y1, t0, tl, map, rep, fog = true) => { const g = new THREE.CylinderGeometry(r, r, y1 - y0, 160, 1, true, t0, tl); g.translate(C.x, (y0 + y1) / 2, C.z); map.wrapS = THREE.RepeatWrapping; map.repeat.set(rep, 1);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, transparent: true, alphaTest: fog ? .5 : .02, side: THREE.BackSide, fog, depthWrite: fog })); m.frustumCulled = false; if (!fog) m.renderOrder = -8; LV.add(m); RF.rings.push(m); return m; };
   // the suburb, seen from up here: a dark sea of trees with roofs scattered through it, getting smaller and hazier
   // towards the horizon, windows and street lamps coming on, the farthest roofline against the sky
   // (y −40…700 on the ring, drawn 4 times round)
@@ -321,24 +321,41 @@ function buildSkyline() {
     // the farthest roofline, ragged against the sky
     x.fillStyle = mix([70, 58, 72], .55); for (let px = 0; px < W; px += R(6, 18)) { const h = R(4, 14); x.fillRect(px, top - h, R(6, 16), h + 2); }
   });
-  ring(2400, -40, 700, 0, Math.PI * 2, sub, 4);
-  // the city: towers between the trees of the park and the sunset (front arc only)
-  const city = C2tex(2048, 512, (x, W, Hh) => {
-    x.clearRect(0, 0, W, Hh); const yOf = y => Hh - (y - 300) / 760 * Hh;
-    const towers = []; let px = 40;
-    while (px < W - 40) { const mid = 1 - Math.abs(px / W - .52) * 1.7; const w = R(10, 34), h = R(555, 600) + Math.max(0, mid) * R(30, 190) * (rnd() < .2 ? 1.6 : 1); towers.push([px, w, h]); px += w * R(.55, 1.2); }
-    towers.sort((a, b) => a[2] - b[2]);
-    for (const [tx, w, h] of towers) {
-      const g = x.createLinearGradient(tx, 0, tx + w, 0); g.addColorStop(0, '#5a4660'); g.addColorStop(.25, '#3a3048'); g.addColorStop(1, '#2a2438'); x.fillStyle = g; x.fillRect(tx, yOf(h), w, Hh);
-      if (rnd() < .3) { x.fillRect(tx + w * .35, yOf(h + R(14, 40)), w * .3, yOf(h) - yOf(h + 40)); }
-      for (let wy = yOf(h) + 5; wy < yOf(520); wy += 5) for (let wx = tx + 3; wx < tx + w - 3; wx += 4) if (rnd() < .16) { x.fillStyle = rnd() < .8 ? 'rgba(255,214,150,.95)' : 'rgba(220,235,255,.9)'; x.fillRect(wx, wy, 2, 2); }
-      if (h > 800) { x.fillStyle = '#ff3a2a'; x.fillRect(tx + w / 2 - 1.5, yOf(h) - 4, 3, 3); }
-    }
-    // the park's trees in front of the city's feet
-    x.fillStyle = '#2a2230'; for (let i = 0; i < 90; i++) { const tx = R(0, W), r = R(14, 34); x.beginPath(); x.arc(tx, yOf(R(515, 545)), r, 0, 7); x.fill(); } x.fillRect(0, yOf(520), W, Hh);
+  ring(4600, -40, 700, 0, Math.PI * 2, sub, 6);   // (past the town — e59_town — that's drawn out to about here from up on the roof)
+  // the city: towers between the trees and the sunset (front arc only) — three layers of them, the far ones
+  // pale in the haze, the near ones dark with their windows lit; a few that stand out (a spire, twin towers,
+  // a stepped crown lit up), red lights on the tallest; the evening haze painted in round their feet
+  const city = C2tex(3072, 768, (x, W, Hh) => {
+    x.clearRect(0, 0, W, Hh); const yOf = y => Hh - (y - 300) / 760 * Hh, cr = n => Math.floor(rnd() * n);
+    const tower = (tx, w, h, c0, c1, c2, win, lit, crown) => {
+      const g = x.createLinearGradient(tx, 0, tx + w, 0); g.addColorStop(0, c0); g.addColorStop(.3, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(tx, yOf(h), w, Hh);
+      if (crown === 1) { x.beginPath(); x.moveTo(tx + w * .2, yOf(h)); x.lineTo(tx + w / 2, yOf(h + w * 1.6)); x.lineTo(tx + w * .8, yOf(h)); x.fill(); x.fillRect(tx + w / 2 - 1, yOf(h + w * 3.2), 2, yOf(h + w * 1.6) - yOf(h + w * 3.2)); }
+      if (crown === 2) for (let k = 1; k < 4; k++) { x.fillRect(tx + w * k * .12, yOf(h + k * 12), w * (1 - k * .24), yOf(h) - yOf(h + 12)); }
+      if (crown === 3) { x.fillRect(tx + w * .3, yOf(h + 26), w * .4, yOf(h) - yOf(h + 26)); x.fillRect(tx + w * .48, yOf(h + 60), 2, yOf(h + 26) - yOf(h + 60)); }
+      if (rnd() < .35 && !crown) { x.fillRect(tx + w * R(.15, .5), yOf(h + R(8, 22)), w * R(.2, .4), yOf(h) - yOf(h + 22)); }
+      for (let wy = yOf(h) + 5; wy < yOf(520); wy += 5) for (let wx = tx + 3; wx < tx + w - 3; wx += 4) if (rnd() < win) { const warm = rnd() < .78; x.fillStyle = warm ? `rgba(255,${200 + cr(30)},${130 + cr(40)},${lit})` : `rgba(215,232,255,${lit})`; x.fillRect(wx, wy, 2, 2); }
+      if (crown === 2) { x.fillStyle = 'rgba(255,220,160,.9)'; x.fillRect(tx + w * .36, yOf(h + 36) + 1, w * .28, 2); }
+      if (h > 760) { x.fillStyle = '#ff3a2a'; x.fillRect(tx + w / 2 - 1.5, yOf(h + (crown === 1 ? w * 3.2 : crown === 3 ? 60 : 0)) - 4, 3, 3); }
+    };
+    const layer = (hLo, hHi, wLo, wHi, gap, c, win, lit, peak) => { const L = []; let px = R(0, 40);
+      while (px < W - 20) { const mid = Math.max(0, 1 - Math.abs(px / W - .5) * 1.9); const w = R(wLo, wHi), h = hLo + R(0, hHi - hLo) * (.35 + mid * .65) * (peak && rnd() < .15 ? 1.4 : 1); L.push([px, w, h]); px += w * R(gap, gap + .6); }
+      L.sort((a, b) => a[2] - b[2]); for (const [tx, w, h] of L) tower(tx, w, h, ...c, win, lit, 0); };
+    // far: pale, low contrast, few windows
+    layer(560, 720, 14, 40, .5, ['#a48aa6', '#8e7696', '#7a6688'], .05, .55, false);
+    { const g = x.createLinearGradient(0, yOf(760), 0, yOf(520)); g.addColorStop(0, 'rgba(240,170,150,0)'); g.addColorStop(1, 'rgba(240,160,130,.35)'); x.fillStyle = g; x.fillRect(0, yOf(760), W, yOf(520) - yOf(760)); }
+    // middle: the city proper, and the few that stand out near the middle (the sun goes down behind them)
+    layer(555, 800, 14, 38, .55, ['#5e4a68', '#3e3250', '#2c2440'], .16, .95, true);
+    tower(W * .46, 30, 905, '#5e4a68', '#3a3050', '#282038', .2, .95, 1);
+    tower(W * .53, 26, 830, '#5e4a68', '#3a3050', '#282038', .2, .95, 2); tower(W * .53 + 34, 26, 812, '#5e4a68', '#3a3050', '#282038', .2, .95, 2);
+    tower(W * .38, 40, 790, '#5e4a68', '#3a3050', '#282038', .18, .95, 3); tower(W * .62, 34, 770, '#5e4a68', '#3a3050', '#282038', .18, .95, 2);
+    // near: lower and wider, darkest, more windows lit
+    layer(530, 640, 24, 60, .7, ['#3e3048', '#2a2236', '#201a2c'], .22, 1, false);
+    // the haze round their feet, and the trees in front
+    { const g = x.createLinearGradient(0, yOf(600), 0, yOf(515)); g.addColorStop(0, 'rgba(232,150,120,0)'); g.addColorStop(1, 'rgba(226,140,110,.55)'); x.fillStyle = g; x.fillRect(0, yOf(600), W, yOf(515) - yOf(600)); }
+    x.fillStyle = '#2a2230'; for (let i = 0; i < 140; i++) { const tx = R(0, W), r = R(14, 34); x.beginPath(); x.arc(tx, yOf(R(515, 545)), r, 0, 7); x.fill(); } x.fillRect(0, yOf(520), W, Hh);
   });
   const a0 = Math.atan2(SUNSET.x, SUNSET.z) * .35 - .95;
-  ring(2900, 300, 1060, a0, 1.9, city, 1);
+  ring(4900, 20, 1310, a0, 1.9, city, 1, false);   // (as big in the sky as before, further off: past the town and the far roofs)
 }
 
 // ---------- the magpie and its nest ----------
@@ -446,10 +463,10 @@ function roofTick(dt) {
   if (RF.skyG) { RF.skyG.visible = on; if (on) RF.skyG.position.copy(camera.position); }
   for (const m of RF.rings) m.visible = on;
   if (on && ST.sky) ST.sky.visible = false;
-  const far = on ? 3700 : 2400; if (camera.far !== far) { camera.far = far; camera.updateProjectionMatrix(); }
+  const far = window.__FAR || (on ? 5600 : 2400); if (camera.far !== far) { camera.far = far; camera.updateProjectionMatrix(); }
   // under the roof (in the attic): dim and warm; out on top: the evening sky
   const cp = camera.position, inA = on && ((cp.x > -330 && cp.x < 912 && Math.abs(cp.z) < 262 && cp.y < rfHip(cp.x, cp.z) - RFH.th - 1) || gAttic(cp) && cp.y < rfGab(cp.x, cp.z) - RFG.th - 1) ? 1 : 0;
-  RF.attic = damp(RF.attic, inA, 4, dt); const D = LEVELS.roof, k = RF.attic;
+  RF.attic = damp(RF.attic, inA, 4, dt); { const nr = on && !inA ? 1 : .3; if (camera.near !== nr) { camera.near = nr; camera.updateProjectionMatrix(); } } const D = LEVELS.roof, k = RF.attic;   // (out on the roof, looking miles off, a 1 cm near plane: the far town would flicker)
   if (RF.hemi) RF.hemi.intensity = lerp(1.45, .32, k); D.envI = lerp(.85, .25, k); D.expo = lerp(.98, 1.55, k); D.fog[1] = lerp(.00016, .0006, k);
   // up the cord to the hatch: pull yourself over its edge onto the attic floor beside it
   if (RF.open) for (const C of party) if (C.climbing && C.climbC === RF.cord && C.pos.y > 545 && !C.mantle) { C.climbing = false; C.mantle = { from: C.pos.clone(), to: V3(clamp(C.pos.x - 8, 806, 846), RFH.W, RF_HATCH.z0 - 5), t: 0, dur: .55 }; C.yaw = Math.PI; }

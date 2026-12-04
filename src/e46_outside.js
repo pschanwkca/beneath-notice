@@ -270,8 +270,9 @@ function buildGarden() {
   { const tgt = V3(300, GY, -300); const s = spotL(0xfff0dc, 26000000, sunFrom(tgt), tgt, .64, .5, 2048, 1200, 3900); s.userData.prio = 1; OUT.sun = s; }
   // ---- the ground: lawn all round (and the neighbours' beyond the fences), a far field to the horizon ----
   for (const [x0, x1, z0, z1] of [[-1600, -538, -1600, 1700], [-538, -330, -1600, -142], [-538, -330, -50, 1700], [-330, 1456, -1600, -632], [-330, -302, -632, -262], [756, 1456, -632, -518], [920, 1456, -518, -270], [1456, 3000, -1600, -446]]) box(x0, x1, GY - 10, GY, z0, z1, M.grass, { uv: 90, cast: false });
-  { const g = new THREE.PlaneGeometry(12000, 9000); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x5f7a46, roughness: 1 })); m.position.set(-1000, GY - 1.5, -5400); LV.add(m);
-    const g2 = new THREE.PlaneGeometry(4000, 9000); g2.rotateX(-Math.PI / 2); const m2 = new THREE.Mesh(g2, m.material); m2.position.set(-3600, GY - 1.5, 3500); LV.add(m2); }
+  // (out to the line of trees: past them, the town — e59_town — has its own ground)
+  { const g = new THREE.PlaneGeometry(5250, 1450); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x5f7a46, roughness: 1 })); m.position.set(375, GY - 1.5, -1625); LV.add(m);
+    const g2 = new THREE.PlaneGeometry(650, 1610); g2.rotateX(-Math.PI / 2); const m2 = new THREE.Mesh(g2, m.material); m2.position.set(-1925, GY - 1.5, -95); LV.add(m2); }
   // ---- the front: lawn, the driveway up to the garage door, a path from the gate to the door ----
   box(-330, 912, GY - 10, GY, 262, 646, M.grass, { uv: 90, cast: false }); box(912, 1460, GY - 10, GY, 312, 646, M.drive, { uv: 160, cast: false });
   box(912, 1460, GY, GY + 200, 312, 314, M.trim, nc); for (let y = GY + 40; y < GY + 200; y += 40) box(912, 1460, y - 1, y + 1, 314, 315, new THREE.MeshStandardMaterial({ color: 0xc8c8c4, roughness: .6 }), nc);

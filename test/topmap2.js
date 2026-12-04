@@ -1,0 +1,7 @@
+(()=>{ const b=window.__bn, T=b.THREE, r=b.renderer, s=b.scene; const P=window.__TOP;
+for (const Z of b.ZL) if (Z.id!=='basement') { Z.lv.visible=true; if(Z.fx) Z.fx.visible=true; }
+if (b.TOWN.g) { b.TOWN.g.visible=true; for (const k in b.TOWN.prox) b.TOWN.prox[k].visible=false; b.TOWN.U.tCull.value.z=0; b.TOWN.U.tHazeK.value=0; }
+const fog=s.fog; s.fog=null; const W=1600, H=Math.round(1600*(P.z1-P.z0)/(P.x1-P.x0)); r.setSize(W,H,false);
+const oc=new T.OrthographicCamera(P.x0,P.x1,-P.z0,-P.z1,1,30000); oc.position.set(0,12000,0); oc.rotation.set(-Math.PI/2,0,0); oc.updateMatrixWorld(); oc.updateProjectionMatrix();
+const amb=new T.AmbientLight(0xffffff,1.2); s.add(amb); const exp=r.toneMappingExposure; r.toneMappingExposure=1;
+r.render(s,oc); const url=r.domElement.toDataURL('image/png'); s.remove(amb); s.fog=fog; r.toneMappingExposure=exp; return url; })()
