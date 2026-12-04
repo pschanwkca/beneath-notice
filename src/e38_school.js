@@ -404,9 +404,9 @@ function buildSchool() {
   for (const [x0, x1] of [[1000, 1500], [2600, 3100]]) { box(x0, x1, GY, GY + 50, 5940, 5990, new THREE.MeshStandardMaterial({ map: genSoil(), roughness: 1 }), { uv: 40 }); for (let x = x0 + 30; x < x1; x += 60) { const s = mesh(new THREE.IcosahedronGeometry(R(14, 22), 0), leafB, x, GY + 60, 5965); s.userData.noSolid = true; } }   // the school's vegetable beds
   buildGrassClumps([[1800, 5900, 70, TOUCH ? 30 : 50], [2200, 5880, 60, TOUCH ? 26 : 44], [2480, 5960, 70, TOUCH ? 30 : 50], [2050, 6100, 80, TOUCH ? 30 : 50]]);
   // the neighbours' blocks either side of the grounds close the view
-  { const fm = new THREE.MeshStandardMaterial({ map: facadeTex(), roughness: .85 }); fm.map.repeat.set(4, 2);
-    box(-340, W0, GY, GY + 1300, 4320, 6300, fm, { col: false }); box(W1, 3500, GY, GY + 1300, 4320, 6300, fm, { col: false });
-    box(-340, 3500, GY, GY + 1300, 6200, 6300, fm, { col: false }); }
+  { const fm = new THREE.MeshStandardMaterial({ map: facadeTex(), roughness: .85 }); fm.map.repeat.set(2, 1);   // (one tile = 325 × 650 cm on every face: the windows the same size all round, not stretched over the long back)
+    box(-340, W0, GY, GY + 1300, 4320, 6300, fm, { col: false, uv: 650 }); box(W1, 3500, GY, GY + 1300, 4320, 6300, fm, { col: false, uv: 650 });
+    box(-340, 3500, GY, GY + 1300, 6200, 6300, fm, { col: false, uv: 650 }); }
 
   // ---- the sun: one big, soft, shadow-casting light over the grounds ----
   { const tgt = V3(2060, GY, 4900); SC.sun = spotL(0xfff0dc, 26000000, sunFrom(tgt), tgt, .5, .55, 2048, 1200, 3800); SC.sun.userData.prio = 1; SC.sun.shadow.bias = -.0008; }

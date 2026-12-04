@@ -83,7 +83,10 @@ function hdClockFace() { const S = 256, [c, x] = cnv(S, S); x.fillStyle = '#fbf8
   return tex(c); }
 function hdRugTex(kind) { const W = 512, H = kind === 'round' ? 512 : 352, [c, x] = cnv(W, H), rn = hdRng(kind.length * 77);
   if (kind === 'round') {   // her round rug: soft rings of pink and cream, a fluffy edge
-    for (let r = 256; r > 0; r -= 18) { x.fillStyle = (r / 18) % 2 < 1 ? '#f4d6dc' : '#fbeff0'; x.beginPath(); x.arc(256, 256, r, 0, 7); x.fill(); }
+    // cream, a scalloped pink border, a little ring of hearts — not a target
+    x.fillStyle = '#f2c8d2'; x.beginPath(); x.arc(256, 256, 256, 0, 7); x.fill();
+    x.fillStyle = '#fbf1ee'; for (let k = 0; k < 28; k++) { const a = k / 28 * 6.283; x.beginPath(); x.arc(256 + Math.cos(a) * 214, 256 + Math.sin(a) * 214, 26, 0, 7); x.fill(); } x.beginPath(); x.arc(256, 256, 214, 0, 7); x.fill();
+    x.fillStyle = '#f2b8c6'; for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283, hx = 256 + Math.cos(a) * 150, hy = 256 + Math.sin(a) * 150; x.beginPath(); x.arc(hx - 7, hy - 3, 8, 0, 7); x.arc(hx + 7, hy - 3, 8, 0, 7); x.moveTo(hx - 15, hy); x.lineTo(hx, hy + 17); x.lineTo(hx + 15, hy); x.fill(); }
     for (let i = 0; i < 9000; i++) { const a = rn() * 6.283, r = Math.sqrt(rn()) * 250; x.fillStyle = `rgba(255,255,255,${rn() * .25})`; x.fillRect(256 + Math.cos(a) * r, 256 + Math.sin(a) * r, 2, 2); }
   } else {   // the living room's: a worn patterned wool rug, a border, a medallion, fringes
     x.fillStyle = '#8a2e2a'; x.fillRect(0, 0, W, H); x.fillStyle = '#1e2c48'; x.fillRect(16, 16, W - 32, H - 32); x.fillStyle = '#c8a46a'; x.fillRect(30, 30, W - 60, H - 60); x.fillStyle = '#7a2a28'; x.fillRect(44, 44, W - 88, H - 88);
@@ -106,6 +109,7 @@ function hdWallSpots(R, yc, w, h, step = 24) {
       // march out from the middle line toward this side's wall
       const maxD = along ? (R.z1 - R.z0) / 2 + 40 : (R.x1 - R.x0) / 2 + 40;
       for (let d = 0; d < maxD; d += 2) { const px = sx + nx * d, pz = sz + nz * d; if (probe(px, yc, pz)) { f = d; break; } }
+      if (f !== null) { let lo = f - 2, hi = f; for (let k = 0; k < 8; k++) { const m = (lo + hi) / 2; if (probe(sx + nx * m, yc, sz + nz * m)) hi = m; else lo = m; } f = lo; }   // (the face itself, to a fraction of a unit)
       if (f === null || f < maxD - 120) continue;   // (hit furniture or a partition well before the wall)
       const fx = sx + nx * f, fz = sz + nz * f, tx = along ? 1 : 0, tz = along ? 0 : 1; let ok = true;
       for (const u of [-w / 2, 0, w / 2]) for (const v of [-h / 2, 0, h / 2]) {
@@ -113,7 +117,7 @@ function hdWallSpots(R, yc, w, h, step = 24) {
         if (!probe(px + nx * 3, y, pz + nz * 3)) { ok = false; break; }             // wall right behind
         if (probe(px - nx * 4, y, pz - nz * 4) || probe(px - nx * 14, y, pz - nz * 14)) { ok = false; break; }   // nothing in front
       }
-      if (ok) out.push({ x: fx - nx * 1.5, z: fz - nz * 1.5, nx: -nx, nz: -nz, a });
+      if (ok) out.push({ x: fx - nx * .4, z: fz - nz * .4, nx: -nx, nz: -nz, a });
     }
   }
   return out;
@@ -131,7 +135,7 @@ function hdFrame(S, w, h, map, frameCol, y) {
 const HD_ROOMS = [
   { id: 'living', x0: 316, x1: 900, z0: -240, z1: 240, y0: 0, art: ['family', 'land', 'abstract', 'leaf'], frame: [0x2a2420, 0xc8a050, 0xf2efe6], rug: [600, 30, 300, 200], plant: true },
   { id: 'kitchen', x0: -300, x1: 296, z0: -240, z1: 240, y0: 0, art: ['kid', 'leaf'], frame: [0xf2efe6, 0x7a5a3a], clock: true, calendar: true },
-  { id: 'upstairs', x0: 316, x1: 900, z0: -240, z1: 240, y0: 300, art: ['kid', 'kid', 'land'], frame: [0xf2a0b4, 0xf2efe6, 0x8ac8e8], rugRound: [600, 90, 120] },
+  { id: 'upstairs', x0: 316, x1: 900, z0: -240, z1: 240, y0: 300, art: ['kid', 'kid', 'land'], frame: [0xf2a0b4, 0xf2efe6, 0x8ac8e8] },   // (her room has its own rug already)
 ];
 function homeDecor(zoneId) {
   if (zoneId !== 'kitchen' || window.__NODECOR) return;
@@ -173,3 +177,34 @@ function homeDecor(zoneId) {
 // per frame: the kitchen clock shows the real time
 function homeTick() { const C = HD.clock; if (!C || !C.h.parent.parent || !ZONES.kitchen.near) return; const d = new Date(), s = d.getSeconds() + d.getMilliseconds() / 1000, m = d.getMinutes() + s / 60, h = (d.getHours() % 12) + m / 60;
   C.s.rotation.z = -s / 60 * 6.283; C.m.rotation.z = -m / 60 * 6.283; C.h.rotation.z = -h / 12 * 6.283; }
+
+// ---------- the board fences round the yards: upright boards a hand wide, straight grain, gaps between ----------
+// (they were the furniture wood laid sideways: 6 cm planks lying flat, the grain swirling)
+function genFenceBoards(base, dark, sd) {
+  const W = 512, H = 1024, NB = 10, BW = W / NB, rn = hdRng(sd), fine = noiseField(512, 512, 4, 40, sd + 3);
+  const shade = Array.from({ length: NB }, () => .86 + rn() * .2), knots = Array.from({ length: 14 }, () => [rn() * W, rn() * H, 3 + rn() * 5]);
+  const hgt = new Float32Array(W * H), ro = new Float32Array(W * H);
+  const c = fromFn(W, H, (x, y, i, o) => {
+    const b = Math.floor(x / BW), lx = x - b * BW;
+    const g = fine[((y >> 2) + b * 41) % 512 * 512 + ((x * 3) + b * 67) % 512];
+    let t = clamp(.6 + (g - .5) * .7, 0, 1) * shade[b];
+    for (const [kx, ky, kr] of knots) { const d = Math.hypot((x - kx) * 1.4, (y - ky) * .5); if (d < kr * 2.2) t *= .7 + .3 * clamp(d / (kr * 2.2), 0, 1); }
+    const gap = lx < 2.2 || lx > BW - 1.2; if (gap) t *= .28; else if (lx < 4 || lx > BW - 3) t *= .82;
+    o[0] = lerp(dark[0], base[0], t); o[1] = lerp(dark[1], base[1], t); o[2] = lerp(dark[2], base[2], t);
+    hgt[i] = gap ? -.8 : (g - .5) * .3; ro[i] = gap ? .95 : .78 + (1 - t) * .1;
+  });
+  return { map: tex(c), roughnessMap: grayTex(ro, W, H), normalMap: normalTex(hgt, W, H, 1.5) };
+}
+
+// ---------- clipped hedges: a face of small leaves in light and shade, not a flat green block ----------
+function genHedgeLeaves(sd) {
+  const W = 256, [c, x] = cnv(W, W), rn = hdRng(sd), hgt = new Float32Array(W * W);
+  x.fillStyle = '#1e3416'; x.fillRect(0, 0, W, W);
+  for (let i = 0; i < 2600; i++) {
+    const px = rn() * W, py = rn() * W, r = 3 + rn() * 4, a = rn() * 6.283, l = .35 + rn() * .55;
+    const g = Math.floor(70 + l * 90), rr = Math.floor(g * (.45 + rn() * .15)), bb = Math.floor(g * (.3 + rn() * .1));
+    for (const [ox, oy] of [[0, 0], [W, 0], [-W, 0], [0, W], [0, -W]]) { x.fillStyle = `rgb(${rr},${g},${bb})`; x.beginPath(); x.ellipse(px + ox, py + oy, r, r * .55, a, 0, 7); x.fill(); }
+  }
+  const d = x.getImageData(0, 0, W, W).data; for (let i = 0; i < W * W; i++) hgt[i] = d[i * 4 + 1] / 255;
+  return { map: tex(c), normalMap: normalTex(hgt, W, W, 2.2) };
+}

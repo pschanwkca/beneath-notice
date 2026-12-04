@@ -1525,16 +1525,17 @@ function genWood(base, dark, sd, planks = 0) {
   const c = fromFn(W, H, (x, y, i, o) => {
     const pl = planks ? Math.floor(y / (H / planks)) : 0;
     const ny = (y + pl * 97) % 512, nn = n[ny * 512 + ((x >> 2) + pl * 131) % 512];
-    const ring = 0.5 + 0.5 * Math.sin((y / H * 16 + nn * 5 + pl * 3.7) * Math.PI * 2);
+    const ring = 0.5 + 0.5 * Math.sin((y / H * 20 + nn * 1.7 + pl * 3.7) * Math.PI * 2);   // (a gentle figure: more swing than this and the grain swirled like water)
     const fib = f[ny * 512 + ((x >> 3) + pl * 53) % 512];
-    let t = clamp(Math.pow(ring, 0.7) * 0.58 + fib * 0.42, 0, 1);
+    let t = clamp(Math.pow(ring, 0.7) * 0.42 + fib * 0.46 + .06, 0, 1);
     if (planks) { const ly = y % (H / planks); if (ly < 2) t *= 0.35; }
     o[0] = lerp(dark[0], base[0], t); o[1] = lerp(dark[1], base[1], t); o[2] = lerp(dark[2], base[2], t);
     hgt[i] = t * 0.7 + fib * 0.3 - (planks && (y % (H / planks)) < 2 ? 0.6 : 0); ro[i] = 0.42 + (1 - t) * 0.16;
   });
   const x = c.getContext('2d');
   for (let k = 0; k < 60; k++) { x.strokeStyle = `rgba(255,235,210,${R(.04, .12)})`; x.lineWidth = R(.5, 1.2); x.beginPath(); const px = R(0, W), py = R(0, H), a = R(-.4, .4), l = R(20, 140); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }
-  return { map: tex(c), roughnessMap: grayTex(ro, W, H), normalMap: normalTex(hgt, W, H, 1.6) };
+  const map = tex(c); map.userData.wood = true;   // (box() lays wood's grain along each piece's length — c_world)
+  return { map, roughnessMap: grayTex(ro, W, H), normalMap: normalTex(hgt, W, H, 1.6) };
 }
 function genMetal(col) {
   const W = 512, n = noiseField(W, W, 4, 8, 21), n2 = noiseField(W, W, 2, 64, 22); const ro = new Float32Array(W * W); const b = hex(col);
@@ -2106,9 +2107,18 @@ function boxUV(g, sx, sy, sz, s) {
   for (let i = 0; i < uv.count; i++) { const f = Math.floor(i / 4), d = dims[f]; uv.setXY(i, uv.getX(i) * d[0] / s, uv.getY(i) * d[1] / s); }
   uv.needsUpdate = true;
 }
+// wood: the grain runs down each face's longer side, at one scale everywhere (not one whole texture squeezed onto
+// every face, which turned chair legs into zebra stripes)
+function boxUVWood(g, sx, sy, sz, su = 120, sv = 60, ratio = 1.2) {
+  const uv = g.attributes.uv; const dims = [[sz, sy], [sz, sy], [sx, sz], [sx, sz], [sx, sy], [sx, sy]];
+  for (let i = 0; i < uv.count; i++) { const f = Math.floor(i / 4), d = dims[f], u = uv.getX(i), v = uv.getY(i);
+    if (d[1] > d[0] * ratio) uv.setXY(i, v * d[1] / su + f * .37, u * d[0] / sv + f * .21); else uv.setXY(i, u * d[0] / su + f * .37, v * d[1] / sv + f * .21); }
+  uv.needsUpdate = true;
+}
 function box(x0, x1, y0, y1, z0, z1, mat, o = {}) {
   const sx = x1 - x0, sy = y1 - y0, sz = z1 - z0; const g = new THREE.BoxGeometry(sx, sy, sz);
-  if (o.uv) boxUV(g, sx, sy, sz, o.uv);
+  const wood = mat && mat.map && mat.map.userData && mat.map.userData.wood;
+  if (o.uv) { if (wood) boxUVWood(g, sx, sy, sz, o.uv, o.uv, 3); else boxUV(g, sx, sy, sz, o.uv); } else if (wood) boxUVWood(g, sx, sy, sz);   // (long thin wood — legs, rails, slats — gets its grain along its length)
   const m = new THREE.Mesh(g, mat); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
   m.castShadow = o.cast !== false; m.receiveShadow = true; (o.parent || LV).add(m);
   if (o.col !== false) cols.push({ t: 'b', x0, x1, y0, y1, z0, z1, m, push: !!o.push, small: Math.max(sx, sy, sz) < 4 });
@@ -7329,27 +7339,27 @@ function buildYard() {
   const K = kitchenMats(), M = MAT; buildNightSky();
   const gr = genGrass(); const grassM = new THREE.MeshStandardMaterial({ ...gr, roughness: .95, normalScale: new THREE.Vector2(.8, .8) });
   const soilM = new THREE.MeshStandardMaterial({ map: genSoil(), roughness: 1 });
-  const fenceM = new THREE.MeshStandardMaterial({ ...genWood([150, 112, 76], [86, 60, 40], 521, 10), roughness: .9 });
+  const fenceM = new THREE.MeshStandardMaterial({ ...genFenceBoards([156, 118, 80], [84, 60, 42], 521), roughness: .9 });   // (upright boards: e60_home)
   const sidingN = new THREE.MeshStandardMaterial({ ...genSiding(0xc8c2b0, 531), roughness: .85 });
   const sidingU = new THREE.MeshStandardMaterial({ ...genSiding(0xb7c4c8, 532), roughness: .85 });
   const stone = new THREE.MeshStandardMaterial({ color: 0x8a8680, roughness: .9 });
   const X0 = 1460, X1 = 2760, Z0 = -440, Z1 = 640;
   // ground + boundaries
   box(X0 - 4, X1, GY - 10, GY, Z0, Z1, grassM, { uv: 90, cast: false });
-  box(X0, X1, GY, GY + 170, Z0 - 6, Z0, fenceM, { uv: 60 }); box(X0, 2588, GY, GY + 170, Z1, Z1 + 6, fenceM, { uv: 60 }); box(2652, X1, GY, GY + 170, Z1, Z1 + 6, fenceM, { uv: 60 });
+  box(X0, X1, GY, GY + 170, Z0 - 6, Z0, fenceM, { uv: 140 }); box(X0, 2588, GY, GY + 170, Z1, Z1 + 6, fenceM, { uv: 140 }); box(2652, X1, GY, GY + 170, Z1, Z1 + 6, fenceM, { uv: 140 });
   // 陳伯's front gate: a picket gate hung a hand's width off the path — room to squeeze under
-  box(2588, 2594, GY, GY + 180, Z1 - 2, Z1 + 8, fenceM); box(2646, 2652, GY, GY + 180, Z1 - 2, Z1 + 8, fenceM);
-  box(2594, 2646, GY + 11, GY + 150, Z1 + 1, Z1 + 5, fenceM, { uv: 40 }); for (let x = 2598; x < 2644; x += 9) box(x, x + 5, GY + 150, GY + 160, Z1 + 1.5, Z1 + 4.5, fenceM, { col: false });
+  box(2588, 2594, GY, GY + 180, Z1 - 2, Z1 + 8, fenceM, { uv: 140 }); box(2646, 2652, GY, GY + 180, Z1 - 2, Z1 + 8, fenceM, { uv: 140 });
+  box(2594, 2646, GY + 11, GY + 150, Z1 + 1, Z1 + 5, fenceM, { uv: 140 }); for (let x = 2598; x < 2644; x += 9) box(x, x + 5, GY + 150, GY + 160, Z1 + 1.5, Z1 + 4.5, fenceM, { col: false, uv: 140 });
   box(2594, 2646, GY, GY + .6, Z1 - 30, Z1 + 30, new THREE.MeshStandardMaterial({ color: 0x8a8278, roughness: .95 }), { col: false, cast: false });
-  for (let x = X0; x < X1; x += 120) { box(x, x + 6, GY, GY + 176, Z0 - 8, Z0 - 2, fenceM, { col: false }); box(x, x + 6, GY, GY + 176, Z1 + 2, Z1 + 8, fenceM, { col: false }); }
+  for (let x = X0; x < X1; x += 120) { box(x, x + 6, GY, GY + 176, Z0 - 8, Z0 - 2, fenceM, { col: false, uv: 140 }); box(x, x + 6, GY, GY + 176, Z1 + 2, Z1 + 8, fenceM, { col: false, uv: 140 }); }
   // our house's outside wall (the garage) and the fence beyond it
-  box(X0 - 8, X0, GY, 270, -260, 56, sidingU, { uv: 120 }); box(X0 - 8, X0, GY, 270, 154, 310, sidingU, { uv: 120 }); box(X0 - 8, X0, 190, 270, 56, 154, sidingU, { uv: 120 }); box(X0 - 8, X0, GY, GY + 170, Z0, -260, fenceM, { uv: 60 }); box(X0 - 8, X0, GY, GY + 170, 310, Z1, fenceM, { uv: 60 });
+  box(X0 - 8, X0, GY, 270, -260, 56, sidingU, { uv: 120 }); box(X0 - 8, X0, GY, 270, 154, 310, sidingU, { uv: 120 }); box(X0 - 8, X0, 190, 270, 56, 154, sidingU, { uv: 120 }); box(X0 - 8, X0, GY, GY + 170, Z0, -260, fenceM, { uv: 140 }); box(X0 - 8, X0, GY, GY + 170, 310, Z1, fenceM, { uv: 140 });
   // outside of the side door (the door itself is part of the garage); lamp above it
   box(X0, X0 + 3, 186, 194, 56, 154, M.white, { col: false });
   mesh(new THREE.BoxGeometry(6, 12, 8), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: .5 }), X0 + 4, 210, 105); mesh(new THREE.SphereGeometry(3.4, 14, 10), K.bulb, X0 + 5, 204, 105, { cast: false });
   YS.doorL = pointL(0xffc890, 6000, X0 + 12, 200, 105);
   // the property-line fence with a broken board at the bottom
-  box(2100, 2106, GY, GY + 160, Z0, 100, fenceM, { uv: 60 }); box(2100, 2106, GY, GY + 160, 118, Z1, fenceM, { uv: 60 }); box(2100, 2106, GY + 20, GY + 160, 100, 118, fenceM, { uv: 60 });
+  box(2100, 2106, GY, GY + 160, Z0, 100, fenceM, { uv: 140 }); box(2100, 2106, GY, GY + 160, 118, Z1, fenceM, { uv: 140 }); box(2100, 2106, GY + 20, GY + 160, 100, 118, fenceM, { uv: 140 });
   const brk = mesh(new THREE.BoxGeometry(5, 22, 18), fenceM, 2096, GY + 4, 109); brk.rotation.set(0, .3, 1.2);
   // the neighbour's house wall (with the sunroom built against it)
   // (陳伯's whole house is built behind it now — e57_chanhouse)
@@ -10156,7 +10166,7 @@ function humanFloor(x, z, cur = 0) {
 }
 // trim, nosing, runners, drawer fronts…: no colliders, merged into one mesh per material (far fewer draw calls)
 const DECO = new Map();
-function deco(x0, x1, y0, y1, z0, z1, mat) { const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); if (!DECO.has(mat)) DECO.set(mat, []); DECO.get(mat).push(g); }
+function deco(x0, x1, y0, y1, z0, z1, mat) { const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); if (mat.map && mat.map.userData && mat.map.userData.wood) boxUVWood(g, x1 - x0, y1 - y0, z1 - z0); else if (mat.map && mat.map.wrapS === THREE.RepeatWrapping) boxUV(g, x1 - x0, y1 - y0, z1 - z0, 120);   /* (tiling textures at the room's own scale, not stretched over the piece) */ g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); if (!DECO.has(mat)) DECO.set(mat, []); DECO.get(mat).push(g); }
 function flushDeco() { if (window.__NOMERGE) { for (const [mat, gs] of DECO) for (const g of gs) { const m = new THREE.Mesh(g, mat); m.receiveShadow = true; LV.add(m); } DECO.clear(); return; } const G = new THREE.Group(); G.name = 'deco'; LV.add(G); for (const [mat, gs] of DECO) for (const g of gs) { const m = new THREE.Mesh(g, mat); m.receiveShadow = true; G.add(m); } DECO.clear(); DECO_LATER.push(G); }
 // (merged into one mesh per material once the world has been made solid — see buildWorld)
 const DECO_LATER = [];
@@ -12044,7 +12054,7 @@ function portalResumeLand(S) {
 // who joined or dropped, how good each link is, frame rate, rescues and errors. One tap copies it as
 // plain text that a player can paste into a chat and send in.
 const NLOG = { t0: performance.now(), lines: [], fps: 0, sumT: 0, mode: '', lv: '', peer: {} };
-const NLOG_BUILD = '20261204-0923';
+const NLOG_BUILD = '20261204-1258';
 function nlog(s) {
   const d = new Date(), p2 = n => String(n).padStart(2, '0');   // the clock time, so "it broke around 9:30" can be matched
   NLOG.lines.push(`${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}  ${s}`); if (NLOG.lines.length > 500) NLOG.lines.splice(0, NLOG.lines.length - 500);
@@ -12188,7 +12198,7 @@ function buildPark() {
   const red = new THREE.MeshPhysicalMaterial({ color: 0xb8402e, roughness: .38, clearcoat: .6, clearcoatRoughness: .3 }), yellow = new THREE.MeshPhysicalMaterial({ color: 0xe0a83a, roughness: .4, clearcoat: .5 });
   const teal = new THREE.MeshPhysicalMaterial({ color: 0x2f7c86, roughness: .4, clearcoat: .5 }), slideM = new THREE.MeshPhysicalMaterial({ color: 0xd0543a, roughness: .18, clearcoat: 1, clearcoatRoughness: .08 });
   const trunk = new THREE.MeshStandardMaterial({ color: 0x3a2c22, roughness: .95 }), leafA = new THREE.MeshStandardMaterial({ color: DAY ? 0x4f7f3a : 0x2c4a24, roughness: .9, flatShading: true, emissive: DAY ? 0x2a4a1c : 0 }), leafB = new THREE.MeshStandardMaterial({ color: DAY ? 0x6a8a36 : 0x3a5224, roughness: .9, flatShading: true, emissive: DAY ? 0x34481a : 0 });   // (daylight glows through leaves: their shady side is never black)
-  const hedgeM = new THREE.MeshStandardMaterial({ color: DAY ? 0x3a5a2c : 0x22381c, roughness: 1, flatShading: true });
+  const hedgeM = new THREE.MeshStandardMaterial({ ...genHedgeLeaves(733), color: DAY ? 0xd8e8c8 : 0x6a8060, roughness: .95 });   // (a face of leaves: e60_home)
   const lampHead = DAY ? new THREE.MeshStandardMaterial({ color: 0xe0dcd0, roughness: .25 }) : new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffc887).multiplyScalar(2.3) });
   LV.add(DAY ? new THREE.HemisphereLight(0xc4dcff, 0x8a9a64, 1.6) : new THREE.HemisphereLight(0x50608c, 0x161a12, .85));
   const LI = (v) => DAY ? 0 : v;   // the park's lamps are off in daylight
@@ -14576,9 +14586,9 @@ function buildSchool() {
   for (const [x0, x1] of [[1000, 1500], [2600, 3100]]) { box(x0, x1, GY, GY + 50, 5940, 5990, new THREE.MeshStandardMaterial({ map: genSoil(), roughness: 1 }), { uv: 40 }); for (let x = x0 + 30; x < x1; x += 60) { const s = mesh(new THREE.IcosahedronGeometry(R(14, 22), 0), leafB, x, GY + 60, 5965); s.userData.noSolid = true; } }   // the school's vegetable beds
   buildGrassClumps([[1800, 5900, 70, TOUCH ? 30 : 50], [2200, 5880, 60, TOUCH ? 26 : 44], [2480, 5960, 70, TOUCH ? 30 : 50], [2050, 6100, 80, TOUCH ? 30 : 50]]);
   // the neighbours' blocks either side of the grounds close the view
-  { const fm = new THREE.MeshStandardMaterial({ map: facadeTex(), roughness: .85 }); fm.map.repeat.set(4, 2);
-    box(-340, W0, GY, GY + 1300, 4320, 6300, fm, { col: false }); box(W1, 3500, GY, GY + 1300, 4320, 6300, fm, { col: false });
-    box(-340, 3500, GY, GY + 1300, 6200, 6300, fm, { col: false }); }
+  { const fm = new THREE.MeshStandardMaterial({ map: facadeTex(), roughness: .85 }); fm.map.repeat.set(2, 1);   // (one tile = 325 × 650 cm on every face: the windows the same size all round, not stretched over the long back)
+    box(-340, W0, GY, GY + 1300, 4320, 6300, fm, { col: false, uv: 650 }); box(W1, 3500, GY, GY + 1300, 4320, 6300, fm, { col: false, uv: 650 });
+    box(-340, 3500, GY, GY + 1300, 6200, 6300, fm, { col: false, uv: 650 }); }
 
   // ---- the sun: one big, soft, shadow-casting light over the grounds ----
   { const tgt = V3(2060, GY, 4900); SC.sun = spotL(0xfff0dc, 26000000, sunFrom(tgt), tgt, .5, .55, 2048, 1200, 3800); SC.sun.userData.prio = 1; SC.sun.shadow.bias = -.0008; }
@@ -16517,7 +16527,7 @@ function outMats() {
     brass: new THREE.MeshStandardMaterial({ color: 0xc8a050, metalness: .8, roughness: .3 }), dark: new THREE.MeshStandardMaterial({ color: 0x2a2e33, roughness: .6, metalness: .3 }),
     gut: new THREE.MeshStandardMaterial({ color: 0xe8e8e4, roughness: .45, metalness: .1 }), metal: new THREE.MeshStandardMaterial({ color: 0xb4b8bc, metalness: .6, roughness: .4 }),
     grass: new THREE.MeshStandardMaterial({ ...genGrass(), roughness: .95, normalScale: new THREE.Vector2(.8, .8) }), soil: new THREE.MeshStandardMaterial({ map: genSoil(), roughness: 1 }),
-    brick: new THREE.MeshStandardMaterial({ ...genBrick(), roughness: .9 }), fence: new THREE.MeshStandardMaterial({ ...genWood([150, 112, 76], [86, 60, 40], 521, 10), roughness: .9 }),
+    brick: new THREE.MeshStandardMaterial({ ...genBrick(), roughness: .9 }), fence: new THREE.MeshStandardMaterial({ ...genFenceBoards([156, 118, 80], [84, 60, 42], 521), roughness: .9 }),
     wood: new THREE.MeshStandardMaterial({ ...genWood([168, 128, 88], [104, 74, 48], 571, 6), roughness: .85 }), bark: new THREE.MeshStandardMaterial({ ...genWood([96, 76, 60], [52, 40, 32], 541), roughness: 1 }),
     paver: new THREE.MeshStandardMaterial({ map: paver, roughness: .95 }), hedge: new THREE.MeshStandardMaterial({ ...hedge, roughness: 1 }),
     leaf: new THREE.MeshStandardMaterial({ map: leaf, transparent: true, alphaTest: .45, side: THREE.DoubleSide, roughness: .85 }), leafIn: new THREE.MeshStandardMaterial({ color: 0x2c4a22, roughness: 1 }),
@@ -16737,8 +16747,8 @@ function buildGarden() {
   wbox(912, 1460, GY + 200, GY + 290, 312, 318, M.sid, { col: false });
   for (let z = 306; z < 626; z += 32) box(474, 538, GY, GY + .35, z, z + 28, M.paver, { uv: 64, cast: false, col: false });
   // ---- fences: back and west tall timber, behind the garage; the front a tall hedge with a gate and the driveway's gate ----
-  const fenceRun = (x0, x1, z0, z1) => { box(x0, x1, GY, GY + 172, z0, z1, M.fence, { uv: 60 }); const alongX = x1 - x0 > z1 - z0;
-    for (let a = alongX ? x0 : z0; a < (alongX ? x1 : z1); a += 120) alongX ? box(a, a + 7, GY, GY + 180, z0 - 2, z1 + 2, M.fence, nc) : box(x0 - 2, x1 + 2, GY, GY + 180, a, a + 7, M.fence, nc); };
+  const fenceRun = (x0, x1, z0, z1) => { box(x0, x1, GY, GY + 172, z0, z1, M.fence, { uv: 140 }); const alongX = x1 - x0 > z1 - z0;
+    for (let a = alongX ? x0 : z0; a < (alongX ? x1 : z1); a += 120) alongX ? box(a, a + 7, GY, GY + 180, z0 - 2, z1 + 2, M.fence, { ...nc, uv: 140 }) : box(x0 - 2, x1 + 2, GY, GY + 180, a, a + 7, M.fence, { ...nc, uv: 140 }); };
   fenceRun(-646, 1460, -966, -960); fenceRun(-646, -640, -960, 640); fenceRun(1452, 1460, -960, -440);
   // the garden is a quiet place shut in all round: past the fences are the neighbours' gardens, past the yard's fence
   // the yard (a chapter of its own, through the garage), past the hedge and the locked gates the street. An invisible,
@@ -18088,21 +18098,21 @@ function buildChanHouse(X1, Z0, Z1, sidingN, fenceM, grassM) {
   const terrazzo = new THREE.MeshStandardMaterial({ map: genChTerrazzo(583), color: 0xe4ded2, roughness: .6 });
   const rose = new THREE.MeshStandardMaterial({ ...genWood([96, 42, 30], [52, 20, 16], 584), roughness: .38 });   // rosewood
   const ceil = new THREE.MeshBasicMaterial({ color: 0xcdc6b8 });   // (unlit: the sky light's green ground colour turned lit ceilings olive)
-  const shingle = new THREE.MeshStandardMaterial({ ...genWood([92, 54, 44], [58, 34, 28], 585, 6), roughness: .85 });
+  const shingle = new THREE.MeshStandardMaterial({ ...genShingles(587), color: 0x9a6a58, roughness: .9 });   // (real shingles, courses running along the ridge)
   const red = new THREE.MeshStandardMaterial({ color: 0xb02a24, roughness: .45 });
   const cream = new THREE.MeshStandardMaterial({ color: 0xf2ead8, roughness: .7 });
   const XW0 = 2752, XW1 = 2768, XE0 = 3216, XE1 = 3232, ZN0 = -300, ZN1 = -284, ZS0 = 584, ZS1 = 600, XA0 = 2992, XA1 = 3000;
   // ---- ground round it: the side lawn, fences, the next house over ----
   box(X1, 3500, GY - 10, GY, Z0, Z1 + 20, grassM, { uv: 90, cast: false });
   box(3500, 4300, GY - 10, GY, Z0 - 200, Z1 + 20, grassM, { uv: 90, cast: false, col: false });
-  box(X1, 3500, GY, GY + 170, Z0 - 6, Z0, fenceM, { uv: 60 }); box(3500, 3506, GY, GY + 170, Z0, Z1 + 6, fenceM, { uv: 60 });
-  box(X1, 2876, GY, GY + 170, Z1, Z1 + 6, fenceM, { uv: 60 }); box(2914, 3500, GY, GY + 170, Z1, Z1 + 6, fenceM, { uv: 60 });
-  box(2876, 2914, GY + 12, GY + 170, Z1, Z1 + 6, fenceM, { uv: 60 });   // (a gap under the boards by the front path: out to the street)
-  for (let x = X1; x < 3500; x += 120) { box(x, x + 6, GY, GY + 176, Z0 - 8, Z0 - 2, fenceM, { col: false }); box(x, x + 6, GY, GY + 176, Z1 + 2, Z1 + 8, fenceM, { col: false }); }
+  box(X1, 3500, GY, GY + 170, Z0 - 6, Z0, fenceM, { uv: 140 }); box(3500, 3506, GY, GY + 170, Z0, Z1 + 6, fenceM, { uv: 140 });
+  box(X1, 2876, GY, GY + 170, Z1, Z1 + 6, fenceM, { uv: 140 }); box(2914, 3500, GY, GY + 170, Z1, Z1 + 6, fenceM, { uv: 140 });
+  box(2876, 2914, GY + 12, GY + 170, Z1, Z1 + 6, fenceM, { uv: 140 });   // (a gap under the boards by the front path: out to the street)
+  for (let x = X1; x < 3500; x += 120) { box(x, x + 6, GY, GY + 176, Z0 - 8, Z0 - 2, fenceM, { col: false, uv: 140 }); box(x, x + 6, GY, GY + 176, Z1 + 2, Z1 + 8, fenceM, { col: false, uv: 140 }); }
   // the next house over (just its face, beyond the fence)
   { const sid2 = new THREE.MeshStandardMaterial({ ...genSiding(0xd8c8a8, 586), roughness: .85 });
     box(3600, 3620, GY, 300, -380, 560, sid2, { col: false, uv: 120 }); for (const z of [-260, -40, 200, 420]) { box(3598, 3600, 90, 210, z - 50, z + 50, new THREE.MeshStandardMaterial({ color: 0x1a2028, roughness: .1, metalness: .3 }), { col: false }); box(3597, 3600, 84, 90, z - 56, z + 56, CH.trim, { col: false }); }
-    for (const s of [-1, 1]) { const rf = mesh(new THREE.BoxGeometry(190, 10, 980), shingle, 3700 + s * 84, 342, 90, { cast: false }); rf.rotation.z = -s * .45; } }
+    for (const s of [-1, 1]) { const gg = new THREE.BoxGeometry(190, 10, 980); boxUVWood(gg, 190, 10, 980, 230, 230, 1.2); const rf = mesh(gg, shingle, 3700 + s * 84, 342, 90, { cast: false }); rf.rotation.z = -s * .45; } }   // (shingles at their own size, not one tile stretched along the roof)
   // ---- the house shell: walls with their windows and doors, siding outside ----
   const D0 = H0 + 192;   // (door heads)
   chWallZ(XW0, XW1, ZN0, ZS1, H0, 250, [[-230, -130, H0 + 92, H0 + 200, true], [28, 92, H0, D0], [420, 520, H0 + 92, H0 + 200, true]], sidingN, { uv: 120 });
@@ -18141,7 +18151,7 @@ function buildChanHouse(X1, Z0, Z1, sidingN, fenceM, grassM) {
   // ceiling, and the roof: a tiled gable over the whole house, with gable ends and a chimney
   box(XW1, XE0, WH, WH + 4, ZN1, ZS0, ceil, { cast: false });
   { const mx = (XW0 + XE1) / 2, half = (XE1 - XW0) / 2 + 22, rise = 120, len = Math.hypot(half, rise), a = Math.atan2(rise, half);
-    for (const s of [-1, 1]) { const r = mesh(new THREE.BoxGeometry(len, 8, ZS1 - ZN0 + 44), shingle, mx + s * half / 2, 250 + rise / 2 - 6, (ZN0 + ZS1) / 2); r.rotation.z = -s * a; }
+    for (const s of [-1, 1]) { const gg = new THREE.BoxGeometry(len, 8, ZS1 - ZN0 + 44); boxUVWood(gg, len, 8, ZS1 - ZN0 + 44, 230, 230, 1.2); const r = mesh(gg, shingle, mx + s * half / 2, 250 + rise / 2 - 6, (ZN0 + ZS1) / 2); r.rotation.z = -s * a; }
     for (const z of [ZN0 + 8, ZS1 - 8]) { const sh = new THREE.Shape(); sh.moveTo(-(XE1 - XW0) / 2, 0); sh.lineTo((XE1 - XW0) / 2, 0); sh.lineTo(0, rise - 4); sh.closePath();
       const g = new THREE.ExtrudeGeometry(sh, { depth: 16, bevelEnabled: false }); mesh(g, sidingN, mx, 250, z - 8); }
     box(3120, 3150, 300, 420, 380, 410, new THREE.MeshStandardMaterial({ color: 0x8a4a3a, roughness: .9 }), { col: false }); box(3116, 3154, 420, 426, 376, 414, M.dsteel || ceil, { col: false }); }
@@ -18847,7 +18857,10 @@ function hdClockFace() { const S = 256, [c, x] = cnv(S, S); x.fillStyle = '#fbf8
   return tex(c); }
 function hdRugTex(kind) { const W = 512, H = kind === 'round' ? 512 : 352, [c, x] = cnv(W, H), rn = hdRng(kind.length * 77);
   if (kind === 'round') {   // her round rug: soft rings of pink and cream, a fluffy edge
-    for (let r = 256; r > 0; r -= 18) { x.fillStyle = (r / 18) % 2 < 1 ? '#f4d6dc' : '#fbeff0'; x.beginPath(); x.arc(256, 256, r, 0, 7); x.fill(); }
+    // cream, a scalloped pink border, a little ring of hearts — not a target
+    x.fillStyle = '#f2c8d2'; x.beginPath(); x.arc(256, 256, 256, 0, 7); x.fill();
+    x.fillStyle = '#fbf1ee'; for (let k = 0; k < 28; k++) { const a = k / 28 * 6.283; x.beginPath(); x.arc(256 + Math.cos(a) * 214, 256 + Math.sin(a) * 214, 26, 0, 7); x.fill(); } x.beginPath(); x.arc(256, 256, 214, 0, 7); x.fill();
+    x.fillStyle = '#f2b8c6'; for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283, hx = 256 + Math.cos(a) * 150, hy = 256 + Math.sin(a) * 150; x.beginPath(); x.arc(hx - 7, hy - 3, 8, 0, 7); x.arc(hx + 7, hy - 3, 8, 0, 7); x.moveTo(hx - 15, hy); x.lineTo(hx, hy + 17); x.lineTo(hx + 15, hy); x.fill(); }
     for (let i = 0; i < 9000; i++) { const a = rn() * 6.283, r = Math.sqrt(rn()) * 250; x.fillStyle = `rgba(255,255,255,${rn() * .25})`; x.fillRect(256 + Math.cos(a) * r, 256 + Math.sin(a) * r, 2, 2); }
   } else {   // the living room's: a worn patterned wool rug, a border, a medallion, fringes
     x.fillStyle = '#8a2e2a'; x.fillRect(0, 0, W, H); x.fillStyle = '#1e2c48'; x.fillRect(16, 16, W - 32, H - 32); x.fillStyle = '#c8a46a'; x.fillRect(30, 30, W - 60, H - 60); x.fillStyle = '#7a2a28'; x.fillRect(44, 44, W - 88, H - 88);
@@ -18870,6 +18883,7 @@ function hdWallSpots(R, yc, w, h, step = 24) {
       // march out from the middle line toward this side's wall
       const maxD = along ? (R.z1 - R.z0) / 2 + 40 : (R.x1 - R.x0) / 2 + 40;
       for (let d = 0; d < maxD; d += 2) { const px = sx + nx * d, pz = sz + nz * d; if (probe(px, yc, pz)) { f = d; break; } }
+      if (f !== null) { let lo = f - 2, hi = f; for (let k = 0; k < 8; k++) { const m = (lo + hi) / 2; if (probe(sx + nx * m, yc, sz + nz * m)) hi = m; else lo = m; } f = lo; }   // (the face itself, to a fraction of a unit)
       if (f === null || f < maxD - 120) continue;   // (hit furniture or a partition well before the wall)
       const fx = sx + nx * f, fz = sz + nz * f, tx = along ? 1 : 0, tz = along ? 0 : 1; let ok = true;
       for (const u of [-w / 2, 0, w / 2]) for (const v of [-h / 2, 0, h / 2]) {
@@ -18877,7 +18891,7 @@ function hdWallSpots(R, yc, w, h, step = 24) {
         if (!probe(px + nx * 3, y, pz + nz * 3)) { ok = false; break; }             // wall right behind
         if (probe(px - nx * 4, y, pz - nz * 4) || probe(px - nx * 14, y, pz - nz * 14)) { ok = false; break; }   // nothing in front
       }
-      if (ok) out.push({ x: fx - nx * 1.5, z: fz - nz * 1.5, nx: -nx, nz: -nz, a });
+      if (ok) out.push({ x: fx - nx * .4, z: fz - nz * .4, nx: -nx, nz: -nz, a });
     }
   }
   return out;
@@ -18895,7 +18909,7 @@ function hdFrame(S, w, h, map, frameCol, y) {
 const HD_ROOMS = [
   { id: 'living', x0: 316, x1: 900, z0: -240, z1: 240, y0: 0, art: ['family', 'land', 'abstract', 'leaf'], frame: [0x2a2420, 0xc8a050, 0xf2efe6], rug: [600, 30, 300, 200], plant: true },
   { id: 'kitchen', x0: -300, x1: 296, z0: -240, z1: 240, y0: 0, art: ['kid', 'leaf'], frame: [0xf2efe6, 0x7a5a3a], clock: true, calendar: true },
-  { id: 'upstairs', x0: 316, x1: 900, z0: -240, z1: 240, y0: 300, art: ['kid', 'kid', 'land'], frame: [0xf2a0b4, 0xf2efe6, 0x8ac8e8], rugRound: [600, 90, 120] },
+  { id: 'upstairs', x0: 316, x1: 900, z0: -240, z1: 240, y0: 300, art: ['kid', 'kid', 'land'], frame: [0xf2a0b4, 0xf2efe6, 0x8ac8e8] },   // (her room has its own rug already)
 ];
 function homeDecor(zoneId) {
   if (zoneId !== 'kitchen' || window.__NODECOR) return;
@@ -18937,6 +18951,37 @@ function homeDecor(zoneId) {
 // per frame: the kitchen clock shows the real time
 function homeTick() { const C = HD.clock; if (!C || !C.h.parent.parent || !ZONES.kitchen.near) return; const d = new Date(), s = d.getSeconds() + d.getMilliseconds() / 1000, m = d.getMinutes() + s / 60, h = (d.getHours() % 12) + m / 60;
   C.s.rotation.z = -s / 60 * 6.283; C.m.rotation.z = -m / 60 * 6.283; C.h.rotation.z = -h / 12 * 6.283; }
+
+// ---------- the board fences round the yards: upright boards a hand wide, straight grain, gaps between ----------
+// (they were the furniture wood laid sideways: 6 cm planks lying flat, the grain swirling)
+function genFenceBoards(base, dark, sd) {
+  const W = 512, H = 1024, NB = 10, BW = W / NB, rn = hdRng(sd), fine = noiseField(512, 512, 4, 40, sd + 3);
+  const shade = Array.from({ length: NB }, () => .86 + rn() * .2), knots = Array.from({ length: 14 }, () => [rn() * W, rn() * H, 3 + rn() * 5]);
+  const hgt = new Float32Array(W * H), ro = new Float32Array(W * H);
+  const c = fromFn(W, H, (x, y, i, o) => {
+    const b = Math.floor(x / BW), lx = x - b * BW;
+    const g = fine[((y >> 2) + b * 41) % 512 * 512 + ((x * 3) + b * 67) % 512];
+    let t = clamp(.6 + (g - .5) * .7, 0, 1) * shade[b];
+    for (const [kx, ky, kr] of knots) { const d = Math.hypot((x - kx) * 1.4, (y - ky) * .5); if (d < kr * 2.2) t *= .7 + .3 * clamp(d / (kr * 2.2), 0, 1); }
+    const gap = lx < 2.2 || lx > BW - 1.2; if (gap) t *= .28; else if (lx < 4 || lx > BW - 3) t *= .82;
+    o[0] = lerp(dark[0], base[0], t); o[1] = lerp(dark[1], base[1], t); o[2] = lerp(dark[2], base[2], t);
+    hgt[i] = gap ? -.8 : (g - .5) * .3; ro[i] = gap ? .95 : .78 + (1 - t) * .1;
+  });
+  return { map: tex(c), roughnessMap: grayTex(ro, W, H), normalMap: normalTex(hgt, W, H, 1.5) };
+}
+
+// ---------- clipped hedges: a face of small leaves in light and shade, not a flat green block ----------
+function genHedgeLeaves(sd) {
+  const W = 256, [c, x] = cnv(W, W), rn = hdRng(sd), hgt = new Float32Array(W * W);
+  x.fillStyle = '#1e3416'; x.fillRect(0, 0, W, W);
+  for (let i = 0; i < 2600; i++) {
+    const px = rn() * W, py = rn() * W, r = 3 + rn() * 4, a = rn() * 6.283, l = .35 + rn() * .55;
+    const g = Math.floor(70 + l * 90), rr = Math.floor(g * (.45 + rn() * .15)), bb = Math.floor(g * (.3 + rn() * .1));
+    for (const [ox, oy] of [[0, 0], [W, 0], [-W, 0], [0, W], [0, -W]]) { x.fillStyle = `rgb(${rr},${g},${bb})`; x.beginPath(); x.ellipse(px + ox, py + oy, r, r * .55, a, 0, 7); x.fill(); }
+  }
+  const d = x.getImageData(0, 0, W, W).data; for (let i = 0; i < W * W; i++) hgt[i] = d[i * 4 + 1] / 255;
+  return { map: tex(c), normalMap: normalTex(hgt, W, W, 2.2) };
+}
 
 requestAnimationFrame(frame);
 init().catch(e => { console.error(e); $('err').textContent = TR('載入失敗：') + (e && e.stack || e); });

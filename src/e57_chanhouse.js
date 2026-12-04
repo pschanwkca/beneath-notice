@@ -82,21 +82,21 @@ function buildChanHouse(X1, Z0, Z1, sidingN, fenceM, grassM) {
   const terrazzo = new THREE.MeshStandardMaterial({ map: genChTerrazzo(583), color: 0xe4ded2, roughness: .6 });
   const rose = new THREE.MeshStandardMaterial({ ...genWood([96, 42, 30], [52, 20, 16], 584), roughness: .38 });   // rosewood
   const ceil = new THREE.MeshBasicMaterial({ color: 0xcdc6b8 });   // (unlit: the sky light's green ground colour turned lit ceilings olive)
-  const shingle = new THREE.MeshStandardMaterial({ ...genWood([92, 54, 44], [58, 34, 28], 585, 6), roughness: .85 });
+  const shingle = new THREE.MeshStandardMaterial({ ...genShingles(587), color: 0x9a6a58, roughness: .9 });   // (real shingles, courses running along the ridge)
   const red = new THREE.MeshStandardMaterial({ color: 0xb02a24, roughness: .45 });
   const cream = new THREE.MeshStandardMaterial({ color: 0xf2ead8, roughness: .7 });
   const XW0 = 2752, XW1 = 2768, XE0 = 3216, XE1 = 3232, ZN0 = -300, ZN1 = -284, ZS0 = 584, ZS1 = 600, XA0 = 2992, XA1 = 3000;
   // ---- ground round it: the side lawn, fences, the next house over ----
   box(X1, 3500, GY - 10, GY, Z0, Z1 + 20, grassM, { uv: 90, cast: false });
   box(3500, 4300, GY - 10, GY, Z0 - 200, Z1 + 20, grassM, { uv: 90, cast: false, col: false });
-  box(X1, 3500, GY, GY + 170, Z0 - 6, Z0, fenceM, { uv: 60 }); box(3500, 3506, GY, GY + 170, Z0, Z1 + 6, fenceM, { uv: 60 });
-  box(X1, 2876, GY, GY + 170, Z1, Z1 + 6, fenceM, { uv: 60 }); box(2914, 3500, GY, GY + 170, Z1, Z1 + 6, fenceM, { uv: 60 });
-  box(2876, 2914, GY + 12, GY + 170, Z1, Z1 + 6, fenceM, { uv: 60 });   // (a gap under the boards by the front path: out to the street)
-  for (let x = X1; x < 3500; x += 120) { box(x, x + 6, GY, GY + 176, Z0 - 8, Z0 - 2, fenceM, { col: false }); box(x, x + 6, GY, GY + 176, Z1 + 2, Z1 + 8, fenceM, { col: false }); }
+  box(X1, 3500, GY, GY + 170, Z0 - 6, Z0, fenceM, { uv: 140 }); box(3500, 3506, GY, GY + 170, Z0, Z1 + 6, fenceM, { uv: 140 });
+  box(X1, 2876, GY, GY + 170, Z1, Z1 + 6, fenceM, { uv: 140 }); box(2914, 3500, GY, GY + 170, Z1, Z1 + 6, fenceM, { uv: 140 });
+  box(2876, 2914, GY + 12, GY + 170, Z1, Z1 + 6, fenceM, { uv: 140 });   // (a gap under the boards by the front path: out to the street)
+  for (let x = X1; x < 3500; x += 120) { box(x, x + 6, GY, GY + 176, Z0 - 8, Z0 - 2, fenceM, { col: false, uv: 140 }); box(x, x + 6, GY, GY + 176, Z1 + 2, Z1 + 8, fenceM, { col: false, uv: 140 }); }
   // the next house over (just its face, beyond the fence)
   { const sid2 = new THREE.MeshStandardMaterial({ ...genSiding(0xd8c8a8, 586), roughness: .85 });
     box(3600, 3620, GY, 300, -380, 560, sid2, { col: false, uv: 120 }); for (const z of [-260, -40, 200, 420]) { box(3598, 3600, 90, 210, z - 50, z + 50, new THREE.MeshStandardMaterial({ color: 0x1a2028, roughness: .1, metalness: .3 }), { col: false }); box(3597, 3600, 84, 90, z - 56, z + 56, CH.trim, { col: false }); }
-    for (const s of [-1, 1]) { const rf = mesh(new THREE.BoxGeometry(190, 10, 980), shingle, 3700 + s * 84, 342, 90, { cast: false }); rf.rotation.z = -s * .45; } }
+    for (const s of [-1, 1]) { const gg = new THREE.BoxGeometry(190, 10, 980); boxUVWood(gg, 190, 10, 980, 230, 230, 1.2); const rf = mesh(gg, shingle, 3700 + s * 84, 342, 90, { cast: false }); rf.rotation.z = -s * .45; } }   // (shingles at their own size, not one tile stretched along the roof)
   // ---- the house shell: walls with their windows and doors, siding outside ----
   const D0 = H0 + 192;   // (door heads)
   chWallZ(XW0, XW1, ZN0, ZS1, H0, 250, [[-230, -130, H0 + 92, H0 + 200, true], [28, 92, H0, D0], [420, 520, H0 + 92, H0 + 200, true]], sidingN, { uv: 120 });
@@ -135,7 +135,7 @@ function buildChanHouse(X1, Z0, Z1, sidingN, fenceM, grassM) {
   // ceiling, and the roof: a tiled gable over the whole house, with gable ends and a chimney
   box(XW1, XE0, WH, WH + 4, ZN1, ZS0, ceil, { cast: false });
   { const mx = (XW0 + XE1) / 2, half = (XE1 - XW0) / 2 + 22, rise = 120, len = Math.hypot(half, rise), a = Math.atan2(rise, half);
-    for (const s of [-1, 1]) { const r = mesh(new THREE.BoxGeometry(len, 8, ZS1 - ZN0 + 44), shingle, mx + s * half / 2, 250 + rise / 2 - 6, (ZN0 + ZS1) / 2); r.rotation.z = -s * a; }
+    for (const s of [-1, 1]) { const gg = new THREE.BoxGeometry(len, 8, ZS1 - ZN0 + 44); boxUVWood(gg, len, 8, ZS1 - ZN0 + 44, 230, 230, 1.2); const r = mesh(gg, shingle, mx + s * half / 2, 250 + rise / 2 - 6, (ZN0 + ZS1) / 2); r.rotation.z = -s * a; }
     for (const z of [ZN0 + 8, ZS1 - 8]) { const sh = new THREE.Shape(); sh.moveTo(-(XE1 - XW0) / 2, 0); sh.lineTo((XE1 - XW0) / 2, 0); sh.lineTo(0, rise - 4); sh.closePath();
       const g = new THREE.ExtrudeGeometry(sh, { depth: 16, bevelEnabled: false }); mesh(g, sidingN, mx, 250, z - 8); }
     box(3120, 3150, 300, 420, 380, 410, new THREE.MeshStandardMaterial({ color: 0x8a4a3a, roughness: .9 }), { col: false }); box(3116, 3154, 420, 426, 376, 414, M.dsteel || ceil, { col: false }); }

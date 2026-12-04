@@ -71,27 +71,27 @@ function buildYard() {
   const K = kitchenMats(), M = MAT; buildNightSky();
   const gr = genGrass(); const grassM = new THREE.MeshStandardMaterial({ ...gr, roughness: .95, normalScale: new THREE.Vector2(.8, .8) });
   const soilM = new THREE.MeshStandardMaterial({ map: genSoil(), roughness: 1 });
-  const fenceM = new THREE.MeshStandardMaterial({ ...genWood([150, 112, 76], [86, 60, 40], 521, 10), roughness: .9 });
+  const fenceM = new THREE.MeshStandardMaterial({ ...genFenceBoards([156, 118, 80], [84, 60, 42], 521), roughness: .9 });   // (upright boards: e60_home)
   const sidingN = new THREE.MeshStandardMaterial({ ...genSiding(0xc8c2b0, 531), roughness: .85 });
   const sidingU = new THREE.MeshStandardMaterial({ ...genSiding(0xb7c4c8, 532), roughness: .85 });
   const stone = new THREE.MeshStandardMaterial({ color: 0x8a8680, roughness: .9 });
   const X0 = 1460, X1 = 2760, Z0 = -440, Z1 = 640;
   // ground + boundaries
   box(X0 - 4, X1, GY - 10, GY, Z0, Z1, grassM, { uv: 90, cast: false });
-  box(X0, X1, GY, GY + 170, Z0 - 6, Z0, fenceM, { uv: 60 }); box(X0, 2588, GY, GY + 170, Z1, Z1 + 6, fenceM, { uv: 60 }); box(2652, X1, GY, GY + 170, Z1, Z1 + 6, fenceM, { uv: 60 });
+  box(X0, X1, GY, GY + 170, Z0 - 6, Z0, fenceM, { uv: 140 }); box(X0, 2588, GY, GY + 170, Z1, Z1 + 6, fenceM, { uv: 140 }); box(2652, X1, GY, GY + 170, Z1, Z1 + 6, fenceM, { uv: 140 });
   // 陳伯's front gate: a picket gate hung a hand's width off the path — room to squeeze under
-  box(2588, 2594, GY, GY + 180, Z1 - 2, Z1 + 8, fenceM); box(2646, 2652, GY, GY + 180, Z1 - 2, Z1 + 8, fenceM);
-  box(2594, 2646, GY + 11, GY + 150, Z1 + 1, Z1 + 5, fenceM, { uv: 40 }); for (let x = 2598; x < 2644; x += 9) box(x, x + 5, GY + 150, GY + 160, Z1 + 1.5, Z1 + 4.5, fenceM, { col: false });
+  box(2588, 2594, GY, GY + 180, Z1 - 2, Z1 + 8, fenceM, { uv: 140 }); box(2646, 2652, GY, GY + 180, Z1 - 2, Z1 + 8, fenceM, { uv: 140 });
+  box(2594, 2646, GY + 11, GY + 150, Z1 + 1, Z1 + 5, fenceM, { uv: 140 }); for (let x = 2598; x < 2644; x += 9) box(x, x + 5, GY + 150, GY + 160, Z1 + 1.5, Z1 + 4.5, fenceM, { col: false, uv: 140 });
   box(2594, 2646, GY, GY + .6, Z1 - 30, Z1 + 30, new THREE.MeshStandardMaterial({ color: 0x8a8278, roughness: .95 }), { col: false, cast: false });
-  for (let x = X0; x < X1; x += 120) { box(x, x + 6, GY, GY + 176, Z0 - 8, Z0 - 2, fenceM, { col: false }); box(x, x + 6, GY, GY + 176, Z1 + 2, Z1 + 8, fenceM, { col: false }); }
+  for (let x = X0; x < X1; x += 120) { box(x, x + 6, GY, GY + 176, Z0 - 8, Z0 - 2, fenceM, { col: false, uv: 140 }); box(x, x + 6, GY, GY + 176, Z1 + 2, Z1 + 8, fenceM, { col: false, uv: 140 }); }
   // our house's outside wall (the garage) and the fence beyond it
-  box(X0 - 8, X0, GY, 270, -260, 56, sidingU, { uv: 120 }); box(X0 - 8, X0, GY, 270, 154, 310, sidingU, { uv: 120 }); box(X0 - 8, X0, 190, 270, 56, 154, sidingU, { uv: 120 }); box(X0 - 8, X0, GY, GY + 170, Z0, -260, fenceM, { uv: 60 }); box(X0 - 8, X0, GY, GY + 170, 310, Z1, fenceM, { uv: 60 });
+  box(X0 - 8, X0, GY, 270, -260, 56, sidingU, { uv: 120 }); box(X0 - 8, X0, GY, 270, 154, 310, sidingU, { uv: 120 }); box(X0 - 8, X0, 190, 270, 56, 154, sidingU, { uv: 120 }); box(X0 - 8, X0, GY, GY + 170, Z0, -260, fenceM, { uv: 140 }); box(X0 - 8, X0, GY, GY + 170, 310, Z1, fenceM, { uv: 140 });
   // outside of the side door (the door itself is part of the garage); lamp above it
   box(X0, X0 + 3, 186, 194, 56, 154, M.white, { col: false });
   mesh(new THREE.BoxGeometry(6, 12, 8), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: .5 }), X0 + 4, 210, 105); mesh(new THREE.SphereGeometry(3.4, 14, 10), K.bulb, X0 + 5, 204, 105, { cast: false });
   YS.doorL = pointL(0xffc890, 6000, X0 + 12, 200, 105);
   // the property-line fence with a broken board at the bottom
-  box(2100, 2106, GY, GY + 160, Z0, 100, fenceM, { uv: 60 }); box(2100, 2106, GY, GY + 160, 118, Z1, fenceM, { uv: 60 }); box(2100, 2106, GY + 20, GY + 160, 100, 118, fenceM, { uv: 60 });
+  box(2100, 2106, GY, GY + 160, Z0, 100, fenceM, { uv: 140 }); box(2100, 2106, GY, GY + 160, 118, Z1, fenceM, { uv: 140 }); box(2100, 2106, GY + 20, GY + 160, 100, 118, fenceM, { uv: 140 });
   const brk = mesh(new THREE.BoxGeometry(5, 22, 18), fenceM, 2096, GY + 4, 109); brk.rotation.set(0, .3, 1.2);
   // the neighbour's house wall (with the sunroom built against it)
   // (陳伯's whole house is built behind it now — e57_chanhouse)

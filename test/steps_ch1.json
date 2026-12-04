@@ -1,0 +1,5 @@
+[{"eval": "(async()=>{ const b=window.__bn; window.__NODET=true; document.getElementById('chaps').hidden=true; await b.startChapter('yard'); for(let i=0;i<160 && b.state!=='play';i++) await new Promise(r=>setTimeout(r,250)); b.step(10); const L=b.leaderC; L.pos.set(3100,-8,450); b.step(20); for (const el of document.body.children) if (!el.querySelector('canvas') && el.tagName!=='CANVAS') el.style.visibility='hidden'; return 1; })()"},
+ {"eval": "(()=>{ window.__CAMO={p:[3120,60,520],t:[3216,40,440]}; return 1; })()"},{"frame":1},{"frame":1},{"shot":"ch_in1"},
+ {"eval": "(()=>{ window.__CAMO={p:[3150,90,200],t:[3216,90,100]}; return 1; })()"},{"frame":1},{"frame":1},{"shot":"ch_in2"},
+ {"eval": "(()=>{ window.__CAMO={p:[3380,80,560],t:[3232,50,470]}; return 1; })()"},{"frame":1},{"frame":1},{"shot":"ch_out1"}
+]

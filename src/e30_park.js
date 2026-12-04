@@ -81,7 +81,7 @@ function buildPark() {
   const red = new THREE.MeshPhysicalMaterial({ color: 0xb8402e, roughness: .38, clearcoat: .6, clearcoatRoughness: .3 }), yellow = new THREE.MeshPhysicalMaterial({ color: 0xe0a83a, roughness: .4, clearcoat: .5 });
   const teal = new THREE.MeshPhysicalMaterial({ color: 0x2f7c86, roughness: .4, clearcoat: .5 }), slideM = new THREE.MeshPhysicalMaterial({ color: 0xd0543a, roughness: .18, clearcoat: 1, clearcoatRoughness: .08 });
   const trunk = new THREE.MeshStandardMaterial({ color: 0x3a2c22, roughness: .95 }), leafA = new THREE.MeshStandardMaterial({ color: DAY ? 0x4f7f3a : 0x2c4a24, roughness: .9, flatShading: true, emissive: DAY ? 0x2a4a1c : 0 }), leafB = new THREE.MeshStandardMaterial({ color: DAY ? 0x6a8a36 : 0x3a5224, roughness: .9, flatShading: true, emissive: DAY ? 0x34481a : 0 });   // (daylight glows through leaves: their shady side is never black)
-  const hedgeM = new THREE.MeshStandardMaterial({ color: DAY ? 0x3a5a2c : 0x22381c, roughness: 1, flatShading: true });
+  const hedgeM = new THREE.MeshStandardMaterial({ ...genHedgeLeaves(733), color: DAY ? 0xd8e8c8 : 0x6a8060, roughness: .95 });   // (a face of leaves: e60_home)
   const lampHead = DAY ? new THREE.MeshStandardMaterial({ color: 0xe0dcd0, roughness: .25 }) : new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffc887).multiplyScalar(2.3) });
   LV.add(DAY ? new THREE.HemisphereLight(0xc4dcff, 0x8a9a64, 1.6) : new THREE.HemisphereLight(0x50608c, 0x161a12, .85));
   const LI = (v) => DAY ? 0 : v;   // the park's lamps are off in daylight

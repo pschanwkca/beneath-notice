@@ -138,16 +138,17 @@ function genWood(base, dark, sd, planks = 0) {
   const c = fromFn(W, H, (x, y, i, o) => {
     const pl = planks ? Math.floor(y / (H / planks)) : 0;
     const ny = (y + pl * 97) % 512, nn = n[ny * 512 + ((x >> 2) + pl * 131) % 512];
-    const ring = 0.5 + 0.5 * Math.sin((y / H * 16 + nn * 5 + pl * 3.7) * Math.PI * 2);
+    const ring = 0.5 + 0.5 * Math.sin((y / H * 20 + nn * 1.7 + pl * 3.7) * Math.PI * 2);   // (a gentle figure: more swing than this and the grain swirled like water)
     const fib = f[ny * 512 + ((x >> 3) + pl * 53) % 512];
-    let t = clamp(Math.pow(ring, 0.7) * 0.58 + fib * 0.42, 0, 1);
+    let t = clamp(Math.pow(ring, 0.7) * 0.42 + fib * 0.46 + .06, 0, 1);
     if (planks) { const ly = y % (H / planks); if (ly < 2) t *= 0.35; }
     o[0] = lerp(dark[0], base[0], t); o[1] = lerp(dark[1], base[1], t); o[2] = lerp(dark[2], base[2], t);
     hgt[i] = t * 0.7 + fib * 0.3 - (planks && (y % (H / planks)) < 2 ? 0.6 : 0); ro[i] = 0.42 + (1 - t) * 0.16;
   });
   const x = c.getContext('2d');
   for (let k = 0; k < 60; k++) { x.strokeStyle = `rgba(255,235,210,${R(.04, .12)})`; x.lineWidth = R(.5, 1.2); x.beginPath(); const px = R(0, W), py = R(0, H), a = R(-.4, .4), l = R(20, 140); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }
-  return { map: tex(c), roughnessMap: grayTex(ro, W, H), normalMap: normalTex(hgt, W, H, 1.6) };
+  const map = tex(c); map.userData.wood = true;   // (box() lays wood's grain along each piece's length — c_world)
+  return { map, roughnessMap: grayTex(ro, W, H), normalMap: normalTex(hgt, W, H, 1.6) };
 }
 function genMetal(col) {
   const W = 512, n = noiseField(W, W, 4, 8, 21), n2 = noiseField(W, W, 2, 64, 22); const ro = new Float32Array(W * W); const b = hex(col);

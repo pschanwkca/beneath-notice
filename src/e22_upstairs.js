@@ -21,7 +21,7 @@ function humanFloor(x, z, cur = 0) {
 }
 // trim, nosing, runners, drawer fronts…: no colliders, merged into one mesh per material (far fewer draw calls)
 const DECO = new Map();
-function deco(x0, x1, y0, y1, z0, z1, mat) { const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); if (!DECO.has(mat)) DECO.set(mat, []); DECO.get(mat).push(g); }
+function deco(x0, x1, y0, y1, z0, z1, mat) { const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); if (mat.map && mat.map.userData && mat.map.userData.wood) boxUVWood(g, x1 - x0, y1 - y0, z1 - z0); else if (mat.map && mat.map.wrapS === THREE.RepeatWrapping) boxUV(g, x1 - x0, y1 - y0, z1 - z0, 120);   /* (tiling textures at the room's own scale, not stretched over the piece) */ g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); if (!DECO.has(mat)) DECO.set(mat, []); DECO.get(mat).push(g); }
 function flushDeco() { if (window.__NOMERGE) { for (const [mat, gs] of DECO) for (const g of gs) { const m = new THREE.Mesh(g, mat); m.receiveShadow = true; LV.add(m); } DECO.clear(); return; } const G = new THREE.Group(); G.name = 'deco'; LV.add(G); for (const [mat, gs] of DECO) for (const g of gs) { const m = new THREE.Mesh(g, mat); m.receiveShadow = true; G.add(m); } DECO.clear(); DECO_LATER.push(G); }
 // (merged into one mesh per material once the world has been made solid — see buildWorld)
 const DECO_LATER = [];

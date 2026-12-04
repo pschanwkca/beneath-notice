@@ -145,9 +145,18 @@ function boxUV(g, sx, sy, sz, s) {
   for (let i = 0; i < uv.count; i++) { const f = Math.floor(i / 4), d = dims[f]; uv.setXY(i, uv.getX(i) * d[0] / s, uv.getY(i) * d[1] / s); }
   uv.needsUpdate = true;
 }
+// wood: the grain runs down each face's longer side, at one scale everywhere (not one whole texture squeezed onto
+// every face, which turned chair legs into zebra stripes)
+function boxUVWood(g, sx, sy, sz, su = 120, sv = 60, ratio = 1.2) {
+  const uv = g.attributes.uv; const dims = [[sz, sy], [sz, sy], [sx, sz], [sx, sz], [sx, sy], [sx, sy]];
+  for (let i = 0; i < uv.count; i++) { const f = Math.floor(i / 4), d = dims[f], u = uv.getX(i), v = uv.getY(i);
+    if (d[1] > d[0] * ratio) uv.setXY(i, v * d[1] / su + f * .37, u * d[0] / sv + f * .21); else uv.setXY(i, u * d[0] / su + f * .37, v * d[1] / sv + f * .21); }
+  uv.needsUpdate = true;
+}
 function box(x0, x1, y0, y1, z0, z1, mat, o = {}) {
   const sx = x1 - x0, sy = y1 - y0, sz = z1 - z0; const g = new THREE.BoxGeometry(sx, sy, sz);
-  if (o.uv) boxUV(g, sx, sy, sz, o.uv);
+  const wood = mat && mat.map && mat.map.userData && mat.map.userData.wood;
+  if (o.uv) { if (wood) boxUVWood(g, sx, sy, sz, o.uv, o.uv, 3); else boxUV(g, sx, sy, sz, o.uv); } else if (wood) boxUVWood(g, sx, sy, sz);   // (long thin wood — legs, rails, slats — gets its grain along its length)
   const m = new THREE.Mesh(g, mat); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
   m.castShadow = o.cast !== false; m.receiveShadow = true; (o.parent || LV).add(m);
   if (o.col !== false) cols.push({ t: 'b', x0, x1, y0, y1, z0, z1, m, push: !!o.push, small: Math.max(sx, sy, sz) < 4 });

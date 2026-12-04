@@ -59,7 +59,7 @@ function outMats() {
     brass: new THREE.MeshStandardMaterial({ color: 0xc8a050, metalness: .8, roughness: .3 }), dark: new THREE.MeshStandardMaterial({ color: 0x2a2e33, roughness: .6, metalness: .3 }),
     gut: new THREE.MeshStandardMaterial({ color: 0xe8e8e4, roughness: .45, metalness: .1 }), metal: new THREE.MeshStandardMaterial({ color: 0xb4b8bc, metalness: .6, roughness: .4 }),
     grass: new THREE.MeshStandardMaterial({ ...genGrass(), roughness: .95, normalScale: new THREE.Vector2(.8, .8) }), soil: new THREE.MeshStandardMaterial({ map: genSoil(), roughness: 1 }),
-    brick: new THREE.MeshStandardMaterial({ ...genBrick(), roughness: .9 }), fence: new THREE.MeshStandardMaterial({ ...genWood([150, 112, 76], [86, 60, 40], 521, 10), roughness: .9 }),
+    brick: new THREE.MeshStandardMaterial({ ...genBrick(), roughness: .9 }), fence: new THREE.MeshStandardMaterial({ ...genFenceBoards([156, 118, 80], [84, 60, 42], 521), roughness: .9 }),
     wood: new THREE.MeshStandardMaterial({ ...genWood([168, 128, 88], [104, 74, 48], 571, 6), roughness: .85 }), bark: new THREE.MeshStandardMaterial({ ...genWood([96, 76, 60], [52, 40, 32], 541), roughness: 1 }),
     paver: new THREE.MeshStandardMaterial({ map: paver, roughness: .95 }), hedge: new THREE.MeshStandardMaterial({ ...hedge, roughness: 1 }),
     leaf: new THREE.MeshStandardMaterial({ map: leaf, transparent: true, alphaTest: .45, side: THREE.DoubleSide, roughness: .85 }), leafIn: new THREE.MeshStandardMaterial({ color: 0x2c4a22, roughness: 1 }),
@@ -279,8 +279,8 @@ function buildGarden() {
   wbox(912, 1460, GY + 200, GY + 290, 312, 318, M.sid, { col: false });
   for (let z = 306; z < 626; z += 32) box(474, 538, GY, GY + .35, z, z + 28, M.paver, { uv: 64, cast: false, col: false });
   // ---- fences: back and west tall timber, behind the garage; the front a tall hedge with a gate and the driveway's gate ----
-  const fenceRun = (x0, x1, z0, z1) => { box(x0, x1, GY, GY + 172, z0, z1, M.fence, { uv: 60 }); const alongX = x1 - x0 > z1 - z0;
-    for (let a = alongX ? x0 : z0; a < (alongX ? x1 : z1); a += 120) alongX ? box(a, a + 7, GY, GY + 180, z0 - 2, z1 + 2, M.fence, nc) : box(x0 - 2, x1 + 2, GY, GY + 180, a, a + 7, M.fence, nc); };
+  const fenceRun = (x0, x1, z0, z1) => { box(x0, x1, GY, GY + 172, z0, z1, M.fence, { uv: 140 }); const alongX = x1 - x0 > z1 - z0;
+    for (let a = alongX ? x0 : z0; a < (alongX ? x1 : z1); a += 120) alongX ? box(a, a + 7, GY, GY + 180, z0 - 2, z1 + 2, M.fence, { ...nc, uv: 140 }) : box(x0 - 2, x1 + 2, GY, GY + 180, a, a + 7, M.fence, { ...nc, uv: 140 }); };
   fenceRun(-646, 1460, -966, -960); fenceRun(-646, -640, -960, 640); fenceRun(1452, 1460, -960, -440);
   // the garden is a quiet place shut in all round: past the fences are the neighbours' gardens, past the yard's fence
   // the yard (a chapter of its own, through the garage), past the hedge and the locked gates the street. An invisible,
