@@ -38,7 +38,7 @@ function buildZone(Z) {
   const n0 = { c: cols.length, r: resizables.length, b: batteries.length, v: VIALS.length, cr: CRUMBS.length, st: new Set(Object.keys(STATIC)) };
   LV = new THREE.Group(); LV.name = 'zone-' + Z.id; scene.add(LV); LVFX = new THREE.Group(); fxGroup.add(LVFX); beams = []; dust = null;
   Z.lv = LV; Z.fx = LVFX; Z.beams = beams;
-  D.build(); buildClutter(Z.id); townZone(Z.id); padBeams(); buildDust(D.dust || {}); Z.dust = dust;   // (clutter: the small things on each floor — e58; townZone: the edges of the map — e59)
+  D.build(); homeDecor(Z.id); buildClutter(Z.id); townZone(Z.id); padBeams(); buildDust(D.dust || {}); Z.dust = dust;   // (clutter: the small things on each floor — e58; townZone: the edges of the map — e59)
   const o = Z.off;
   if (o.lengthSq() > 0) {
     for (const ch of LV.children) ch.position.add(o);
@@ -173,7 +173,7 @@ function zoneTick(dt) {
     if (Z.id === 'roof' && Z.near && gUnder(cp) && gUnder(lp)) Z.near = false;   // (under the garage's ceiling you don't see its attic, or the roofs)
     Z.lv.visible = Z.fx.visible = Z.near; if (Z.npcs) for (const o of Z.npcs) o.visible = Z.near; }
   if (window.__ALLZ) for (const Z of ZL) { if (window.__ALLZ !== 2 && Z.id === 'basement') continue; Z.lv.visible = Z.fx.visible = true; }   // (tests: the whole map at once)
-  townTick(dt); houseShellTick(); solidTick(); humanLifeTick(dt); realTick(dt); outsideTick(dt); jarTick(dt);
+  townTick(dt); homeTick(); houseShellTick(); solidTick(); humanLifeTick(dt); realTick(dt); outsideTick(dt); jarTick(dt);
   // atmosphere of the place the camera is in
   const cz = zoneAt(cp) || (leader && zoneAt(leader.pos)) || WC.cz || ZONES[LEVEL]; if (cz) WC.cz = cz;
   const D = backAtmo(LEVELS[WC.cz.id], cp); const k = LP.snap ? 1 : 1 - Math.exp(-2.5 * dt);

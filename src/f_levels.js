@@ -178,7 +178,7 @@ function kitchenMats() {
   const pl = genPlaster(0xe9e0cf, 341), tl = genTiles(), oak = genWood([178, 132, 94], [104, 74, 50], 351, 8);
   const brushed = genBrushed();
   KMAT = {
-    floor: new THREE.MeshStandardMaterial({ ...oak, roughness: .5, normalScale: new THREE.Vector2(.5, .5) }),
+    floor: new THREE.MeshStandardMaterial({ ...genPlankFloor([184, 138, 98], [108, 76, 50], 351, 8), roughness: .5, normalScale: new THREE.Vector2(.5, .5) }),   // (straight boards: e60_home)
     wall: new THREE.MeshStandardMaterial({ ...pl, roughness: .92 }),
     ceil: new THREE.MeshStandardMaterial({ color: 0xece6da, roughness: .95 }),
     tiles: new THREE.MeshPhysicalMaterial({ ...tl, roughness: .2, clearcoat: .6, clearcoatRoughness: .1 }),
