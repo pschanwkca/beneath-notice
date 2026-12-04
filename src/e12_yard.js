@@ -94,8 +94,7 @@ function buildYard() {
   box(2100, 2106, GY, GY + 160, Z0, 100, fenceM, { uv: 60 }); box(2100, 2106, GY, GY + 160, 118, Z1, fenceM, { uv: 60 }); box(2100, 2106, GY + 20, GY + 160, 100, 118, fenceM, { uv: 60 });
   const brk = mesh(new THREE.BoxGeometry(5, 22, 18), fenceM, 2096, GY + 4, 109); brk.rotation.set(0, .3, 1.2);
   // the neighbour's house wall (with the sunroom built against it)
-  box(2752, X1 + 8, GY, 300, Z0, Z1, sidingN, { uv: 120 });
-  for (const z of [-300, 400]) { box(2750, 2752, 90, 200, z - 50, z + 50, new THREE.MeshStandardMaterial({ color: 0x15181c, roughness: .1, metalness: .3 }), { col: false }); box(2749, 2752, 86, 90, z - 54, z + 54, M.white, { col: false }); }
+  // (陳伯's whole house is built behind it now — e57_chanhouse)
   // --- our yard: stepping stones, flower bed, gnome, tree, hose, sprinkler, toys ---
   const path = [[1490, 105], [1540, 112], [1590, 100], [1640, 118], [1700, 108], [1760, 96], [1830, 110], [1900, 122], [1960, 112], [2030, 104], [2080, 110]];
   // flagstones: irregular, bevelled, flush with the lawn (low enough to just walk over)
@@ -215,6 +214,7 @@ function buildYard() {
   YS.lights = [{ p: V3(X0 + 12, 200, 105), range: 120, I: () => YS.doorL.intensity }, { p: V3(2564, 200, 70), range: 150, I: () => YS.porchL.intensity }, { p: V3(2700, DECK + 140, -10), range: 170, I: () => YS.lampL.intensity }];
   // the dog and 陳伯
   buildDog(); buildOldMan();
+  buildChanHouse(X1, Z0, Z1, sidingN, fenceM, grassM);   // 陳伯's house behind the sunroom, the side lawn, the next house over
 }
 
 // ---------- the neighbour's dog ----------
@@ -310,7 +310,7 @@ function detectYard(dt) {
   meter = clamp(meter, 0, 1); if (meter >= 1) toyFreeze(who);
 }
 function updYardWorld(dt) {
-  YS.near = ZONES.yard && ZONES.yard.near; updSprinkler(dt);
+  YS.near = ZONES.yard && ZONES.yard.near; updSprinkler(dt); if (YS.near) chanTick(dt);
   const lw = YS.flapW = YS.flapW || 0; let push = 0; for (const C of party) if (Math.abs(C.pos.x - 2558) < 5 && C.pos.z > 61 && C.pos.z < 79 && C.pos.y < DECK + 12) push = C.pos.x < 2558 ? 1 : -1;
   YS.flapW = damp(lw, push, push ? 10 : 3, dt); YS.catFlap.rotation.z = YS.flapW;
   if (!YS.chip && YS.chipM) { YS.chipM.rotation.y += dt; YS.chipHalo.lookAt(camera.position); }

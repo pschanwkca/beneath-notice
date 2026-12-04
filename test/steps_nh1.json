@@ -1,0 +1,113 @@
+[
+ {
+  "eval": "(async()=>{ const b=window.__bn; window.__NODET=true; await b.startChapter('yard'); for(let i=0;i<160 && b.state!=='play';i++) await new Promise(r=>setTimeout(r,250)); b.step(20); for (const el of document.body.children) if (!el.querySelector('canvas') && el.tagName!=='CANVAS') el.style.visibility='hidden'; const L=b.leader; L.pos.set(2880,-8,90); L.vel.set(0,0,0); b.step(3); for(const F of b.party) if(F!==L){ F.pos.set(2880+Math.random()*20-10,-8,100+Math.random()*10); F.queue=[]; if(F.disp) F.disp.copy(F.pos);} b.step(2); return [b.LEVEL, b.state, b.zoneAt ? (b.zoneAt(L.pos)||{}).id : '']; })()"
+ },
+ {
+  "eval": "(()=>{ window.__CAMO={p:[2300, 110, 330],t:[2900, 100, 80]}; return 1; })()"
+ },
+ {
+  "frame": 1
+ },
+ {
+  "frame": 1
+ },
+ {
+  "shot": "nh1_yard"
+ },
+ {
+  "eval": "(()=>{ window.__CAMO={p:[3600, 520, 1300],t:[2950, 60, 150]}; return 1; })()"
+ },
+ {
+  "frame": 1
+ },
+ {
+  "frame": 1
+ },
+ {
+  "shot": "nh1_air"
+ },
+ {
+  "eval": "(()=>{ window.__CAMO={p:[2700, 60, 1100],t:[2950, 120, 500]}; return 1; })()"
+ },
+ {
+  "frame": 1
+ },
+ {
+  "frame": 1
+ },
+ {
+  "shot": "nh1_road"
+ },
+ {
+  "eval": "(()=>{ window.__CAMO={p:[2960, 70, 120],t:[2860, 30, -220]}; return 1; })()"
+ },
+ {
+  "frame": 1
+ },
+ {
+  "frame": 1
+ },
+ {
+  "shot": "nh1_living"
+ },
+ {
+  "eval": "(()=>{ window.__CAMO={p:[2790, 90, -230],t:[2900, 30, 100]}; return 1; })()"
+ },
+ {
+  "frame": 1
+ },
+ {
+  "frame": 1
+ },
+ {
+  "shot": "nh1_living2"
+ },
+ {
+  "eval": "(()=>{ window.__CAMO={p:[3180, 90, 120],t:[3070, 40, -250]}; return 1; })()"
+ },
+ {
+  "frame": 1
+ },
+ {
+  "frame": 1
+ },
+ {
+  "shot": "nh1_kitchen"
+ },
+ {
+  "eval": "(()=>{ window.__CAMO={p:[3030, 100, 200],t:[3170, 30, 500]}; return 1; })()"
+ },
+ {
+  "frame": 1
+ },
+ {
+  "frame": 1
+ },
+ {
+  "shot": "nh1_bedroom"
+ },
+ {
+  "eval": "(()=>{ window.__CAMO={p:[2970, 70, 370],t:[2860, 40, 584]}; return 1; })()"
+ },
+ {
+  "frame": 1
+ },
+ {
+  "frame": 1
+ },
+ {
+  "shot": "nh1_hall"
+ },
+ {
+  "eval": "(()=>{ window.__CAMO={p:[3450, 90, -350],t:[3250, 60, 100]}; return 1; })()"
+ },
+ {
+  "frame": 1
+ },
+ {
+  "frame": 1
+ },
+ {
+  "shot": "nh1_side"
+ }
+]

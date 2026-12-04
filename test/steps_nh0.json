@@ -1,0 +1,6 @@
+[{"eval": "(async()=>{ const b=window.__bn; window.__NODET=true; await b.startChapter('yard'); for(let i=0;i<160 && b.state!=='play';i++) await new Promise(r=>setTimeout(r,250)); b.step(20); for (const el of document.body.children) if (el.id!=='c' && !el.querySelector('canvas')) el.style.visibility='hidden'; return [b.LEVEL, b.state]; })()"},
+ {"eval": "(()=>{ window.__CAMO={p:[2300,90,300], t:[2760,80,80]}; return 1; })()"},{"frame":1},{"frame":1},{"shot":"nh0_yard"},
+ {"eval": "(()=>{ window.__CAMO={p:[2580,30,180], t:[2752,40,20]}; return 1; })()"},{"frame":1},{"frame":1},{"shot":"nh0_sun"},
+ {"eval": "(()=>{ window.__CAMO={p:[2500,160,1150], t:[2900,100,300]}; return 1; })()"},{"frame":1},{"frame":1},{"shot":"nh0_road"},
+ {"eval": "(()=>{ window.__CAMO={p:[3300,500,1400], t:[2800,0,100]}; return 1; })()"},{"frame":1},{"frame":1},{"shot":"nh0_air"}
+]
