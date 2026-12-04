@@ -830,7 +830,7 @@ function update(dt) {
   if (LEVEL === 'basement') { machine.field.material.uniforms.uT.value = T;
   const fl = .75 + Math.sin(T * 13) * .08 + (rnd() < .04 ? R(-.5, .6) : 0); machine.light.intensity = 900 * fl; machine.field.material.uniforms.uK.value = .85 + (fl - .75);
   if (rnd() < dt * 1.3) { const a = R(0, 6.28); const p = V3(machine.x + Math.cos(a) * 17, machine.y + Math.sin(a) * 17, machine.z + 1); for (let i = 0; i < 14; i++) emit(p, V3(R(-25, 25), R(5, 40), R(-10, 25)), rnd() < .5 ? new THREE.Color(3, 1.6, .5) : new THREE.Color(.8, 3, 2.8), R(.12, .25), R(.3, .9), 220, .5); if (leader) SND.crack(clamp(1 - leader.pos.distanceTo(V3(machine.x, machine.y, machine.z)) / 200, 0, 1)); } }
-  updRings(dt); updPebbles(dt); prankTick(dt); pouchUpdate(dt); if (STATE === 'play') { bearHold(dt); if (!NET.client) { updSlides(dt); updPushFall(dt); } } updResizables(dt); if (LVL && LVL.toys && STATE !== 'loading') updToys(dt); updTongue(dt); updScout(dt); updWatch(); updBatteries(dt); updParticles(dt);
+  updRings(dt); updPebbles(dt); prankTick(dt); mhTick(dt); pouchUpdate(dt); if (STATE === 'play') { bearHold(dt); if (!NET.client) { updSlides(dt); updPushFall(dt); } } updResizables(dt); if (LVL && LVL.toys && STATE !== 'loading') updToys(dt); updTongue(dt); updScout(dt); updWatch(); updBatteries(dt); updParticles(dt);
   if (STATE === 'title') updTitle(dt);
   else if (STATE === 'cine') cineTick(dt);
   else if (STATE === 'intro') { updIntro(dt); for (const C of party) { C.state = 'idle'; C.spd = 0; } }
@@ -890,6 +890,7 @@ function frame(now) {
   if (STATE === 'load') return;
   if (!PAUSED || NET.on) update(dt * POUCH.slow);   // (the kangaroo's pouch slows time while it's open)
   if (window.__CAMO) { camera.position.set(...window.__CAMO.p); camera.lookAt(...window.__CAMO.t); if (ST.sky) ST.sky.position.set(camera.position.x - 2100, 0, camera.position.z - 800); }   // dev: a fixed camera for screenshots
+  mhSnapRender();   // (a death's snapshot, drawn just before the real frame goes over it — e61_mayhem)
   if (!window.__NR && powDraw()) { furLod(); composer.render(); }
   fpsAcc += dt; fpsN++;
   if (fpsAcc > 2) {

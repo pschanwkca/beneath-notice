@@ -30,6 +30,7 @@ function toyReachable(C) {
   return true;
 }
 function toyFreeze(who) {
+  if (!leader.frozen && !(NET.on && NET.pend.frz && T - NET.pend.frz < 2)) mhOnFreeze(leader, who);   // (announced, with a snapshot — e61_mayhem)
   if (NET.on) { const L = leader; if (L.frozen || (NET.pend.frz && T - NET.pend.frz < 2)) return; NET.pend.frz = T; meter = 0; if (NET.host) hostFreeze(L, who); else nsend({ t: 'frz', id: L.id, who, p: [L.pos.x, L.pos.y, L.pos.z], y: L.yaw }, NET.hostId); return; }
   const L = leader; const left = party.filter(C => !C.frozen && C !== L); TOY.lastWho = who;
   if (!left.length || !LVL.toys) { fail(); return; }
@@ -63,6 +64,13 @@ function toyWho(who) {
   if (w === 'sk') return ['滑板少年', '哈，誰的玩具？差點輾到。', '#e0a8c0'];
   if (w === 'phone') return ['講電話的人', '等等……地上有隻玩具。', '#c0b0d8'];
   if (w === 'fridge') return ['雪櫃入面', '……好凍……身體凍到硬晒，變咗一件玩具', '#bfe3ff'];
+  if (w === 'toaster') return ['多士爐', '叮！……（彈咗隻玩具出嚟）', '#f2c94c'];
+  if (w === 'fan') return ['風扇', '呼——（吹咗隻玩具落地）', '#bfe3ff'];
+  if (w === 'trap') return ['老鼠夾', '啪！', '#d8b07a'];
+  if (w === 'vac') return ['掃地機械人', '嗶嗶……（吐咗隻玩具出嚟）', '#a8b4c8'];
+  if (w === 'pop') return ['跳跳糖', '噼噼啪啪……', '#e8a0c0'];
+  if (w === 'chili') return ['辣椒糖', '好辣好辣好辣——！', '#ff8a5a'];
+  if (w === 'burp') return ['汽水糖', '呃————！', '#9ec4e8'];
   return ['太太', '咦？……哪來的玩具？', '#f4bb72'];
 }
 function toySay(who, fn) { const [n, t, c] = toyWho(who); fn(n, t, c, 2.6); TOY.lastWho = who; }

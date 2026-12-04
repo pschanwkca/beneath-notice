@@ -358,6 +358,7 @@ function netMsg(d, from) {
     case 'freed': if (!NET.host) jarFreed(d); break;
     case 'chq': chanSquawk(); break;   // (陳伯's bird saw someone — e57_chanhouse)
     case 'ring': noiseRing(V3(...d.p)); if (d.v) { SND.clang(d.v); for (let i = 0; i < 16; i++) emit(V3(d.p[0], d.p[1] + 1, d.p[2]), V3(R(-30, 30), R(10, 40), R(-30, 30)), new THREE.Color(.5, .45, .4), R(.3, .8), R(.4, .9), 300, 1); } break;
+    case 'mh': mhNet(d); break;   // (hazards, sweets, who died how — e61_mayhem)
     case 'fling': { const C = chars[d.id]; if (!C) break; if (NET.host && d.by) impNote('sw', d.by, d.id); flingApplyAny(C, V3(...d.p), V3(...d.v), d.by); } break;   // (thrown by someone else: whoever owns them flies them — e52_swing)
     case 'grab': { const C = chars[d.id]; if (!C) break; if (NET.host) impNote(d.on ? 'grab' : 'ungrab', d.by, d.id); C.heldBy = d.on ? d.by : null; if (!d.on) { C.swTilt = 0; C.swTh = null; }
       if (mine(C) && (d.on || C.grabBy === d.by)) grabApply(C, d.on ? d.by : null);

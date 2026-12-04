@@ -38,7 +38,7 @@ function buildZone(Z) {
   const n0 = { c: cols.length, r: resizables.length, b: batteries.length, v: VIALS.length, cr: CRUMBS.length, st: new Set(Object.keys(STATIC)) };
   LV = new THREE.Group(); LV.name = 'zone-' + Z.id; scene.add(LV); LVFX = new THREE.Group(); fxGroup.add(LVFX); beams = []; dust = null;
   Z.lv = LV; Z.fx = LVFX; Z.beams = beams;
-  D.build(); homeDecor(Z.id); buildClutter(Z.id); townZone(Z.id); padBeams(); buildDust(D.dust || {}); Z.dust = dust;   // (clutter: the small things on each floor — e58; townZone: the edges of the map — e59)
+  D.build(); homeDecor(Z.id); buildClutter(Z.id); townZone(Z.id); mhZone(Z.id); padBeams(); buildDust(D.dust || {}); Z.dust = dust;   // (clutter: the small things on each floor — e58; townZone: the edges of the map — e59)
   const o = Z.off;
   if (o.lengthSq() > 0) {
     for (const ch of LV.children) ch.position.add(o);

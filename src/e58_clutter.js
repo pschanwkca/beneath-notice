@@ -107,7 +107,9 @@ function buildClutter(zoneId) {
       if (used.every(u => Math.hypot(u[0] - P[0], u[1] - P[1]) > 26) && Math.hypot(P[0] + 288, P[1] + 100) > 70) { used.push(P); return P; } } return null; };
     for (const [kind, n] of Rm.kit) for (let i = 0; i < n; i++) {
       const P = take(rn() < .75); if (!P) break; const g = new THREE.Group(); g.position.set(P[0], fy, P[1]); g.name = 'clutter-' + kind;
-      CLUT_ITEMS[kind](K, g, rn); g.traverse(q => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } }); LV.add(g); CLUT.n++;
+      CLUT_ITEMS[kind](K, g, rn); g.traverse(q => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } });
+      g.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(g); if (bb.min.y < fy) g.position.y += fy - bb.min.y + .02;   // (nothing dipping under the floor: as a prop it would drop straight through it)
+      LV.add(g); CLUT.n++;
     }
   }
 }
