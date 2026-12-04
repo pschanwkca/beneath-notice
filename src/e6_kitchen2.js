@@ -77,7 +77,7 @@ function hideSpotsKitchen(K) {
   // paper-towel roll in a holder
   cyl(-48, -214, 5.8, 90, 116, new THREE.MeshStandardMaterial({ color: 0xf6f3ec, roughness: .95 }), { seg: 28 }); cyl(-48, -214, 7, 90, 91.2, MAT.dsteel, { seg: 24 }); cyl(-48, -214, .6, 116, 120, MAT.dsteel, { col: false });
   // recycling bin beside the right cabinets
-  const rb = new THREE.MeshPhysicalMaterial({ color: 0x2f6fb5, roughness: .45, clearcoat: .4 }); box(108, 132, 0, 26, -152, -134, rb); box(107, 133, 26, 27.5, -153, -133, rb, { col: false });
+  recycleBin(108, 132, -152, -134);   // (e60_home)
   // school bag by the dining table (climbable, a good look-out)
   const bag = new THREE.MeshPhysicalMaterial({ color: 0x8a5ad0, roughness: .8, sheen: .6 }); box(-266, -236, 0, 32, 70, 86, bag); box(-264, -238, 18, 30, 86, 88, new THREE.MeshPhysicalMaterial({ color: 0xf2c94c, roughness: .6 }));
   for (const s of [-1, 1]) tubeM([[-251 + s * 8, 32, 70.5], [-251 + s * 8, 26, 66], [-251 + s * 8, 6, 67]], .9, MAT.black, 20);

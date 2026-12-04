@@ -64,8 +64,7 @@ function buildLivingRoom(K) {
   const pil = new THREE.MeshPhysicalMaterial({ color: 0xe0b45a, roughness: .9, sheen: .9 }); resGroup(cmGroup(14, 34, 34, ({ part }) => { part(new THREE.BoxGeometry(14, 34, 34), pil, 0, 0, 0); }, [pil]), 590, 70, 45, 14, 34, 34, .4, 3, '咕𠱸', true);
   const rugM = furMat({ color: 0xd9c9a8, len: .5, den: 2.6, droop: .1, clump: .5, rimK: .03, root: .65 });
   const rg = new THREE.PlaneGeometry(190, 170); rg.rotateX(-Math.PI / 2); const rug = furMesh(rg, rugM); rug.position.set(745, .3, 120); LV.add(rug); cols.push({ t: 'b', x0: 650, x1: 840, y0: 0, y1: .3, z0: 35, z1: 205, small: true });
-  const ct = new THREE.MeshPhysicalMaterial({ color: 0x8a6a4a, roughness: .4, clearcoat: .5 }); box(690, 790, 38, 42, 70, 170, ct); for (const [x, z] of [[694, 74], [786, 74], [694, 166], [786, 166]]) box(x - 2.5, x + 2.5, 0, 38, z - 2.5, z + 2.5, ct);
-  box(694, 786, 10, 12, 74, 166, ct);  // lower shelf
+  coffeeTableTop();   // (walnut, with books, a mug and a little plant on it — e60_home)
   // remote control (holds the batteries)
   const rm = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: .5 }); const bt = new THREE.MeshStandardMaterial({ color: 0x9a9aa2, roughness: .4 });
   LIV.remote = resGroup(cmGroup(5, 2.2, 18, ({ part }) => { part(new THREE.BoxGeometry(5, 2.2, 18), rm, 0, 0, 0); for (let i = 0; i < 9; i++) part(new THREE.BoxGeometry(1.1, .5, 1.1), i === 0 ? new THREE.MeshStandardMaterial({ color: 0xd03030 }) : bt, (i % 3 - 1) * 1.4, 1.2, -6 + Math.floor(i / 3) * 1.8); }, [rm]), 730, 120, 42, 5, 2.2, 18, .4, 6, '遙控器', true);

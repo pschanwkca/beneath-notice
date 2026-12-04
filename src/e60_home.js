@@ -208,3 +208,47 @@ function genHedgeLeaves(sd) {
   const d = x.getImageData(0, 0, W, W).data; for (let i = 0; i < W * W; i++) hgt[i] = d[i * 4 + 1] / 255;
   return { map: tex(c), normalMap: normalTex(hgt, W, W, 2.2) };
 }
+
+// ---------- painted render (the school's walls): soft mottling and speckle instead of a flat white that blew out in the sun ----------
+function genRender(sd) {
+  const W = 256, n1 = noiseField(W, W, 4, 6, sd), n2 = noiseField(W, W, 2, 40, sd + 5), hgt = new Float32Array(W * W);
+  const c = fromFn(W, W, (x, y, i, o) => { const v = .9 + (n1[i] - .5) * .12 + (n2[i] - .5) * .07; o[0] = 255 * v; o[1] = 252 * v; o[2] = 244 * v; hgt[i] = n2[i] * .6 + n1[i] * .4; });
+  const map = tex(c); map.userData.worldUV = 240;   // (box() maps it at 240 cm a tile, whatever the wall's size — c_world)
+  return { map, normalMap: normalTex(hgt, W, W, .8) };
+}
+// ---------- the recycling bin by the kitchen cabinets: a tapered tub with a rim, the arrows on its front, the week's paper and a bottle in it ----------
+function recycleBin(x0, x1, z0, z1) {
+  cols.push({ t: 'b', x0, x1, y0: 0, y1: 26, z0, z1 });
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0, blue = new THREE.MeshPhysicalMaterial({ color: 0x2f6fb5, roughness: .45, clearcoat: .4 });
+  const g = new THREE.Group(); g.position.set(cx, 0, cz); g.userData.noSolid = true; LV.add(g);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(Math.SQRT1_2, Math.SQRT1_2 * .9, 1, 4, 1, true), blue); body.rotation.y = Math.PI / 4; body.scale.set(w, 26, d); body.position.y = 13; body.material.side = THREE.DoubleSide; g.add(body);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(w * .9, .6, d * .9), blue); base.position.y = .3; g.add(base);
+  const rimM = new THREE.MeshPhysicalMaterial({ color: 0x24589a, roughness: .4, clearcoat: .5 });
+  for (const [sx, sz, px, pz] of [[w + 1.6, 1.6, 0, d / 2], [w + 1.6, 1.6, 0, -d / 2], [1.6, d, w / 2, 0], [1.6, d, -w / 2, 0]]) { const r = new THREE.Mesh(new THREE.BoxGeometry(sx, 1.8, sz), rimM); r.position.set(px, 26, pz); g.add(r); }
+  // the three chasing arrows, white, on both faces you can see
+  const [c, x] = cnv(128, 128); x.clearRect(0, 0, 128, 128); x.strokeStyle = '#fff'; x.fillStyle = '#fff'; x.lineWidth = 10; x.lineCap = 'round';
+  for (let k = 0; k < 3; k++) { const a0 = k * 2.094 - .3, a1 = a0 + 1.5; x.beginPath(); x.arc(64, 68, 34, a0, a1); x.stroke(); const ax = 64 + Math.cos(a1) * 34, ay = 68 + Math.sin(a1) * 34, t = a1 + Math.PI / 2; x.beginPath(); x.moveTo(ax + Math.cos(t) * 12, ay + Math.sin(t) * 12); x.lineTo(ax + Math.cos(t - 2.3) * 12, ay + Math.sin(t - 2.3) * 12); x.lineTo(ax + Math.cos(t + 2.3) * 12, ay + Math.sin(t + 2.3) * 12); x.fill(); }
+  const sym = new THREE.MeshStandardMaterial({ map: tex(c), transparent: true, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2 });
+  const p1 = new THREE.Mesh(new THREE.PlaneGeometry(13, 13), sym); p1.position.set(0, 13, d / 2 * .96 + .2); p1.rotation.x = -.05; g.add(p1);
+  const p2 = new THREE.Mesh(new THREE.PlaneGeometry(13, 13), sym); p2.position.set(w / 2 * .96 + .2, 13, 0); p2.rotation.set(0, Math.PI / 2, 0); g.add(p2);
+  // what's in it: a folded newspaper, a crumpled sheet, a plastic bottle, a milk carton
+  const paper = new THREE.MeshStandardMaterial({ color: 0xe8e4da, roughness: .95 });
+  const np = new THREE.Mesh(new THREE.BoxGeometry(14, 1.4, 10), paper); np.position.set(-2, 25.5, 1); np.rotation.set(.35, .2, .1); g.add(np);
+  const cr = new THREE.Mesh(new THREE.IcosahedronGeometry(3.4, 1), paper); cr.position.set(5, 27, -3); cr.scale.set(1, .85, 1.1); g.add(cr);
+  const bt = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 14, 14), new THREE.MeshPhysicalMaterial({ color: 0xbfe0f0, roughness: .1, transmission: .5, thickness: 1, transparent: true, opacity: .85 })); bt.position.set(-5, 25, -3); bt.rotation.z = .5; g.add(bt);
+  const ctn = new THREE.Mesh(new THREE.BoxGeometry(5, 11, 5), new THREE.MeshStandardMaterial({ color: 0xf4f2ea, roughness: .7 })); ctn.position.set(3, 26, 4); ctn.rotation.set(-.3, .5, .2); g.add(ctn);
+  g.traverse(q => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; q.userData.noSolid = true; } });
+}
+// ---------- the living-room coffee table: walnut, and a stack of books and a little plant beside what's already on it ----------
+function coffeeTableTop() {
+  const wal = new THREE.MeshPhysicalMaterial({ ...genWood([120, 84, 58], [64, 42, 28], 615, 1), roughness: .45, clearcoat: .4 });
+  box(690, 790, 38, 42, 70, 170, wal); for (const [x, z] of [[694, 74], [786, 74], [694, 166], [786, 166]]) box(x - 2.5, x + 2.5, 0, 38, z - 2.5, z + 2.5, wal); box(694, 786, 10, 12, 74, 166, wal);
+  // (already on it: her mug, the remote, a magazine — e7_living; these go round them)
+  const books = new THREE.Group(); books.position.set(711, 42, 150); books.rotation.y = .25; LV.add(books);
+  [[0x2a4a6a, 20, 27, 2.6], [0xc84a3a, 18, 24, 2.2], [0xe8d8b0, 16, 22, 1.8]].forEach(([col, w, d, h], k) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: col, roughness: .7 })); b.position.set(k * .8, [0, 2.6, 4.8][k] + h / 2, k * .6); b.rotation.y = (k - 1) * .12; books.add(b);
+    const pg = new THREE.Mesh(new THREE.BoxGeometry(w - 1, h * .8, d - .6), new THREE.MeshStandardMaterial({ color: 0xf4f0e6, roughness: .9 })); pg.position.copy(b.position); pg.position.x += .5; pg.rotation.copy(b.rotation); books.add(pg); });
+  const pot = new THREE.Group(); pot.position.set(770, 42, 92); LV.add(pot); const pm = new THREE.MeshStandardMaterial({ color: 0xd88a6a, roughness: .8 });
+  const pb = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 3.4, 7, 18), pm); pb.position.y = 3.5; pot.add(pb);
+  const sc = new THREE.MeshStandardMaterial({ color: 0x6a9a6a, roughness: .7, flatShading: true }); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283, l = new THREE.Mesh(new THREE.ConeGeometry(1.4, 6, 6), sc); l.position.set(Math.cos(a) * 1.6, 8.5, Math.sin(a) * 1.6); l.rotation.set(Math.sin(a) * .5, 0, -Math.cos(a) * .5); pot.add(l); }
+  for (const g of [books, pot]) g.traverse(q => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } });
+}

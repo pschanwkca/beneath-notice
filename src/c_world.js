@@ -156,7 +156,7 @@ function boxUVWood(g, sx, sy, sz, su = 120, sv = 60, ratio = 1.2) {
 function box(x0, x1, y0, y1, z0, z1, mat, o = {}) {
   const sx = x1 - x0, sy = y1 - y0, sz = z1 - z0; const g = new THREE.BoxGeometry(sx, sy, sz);
   const wood = mat && mat.map && mat.map.userData && mat.map.userData.wood;
-  if (o.uv) { if (wood) boxUVWood(g, sx, sy, sz, o.uv, o.uv, 3); else boxUV(g, sx, sy, sz, o.uv); } else if (wood) boxUVWood(g, sx, sy, sz);   // (long thin wood — legs, rails, slats — gets its grain along its length)
+  if (o.uv) { if (wood) boxUVWood(g, sx, sy, sz, o.uv, o.uv, 3); else boxUV(g, sx, sy, sz, o.uv); } else if (wood) boxUVWood(g, sx, sy, sz); else if (mat && mat.map && mat.map.userData && mat.map.userData.worldUV) boxUV(g, sx, sy, sz, mat.map.userData.worldUV);   // (long thin wood — legs, rails, slats — gets its grain along its length)
   const m = new THREE.Mesh(g, mat); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
   m.castShadow = o.cast !== false; m.receiveShadow = true; (o.parent || LV).add(m);
   if (o.col !== false) cols.push({ t: 'b', x0, x1, y0, y1, z0, z1, m, push: !!o.push, small: Math.max(sx, sy, sz) < 4 });

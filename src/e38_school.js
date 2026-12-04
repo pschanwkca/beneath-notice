@@ -156,7 +156,8 @@ function buildSchool() {
   const pave = new THREE.MeshStandardMaterial({ map: MAT.floor.map, normalMap: MAT.floor.normalMap, color: 0xb0aca4, roughness: .9 });
   const asph = new THREE.MeshStandardMaterial({ map: (ST.mats && ST.mats.asph) || null, color: ST.mats && ST.mats.asph ? 0xffffff : 0x3a3c40, roughness: .9 });
   const white = new THREE.MeshStandardMaterial({ color: 0xeeece4, roughness: .7 }), yellowL = new THREE.MeshStandardMaterial({ color: 0xe8c040, roughness: .7 });
-  const wallW = new THREE.MeshStandardMaterial({ color: 0xece6d8, roughness: .92 }), wallG = new THREE.MeshStandardMaterial({ color: 0xd8e4da, roughness: .9 });
+  // (wallW: painted render, a touch darker — flat white blew out in the sun; e60_home)
+  const wallW = new THREE.MeshStandardMaterial({ ...genRender(381), color: 0xe2dccc, roughness: .95 }), wallG = new THREE.MeshStandardMaterial({ color: 0xd8e4da, roughness: .9 });
   const brick = new THREE.MeshStandardMaterial({ color: 0x8a4a36, roughness: .9 }), green = new THREE.MeshStandardMaterial({ color: 0x2c5a46, metalness: .5, roughness: .45 });
   const metal = new THREE.MeshStandardMaterial({ color: 0x2c3430, metalness: .65, roughness: .45 });
   const glass = new THREE.MeshPhysicalMaterial({ color: 0x8aa2b4, roughness: .05, metalness: .25, clearcoat: 1, transparent: true, opacity: .32, depthWrite: false });

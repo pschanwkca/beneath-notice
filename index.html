@@ -2118,7 +2118,7 @@ function boxUVWood(g, sx, sy, sz, su = 120, sv = 60, ratio = 1.2) {
 function box(x0, x1, y0, y1, z0, z1, mat, o = {}) {
   const sx = x1 - x0, sy = y1 - y0, sz = z1 - z0; const g = new THREE.BoxGeometry(sx, sy, sz);
   const wood = mat && mat.map && mat.map.userData && mat.map.userData.wood;
-  if (o.uv) { if (wood) boxUVWood(g, sx, sy, sz, o.uv, o.uv, 3); else boxUV(g, sx, sy, sz, o.uv); } else if (wood) boxUVWood(g, sx, sy, sz);   // (long thin wood — legs, rails, slats — gets its grain along its length)
+  if (o.uv) { if (wood) boxUVWood(g, sx, sy, sz, o.uv, o.uv, 3); else boxUV(g, sx, sy, sz, o.uv); } else if (wood) boxUVWood(g, sx, sy, sz); else if (mat && mat.map && mat.map.userData && mat.map.userData.worldUV) boxUV(g, sx, sy, sz, mat.map.userData.worldUV);   // (long thin wood — legs, rails, slats — gets its grain along its length)
   const m = new THREE.Mesh(g, mat); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
   m.castShadow = o.cast !== false; m.receiveShadow = true; (o.parent || LV).add(m);
   if (o.col !== false) cols.push({ t: 'b', x0, x1, y0, y1, z0, z1, m, push: !!o.push, small: Math.max(sx, sy, sz) < 4 });
@@ -5656,7 +5656,7 @@ function hideSpotsKitchen(K) {
   // paper-towel roll in a holder
   cyl(-48, -214, 5.8, 90, 116, new THREE.MeshStandardMaterial({ color: 0xf6f3ec, roughness: .95 }), { seg: 28 }); cyl(-48, -214, 7, 90, 91.2, MAT.dsteel, { seg: 24 }); cyl(-48, -214, .6, 116, 120, MAT.dsteel, { col: false });
   // recycling bin beside the right cabinets
-  const rb = new THREE.MeshPhysicalMaterial({ color: 0x2f6fb5, roughness: .45, clearcoat: .4 }); box(108, 132, 0, 26, -152, -134, rb); box(107, 133, 26, 27.5, -153, -133, rb, { col: false });
+  recycleBin(108, 132, -152, -134);   // (e60_home)
   // school bag by the dining table (climbable, a good look-out)
   const bag = new THREE.MeshPhysicalMaterial({ color: 0x8a5ad0, roughness: .8, sheen: .6 }); box(-266, -236, 0, 32, 70, 86, bag); box(-264, -238, 18, 30, 86, 88, new THREE.MeshPhysicalMaterial({ color: 0xf2c94c, roughness: .6 }));
   for (const s of [-1, 1]) tubeM([[-251 + s * 8, 32, 70.5], [-251 + s * 8, 26, 66], [-251 + s * 8, 6, 67]], .9, MAT.black, 20);
@@ -5739,8 +5739,7 @@ function buildLivingRoom(K) {
   const pil = new THREE.MeshPhysicalMaterial({ color: 0xe0b45a, roughness: .9, sheen: .9 }); resGroup(cmGroup(14, 34, 34, ({ part }) => { part(new THREE.BoxGeometry(14, 34, 34), pil, 0, 0, 0); }, [pil]), 590, 70, 45, 14, 34, 34, .4, 3, TR('咕𠱸'), true);
   const rugM = furMat({ color: 0xd9c9a8, len: .5, den: 2.6, droop: .1, clump: .5, rimK: .03, root: .65 });
   const rg = new THREE.PlaneGeometry(190, 170); rg.rotateX(-Math.PI / 2); const rug = furMesh(rg, rugM); rug.position.set(745, .3, 120); LV.add(rug); cols.push({ t: 'b', x0: 650, x1: 840, y0: 0, y1: .3, z0: 35, z1: 205, small: true });
-  const ct = new THREE.MeshPhysicalMaterial({ color: 0x8a6a4a, roughness: .4, clearcoat: .5 }); box(690, 790, 38, 42, 70, 170, ct); for (const [x, z] of [[694, 74], [786, 74], [694, 166], [786, 166]]) box(x - 2.5, x + 2.5, 0, 38, z - 2.5, z + 2.5, ct);
-  box(694, 786, 10, 12, 74, 166, ct);  // lower shelf
+  coffeeTableTop();   // (walnut, with books, a mug and a little plant on it — e60_home)
   // remote control (holds the batteries)
   const rm = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: .5 }); const bt = new THREE.MeshStandardMaterial({ color: 0x9a9aa2, roughness: .4 });
   LIV.remote = resGroup(cmGroup(5, 2.2, 18, ({ part }) => { part(new THREE.BoxGeometry(5, 2.2, 18), rm, 0, 0, 0); for (let i = 0; i < 9; i++) part(new THREE.BoxGeometry(1.1, .5, 1.1), i === 0 ? new THREE.MeshStandardMaterial({ color: 0xd03030 }) : bt, (i % 3 - 1) * 1.4, 1.2, -6 + Math.floor(i / 3) * 1.8); }, [rm]), 730, 120, 42, 5, 2.2, 18, .4, 6, TR('遙控器'), true);
@@ -12054,7 +12053,7 @@ function portalResumeLand(S) {
 // who joined or dropped, how good each link is, frame rate, rescues and errors. One tap copies it as
 // plain text that a player can paste into a chat and send in.
 const NLOG = { t0: performance.now(), lines: [], fps: 0, sumT: 0, mode: '', lv: '', peer: {} };
-const NLOG_BUILD = '20261204-1258';
+const NLOG_BUILD = '20261204-1523';
 function nlog(s) {
   const d = new Date(), p2 = n => String(n).padStart(2, '0');   // the clock time, so "it broke around 9:30" can be matched
   NLOG.lines.push(`${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}  ${s}`); if (NLOG.lines.length > 500) NLOG.lines.splice(0, NLOG.lines.length - 500);
@@ -14338,7 +14337,8 @@ function buildSchool() {
   const pave = new THREE.MeshStandardMaterial({ map: MAT.floor.map, normalMap: MAT.floor.normalMap, color: 0xb0aca4, roughness: .9 });
   const asph = new THREE.MeshStandardMaterial({ map: (ST.mats && ST.mats.asph) || null, color: ST.mats && ST.mats.asph ? 0xffffff : 0x3a3c40, roughness: .9 });
   const white = new THREE.MeshStandardMaterial({ color: 0xeeece4, roughness: .7 }), yellowL = new THREE.MeshStandardMaterial({ color: 0xe8c040, roughness: .7 });
-  const wallW = new THREE.MeshStandardMaterial({ color: 0xece6d8, roughness: .92 }), wallG = new THREE.MeshStandardMaterial({ color: 0xd8e4da, roughness: .9 });
+  // (wallW: painted render, a touch darker — flat white blew out in the sun; e60_home)
+  const wallW = new THREE.MeshStandardMaterial({ ...genRender(381), color: 0xe2dccc, roughness: .95 }), wallG = new THREE.MeshStandardMaterial({ color: 0xd8e4da, roughness: .9 });
   const brick = new THREE.MeshStandardMaterial({ color: 0x8a4a36, roughness: .9 }), green = new THREE.MeshStandardMaterial({ color: 0x2c5a46, metalness: .5, roughness: .45 });
   const metal = new THREE.MeshStandardMaterial({ color: 0x2c3430, metalness: .65, roughness: .45 });
   const glass = new THREE.MeshPhysicalMaterial({ color: 0x8aa2b4, roughness: .05, metalness: .25, clearcoat: 1, transparent: true, opacity: .32, depthWrite: false });
@@ -18981,6 +18981,50 @@ function genHedgeLeaves(sd) {
   }
   const d = x.getImageData(0, 0, W, W).data; for (let i = 0; i < W * W; i++) hgt[i] = d[i * 4 + 1] / 255;
   return { map: tex(c), normalMap: normalTex(hgt, W, W, 2.2) };
+}
+
+// ---------- painted render (the school's walls): soft mottling and speckle instead of a flat white that blew out in the sun ----------
+function genRender(sd) {
+  const W = 256, n1 = noiseField(W, W, 4, 6, sd), n2 = noiseField(W, W, 2, 40, sd + 5), hgt = new Float32Array(W * W);
+  const c = fromFn(W, W, (x, y, i, o) => { const v = .9 + (n1[i] - .5) * .12 + (n2[i] - .5) * .07; o[0] = 255 * v; o[1] = 252 * v; o[2] = 244 * v; hgt[i] = n2[i] * .6 + n1[i] * .4; });
+  const map = tex(c); map.userData.worldUV = 240;   // (box() maps it at 240 cm a tile, whatever the wall's size — c_world)
+  return { map, normalMap: normalTex(hgt, W, W, .8) };
+}
+// ---------- the recycling bin by the kitchen cabinets: a tapered tub with a rim, the arrows on its front, the week's paper and a bottle in it ----------
+function recycleBin(x0, x1, z0, z1) {
+  cols.push({ t: 'b', x0, x1, y0: 0, y1: 26, z0, z1 });
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0, blue = new THREE.MeshPhysicalMaterial({ color: 0x2f6fb5, roughness: .45, clearcoat: .4 });
+  const g = new THREE.Group(); g.position.set(cx, 0, cz); g.userData.noSolid = true; LV.add(g);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(Math.SQRT1_2, Math.SQRT1_2 * .9, 1, 4, 1, true), blue); body.rotation.y = Math.PI / 4; body.scale.set(w, 26, d); body.position.y = 13; body.material.side = THREE.DoubleSide; g.add(body);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(w * .9, .6, d * .9), blue); base.position.y = .3; g.add(base);
+  const rimM = new THREE.MeshPhysicalMaterial({ color: 0x24589a, roughness: .4, clearcoat: .5 });
+  for (const [sx, sz, px, pz] of [[w + 1.6, 1.6, 0, d / 2], [w + 1.6, 1.6, 0, -d / 2], [1.6, d, w / 2, 0], [1.6, d, -w / 2, 0]]) { const r = new THREE.Mesh(new THREE.BoxGeometry(sx, 1.8, sz), rimM); r.position.set(px, 26, pz); g.add(r); }
+  // the three chasing arrows, white, on both faces you can see
+  const [c, x] = cnv(128, 128); x.clearRect(0, 0, 128, 128); x.strokeStyle = '#fff'; x.fillStyle = '#fff'; x.lineWidth = 10; x.lineCap = 'round';
+  for (let k = 0; k < 3; k++) { const a0 = k * 2.094 - .3, a1 = a0 + 1.5; x.beginPath(); x.arc(64, 68, 34, a0, a1); x.stroke(); const ax = 64 + Math.cos(a1) * 34, ay = 68 + Math.sin(a1) * 34, t = a1 + Math.PI / 2; x.beginPath(); x.moveTo(ax + Math.cos(t) * 12, ay + Math.sin(t) * 12); x.lineTo(ax + Math.cos(t - 2.3) * 12, ay + Math.sin(t - 2.3) * 12); x.lineTo(ax + Math.cos(t + 2.3) * 12, ay + Math.sin(t + 2.3) * 12); x.fill(); }
+  const sym = new THREE.MeshStandardMaterial({ map: tex(c), transparent: true, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2 });
+  const p1 = new THREE.Mesh(new THREE.PlaneGeometry(13, 13), sym); p1.position.set(0, 13, d / 2 * .96 + .2); p1.rotation.x = -.05; g.add(p1);
+  const p2 = new THREE.Mesh(new THREE.PlaneGeometry(13, 13), sym); p2.position.set(w / 2 * .96 + .2, 13, 0); p2.rotation.set(0, Math.PI / 2, 0); g.add(p2);
+  // what's in it: a folded newspaper, a crumpled sheet, a plastic bottle, a milk carton
+  const paper = new THREE.MeshStandardMaterial({ color: 0xe8e4da, roughness: .95 });
+  const np = new THREE.Mesh(new THREE.BoxGeometry(14, 1.4, 10), paper); np.position.set(-2, 25.5, 1); np.rotation.set(.35, .2, .1); g.add(np);
+  const cr = new THREE.Mesh(new THREE.IcosahedronGeometry(3.4, 1), paper); cr.position.set(5, 27, -3); cr.scale.set(1, .85, 1.1); g.add(cr);
+  const bt = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 14, 14), new THREE.MeshPhysicalMaterial({ color: 0xbfe0f0, roughness: .1, transmission: .5, thickness: 1, transparent: true, opacity: .85 })); bt.position.set(-5, 25, -3); bt.rotation.z = .5; g.add(bt);
+  const ctn = new THREE.Mesh(new THREE.BoxGeometry(5, 11, 5), new THREE.MeshStandardMaterial({ color: 0xf4f2ea, roughness: .7 })); ctn.position.set(3, 26, 4); ctn.rotation.set(-.3, .5, .2); g.add(ctn);
+  g.traverse(q => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; q.userData.noSolid = true; } });
+}
+// ---------- the living-room coffee table: walnut, and a stack of books and a little plant beside what's already on it ----------
+function coffeeTableTop() {
+  const wal = new THREE.MeshPhysicalMaterial({ ...genWood([120, 84, 58], [64, 42, 28], 615, 1), roughness: .45, clearcoat: .4 });
+  box(690, 790, 38, 42, 70, 170, wal); for (const [x, z] of [[694, 74], [786, 74], [694, 166], [786, 166]]) box(x - 2.5, x + 2.5, 0, 38, z - 2.5, z + 2.5, wal); box(694, 786, 10, 12, 74, 166, wal);
+  // (already on it: her mug, the remote, a magazine — e7_living; these go round them)
+  const books = new THREE.Group(); books.position.set(711, 42, 150); books.rotation.y = .25; LV.add(books);
+  [[0x2a4a6a, 20, 27, 2.6], [0xc84a3a, 18, 24, 2.2], [0xe8d8b0, 16, 22, 1.8]].forEach(([col, w, d, h], k) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: col, roughness: .7 })); b.position.set(k * .8, [0, 2.6, 4.8][k] + h / 2, k * .6); b.rotation.y = (k - 1) * .12; books.add(b);
+    const pg = new THREE.Mesh(new THREE.BoxGeometry(w - 1, h * .8, d - .6), new THREE.MeshStandardMaterial({ color: 0xf4f0e6, roughness: .9 })); pg.position.copy(b.position); pg.position.x += .5; pg.rotation.copy(b.rotation); books.add(pg); });
+  const pot = new THREE.Group(); pot.position.set(770, 42, 92); LV.add(pot); const pm = new THREE.MeshStandardMaterial({ color: 0xd88a6a, roughness: .8 });
+  const pb = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 3.4, 7, 18), pm); pb.position.y = 3.5; pot.add(pb);
+  const sc = new THREE.MeshStandardMaterial({ color: 0x6a9a6a, roughness: .7, flatShading: true }); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283, l = new THREE.Mesh(new THREE.ConeGeometry(1.4, 6, 6), sc); l.position.set(Math.cos(a) * 1.6, 8.5, Math.sin(a) * 1.6); l.rotation.set(Math.sin(a) * .5, 0, -Math.cos(a) * .5); pot.add(l); }
+  for (const g of [books, pot]) g.traverse(q => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } });
 }
 
 requestAnimationFrame(frame);
