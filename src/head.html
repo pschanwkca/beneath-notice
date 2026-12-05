@@ -27,7 +27,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:non
 .hud.cine .bars::before,.hud.cine .bars::after{height:7vh}
 .panel{background:var(--panel);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);border:1px solid var(--faint);border-radius:16px}
 #chaps .panel,#roster .panel,#help .panel,#mp>.panel{background:rgba(10,13,18,.8);backdrop-filter:blur(22px) saturate(1.15);-webkit-backdrop-filter:blur(22px) saturate(1.15)}
-#toast,#sub,#hint{text-wrap:pretty}#mhAw .c,.mhf span{text-wrap:balance}
+#toast,#sub,#hint{text-wrap:pretty}#chaps .ch em,.rtip{text-wrap:balance}#pause button small{text-wrap:balance;word-break:keep-all}#mhAw .c,.mhf span{text-wrap:balance}
 /* the death feed and the award card sit under the menus, not over them */
 body.paused #mhFeed,body.paused #mhAw{visibility:hidden}
 /* phones: the feed sits just left of the touch buttons on the right, not over them */
@@ -532,7 +532,7 @@ html.touch .chap .goal{max-width:min(440px,54vw);font-size:13px;margin-top:8px}
 .ch small i{font-style:normal;margin-left:8px;padding:1px 7px;border-radius:99px;border:1px solid rgba(110,220,230,.55);color:var(--cyan);letter-spacing:.08em;font-size:10px}
 .ch.tst{border-color:rgba(110,220,230,.28)}
 .mpact.chfoot{justify-content:space-between;padding-top:4px}
-body.paused #chap{opacity:0!important}
+body.paused #chap{opacity:0!important;transition-duration:.15s}
 .tsw{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font:600 13px "Noto Sans TC",system-ui,sans-serif;color:var(--ink);user-select:none}
 .tsw input{position:absolute;opacity:0;pointer-events:none}
 .tsw i{position:relative;width:36px;height:20px;border-radius:99px;background:rgba(245,240,230,.14);border:1px solid var(--faint);transition:background .18s,border-color .18s;flex:none}
