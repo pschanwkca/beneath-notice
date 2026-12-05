@@ -31,7 +31,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:non
 /* the death feed and the award card sit under the menus, not over them */
 body.paused #mhFeed,body.paused #mhAw{visibility:hidden}
 /* phones: the feed sits just left of the touch buttons on the right, not over them */
-html.touch #mhFeed{right:calc(138px + env(safe-area-inset-right))!important;top:96px!important}
+html.touch #mhFeed{right:calc(160px + env(safe-area-inset-right))!important;top:var(--mhTop,96px)!important}html.touch body:has(#mhAw.on) #quest{opacity:0;transition:opacity .3s}
 html.touch .bat #batt{margin-left:-9px}
 @media (max-height:520px){#chaps .ch em{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}#chaps .ch .chs{padding:2px 8px;font-size:10.5px}#chaps .ch .chst{gap:4px;margin-top:6px}}
 /* a subtitle doesn't show round the edges of the emote wheel or a card in the middle of the screen */

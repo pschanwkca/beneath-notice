@@ -359,9 +359,9 @@ function mhDeath(C, why, by, remote) {
     score: (MH_FUN[why] || 2) + (by && by !== C.id ? 3 : 0) + Math.random() };
   MH.deaths.push(e); if (!remote && NET.on) nsend({ t: 'mh', k: 'dth', id: C.id, why: e.why, by: e.by });
   const pre = MH.pre[C.id]; if (pre && now - pre.t < 4) { e.img = pre.img; delete MH.pre[C.id]; mhFeed(e); }
-  else { mhFeed(e); mhSnapQ(C, img => { e.img = img; if (e.el) { const im = e.el.querySelector('img'); if (im) im.src = img; } }); }
+  else { mhFeed(e); mhSnapQ(C, img => { e.img = img; if (e.el) { const im = e.el.querySelector('img'); if (im) { im.src = img; im.classList.remove('face'); } } }); }
 }
-function mhPreSnap(C, delay) { mhLater(delay, () => mhSnapQ(C, img => { MH.pre[C.id] = { t: mhNow(), img }; const e = MH.deaths.find(q => q.id === C.id && !q.img && mhNow() - q.t < 4); if (e) { e.img = img; if (e.el) { const im = e.el.querySelector('img'); if (im) im.src = img; } } })); }
+function mhPreSnap(C, delay) { mhLater(delay, () => mhSnapQ(C, img => { MH.pre[C.id] = { t: mhNow(), img }; const e = MH.deaths.find(q => q.id === C.id && !q.img && mhNow() - q.t < 4); if (e) { e.img = img; if (e.el) { const im = e.el.querySelector('img'); if (im) { im.src = img; im.classList.remove('face'); } } } })); }
 function mhSnapQ(C, cb) { if (MH.snapQ.length < 4) MH.snapQ.push({ C, cb }); }
 // (from the frame loop, just before the real frame is drawn over it — e_game)
 function mhSnapRender() {
@@ -383,18 +383,18 @@ function mhSnapRender() {
 function mhUI() {
   if (MH.ui) return; MH.ui = true;
   const st = document.createElement('style'); st.textContent = `
-#mhFeed{position:fixed;right:18px;top:74px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:40;pointer-events:none}
+#mhFeed{position:fixed;right:18px;top:var(--mhTop,74px);transition:top .3s;display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:40;pointer-events:none}
 .mhf{display:flex;align-items:center;gap:10px;max-width:340px;background:rgba(20,19,24,.82);color:#f4f0e8;border-radius:12px;padding:6px 14px 6px 6px;font:600 14px/1.35 "Noto Sans TC",system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.28);transform:translateX(24px);opacity:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .35s}
 .mhf.on{transform:none;opacity:1}.mhf.off{opacity:0;transform:translateX(12px)}
 .mhf img{width:60px;height:45px;flex:none;border-radius:7px;object-fit:cover;background:#3a3842;border:2px solid #fbf8f1}
-.mhf b{color:#ffd27a;font-weight:800}.mhf i{font-style:normal;opacity:.6;margin-right:2px}
-html.touch #mhFeed{top:104px;right:10px}html.touch .mhf{font-size:12px;max-width:250px}html.touch .mhf img{width:48px;height:36px}
+.mhf img.face{object-fit:contain;object-position:50% 70%;background:radial-gradient(circle at 50% 38%,#5d5868,#2e2c36)}.mhf b{color:#ffd27a;font-weight:800}.mhf i{font-style:normal;opacity:.6;margin-right:2px}
+html.touch #mhFeed{top:104px;right:10px;gap:6px;transition:top .3s}html.touch .mhf{font-size:11.5px;line-height:1.3;max-width:270px;padding:4px 12px 4px 4px;gap:8px;border-radius:10px}html.touch .mhf img{width:40px;height:30px;border-radius:6px;border-width:1.5px}
 #mhAw{position:fixed;right:22px;bottom:132px;z-index:38;pointer-events:none;opacity:0;transform:translateX(40px);transition:opacity .4s,transform .5s cubic-bezier(.2,.9,.3,1.2)}
 #mhAw.on{opacity:1;transform:none}
 #mhAw .pol{pointer-events:auto;cursor:pointer;background:#fbf8f1;padding:10px 10px 12px;border-radius:4px;box-shadow:0 14px 36px rgba(0,0,0,.35);transform:rotate(-3deg);width:196px;text-align:center;color:#2a2622;font-family:"Noto Sans TC",system-ui,sans-serif}
 #mhAw .k{font:800 10px/1 system-ui,sans-serif;letter-spacing:.22em;color:#c8312a;margin:1px 0 8px}
 #mhAw img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#2a2830}
-#mhAw .c{font:800 14px/1.35 "Noto Sans TC",system-ui,sans-serif;margin-top:9px}
+#mhAw img.face{object-fit:contain;object-position:50% 80%;background:radial-gradient(circle at 50% 35%,#efe6d6,#d9ccb6)}#mhAw .c{font:800 14px/1.35 "Noto Sans TC",system-ui,sans-serif;margin-top:9px}
 #mhAw .c b{color:#c8312a}
 #mhAw .s{font:500 11px/1.45 "Noto Sans TC",system-ui,sans-serif;color:#7a7066;margin-top:4px}
 #mhAw .x{display:none}
@@ -407,11 +407,17 @@ html.touch #mhAw .pol{width:150px;padding:7px 7px 9px;transform:rotate(-2deg)}ht
 }
 function mhFeed(e) {
   mhUI(); const f = document.getElementById('mhFeed'); const el = document.createElement('div'); el.className = 'mhf'; e.el = el;
-  const im = document.createElement('img'); im.alt = ''; if (e.img) im.src = e.img; el.appendChild(im);
+  const im = document.createElement('img'); im.alt = ''; const pf = typeof PORTRAITS !== 'undefined' && PORTRAITS[e.id]; if (e.img) im.src = e.img; else if (pf) { im.src = pf; im.classList.add('face'); } el.appendChild(im);   // (no snapshot yet: their face until it lands)
   const sp = document.createElement('span'); sp.innerHTML = '<i>💀</i><b></b> '; sp.querySelector('b').textContent = e.name; sp.appendChild(document.createTextNode(mhWhy(e.why, e.by))); el.appendChild(sp);
   f.prepend(el); requestAnimationFrame(() => el.classList.add('on'));
-  while (f.children.length > 3) f.lastChild.remove();
+  const max = document.documentElement.classList.contains('touch') ? 2 : 3; while (f.children.length > max) f.lastChild.remove(); mhFeedPos();
   setTimeout(() => { el.classList.add('off'); setTimeout(() => el.remove(), 400); }, 6500);
+}
+// (the feed drops below a hint while one is showing; on phones it also sits left of the button column)
+function mhFeedPos() {
+  const f = MH.ui && document.getElementById('mhFeed'); if (!f || !f.firstChild) return;
+  const t = document.getElementById('toast'); let y = document.documentElement.classList.contains('touch') ? 96 : 74; if (t && t.classList.contains('on') && t.textContent) y = Math.max(y, Math.round(t.getBoundingClientRect().bottom) + 8);
+  if (f._y !== y) { f._y = y; f.style.setProperty('--mhTop', y + 'px'); }
 }
 // ---------- each chapter's silliest end ----------
 function mhChap() { return NET.on ? 'mp' + ((typeof GUIDE !== 'undefined' && GUIDE.ch) || 0) : LEVEL; }
@@ -421,7 +427,7 @@ function mhAward(k) {
   const best = L.reduce((a, b) => b.score >= a.score ? b : a); const cnt = {}; for (const e of L) cnt[e.name] = (cnt[e.name] || 0) + 1;
   const most = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
   mhUI(); const a = document.getElementById('mhAw');
-  a.querySelector('.k').textContent = '最搞笑死法'; a.querySelector('img').src = best.img || ''; a.querySelector('img').style.visibility = best.img ? '' : 'hidden';
+  a.querySelector('.k').textContent = '最搞笑死法'; const aim = a.querySelector('img'), af = typeof PORTRAITS !== 'undefined' && PORTRAITS[best.id]; aim.src = best.img || af || ''; aim.classList.toggle('face', !best.img); aim.style.display = (best.img || af) ? '' : 'none';
   const c = a.querySelector('.c'); c.innerHTML = '<b></b> '; c.querySelector('b').textContent = best.name; c.appendChild(document.createTextNode(mhWhy(best.why, best.by)));
   a.querySelector('.s').textContent = mhChapName(k) + ' · ' + `成章死咗 ${L.length} 次` + (most && most[1] > 1 ? ' · ' + `死得最多：${most[0]}（${most[1]} 次）` : '');
   a.querySelector('.x').textContent = '撳一下關閉';
@@ -443,6 +449,7 @@ function mhVoiceTick(dt) {
 function mhTick(dt) {
   if (window.__NOMAYHEM) return;
   for (let i = MH_LATER.length - 1; i >= 0; i--) { const J = MH_LATER[i]; J.t -= dt; if (J.t <= 0) { MH_LATER.splice(i, 1); J.fn(); } }
+  mhFeedPos();
   const L = leader && STATE === 'play' && !PAUSED ? leader : null;
   mhFanTick(dt, L); mhTrapTick(dt, L); mhVacTick(dt, L); mhToastTick(dt, L); mhSlices(dt); mhCandyTick(dt, L); mh2Tick(dt, L); mh3Tick(dt, L); mhFxTick(dt); if (L) mhLandTick(dt, L); mhVoiceTick(dt);
   const k = mhChap(); if (k !== MH.chap) { if (MH.chap && STATE === 'play') mhAward(MH.chap); MH.chap = k; }
