@@ -10,10 +10,10 @@ const MP_SCHOOL_Q = [
   { t: '全隊過馬路，到學校門口', s: '走斑馬線。保安伯伯就在閘門旁邊的崗亭裡' },
   { t: '全隊從閘門底下鑽進學校', s: '閘門底有一條縫。保安伯伯看報紙的時候最安全' },
   { t: '穿過操場，去教學大樓', s: '上課時間，大門關着' },
-  { t: '趁小息，全隊從大門溜進走廊', s: '大門開着。坑渠蓋下面可以一路走到大門前（有三個缺口）；有蓋操場的柱和長椅擋得一擋' },
-  { t: '躲在走廊，等同學回課室', s: '三年甲班鎖着門。鐘聲一響，同學排隊回課室——後門會開一陣，跟着進去。儲物櫃底下可以躲' },
-  { t: '找女兒的儲物格', s: '課室後面，22 號，貼着小老鼠貼紙的那一格。老師轉身寫黑板時最安全；書枱底下也可以躲' },
-  { t: '全隊從後面的窗口離開', s: '窗口底部開了一條縫。爬上窗邊的書架，所有玩家都要出去' }
+  { t: '趁小息，全隊從大門溜進走廊', s: '大門開着。可沿坑渠蓋底走到門前（有三個缺口）；有蓋操場的柱和長椅可以掩護' },
+  { t: '躲在走廊，等同學回課室', s: '三年甲班鎖着門。鐘聲響後後門會開一陣，跟着同學進去。可躲在儲物櫃底' },
+  { t: '找女兒的儲物格', s: '課室後面 22 號，貼着小老鼠貼紙那格。老師寫黑板時最安全；書枱底也可以躲' },
+  { t: '全隊從後面的窗口離開', s: '窗底開了一條縫。爬上窗邊的書架，所有玩家都要出去' }
 ];
 const MPQ_SCHOOL = MP_QUESTS.length;   // MP quest index of the first school quest
 MP_QUESTS.push(...MP_SCHOOL_Q);
@@ -41,7 +41,7 @@ function mpSchoolObjectives(P) {
   if (q <= 1 && P.every(C => C.pos.z > 4330)) { setQuest(MPQ_SCHOOL + 2); SC.yardT0 = T; toastW('全隊進了學校！', 2.4); }
   if (q === 2) { if (SC.yardT0 == null) SC.yardT0 = T; if (!SC.films.recess && (P.some(C => C.pos.z > 4440) || T - SC.yardT0 > 7)) { SC.films.recess = 1; scFilm(FILM_RECESS); } }
   if (q === 3 && P.every(C => inCorr(C.pos) || inClass(C.pos))) { setQuest(MPQ_SCHOOL + 4); toastW('全隊進了走廊！', 2.4); if (SC.phase === 'recess' && SC.pt < 60) SC.pt = 60; }   // (once you're all in, the bell isn't far off)
-  if (q >= 2 && q <= 4 && SC.films.recess && P.some(C => inClass(C.pos))) { setQuest(MPQ_SCHOOL + 5); if (!P.every(C => inClass(C.pos))) toastW('有人入了三年甲班！其他人：下次後門開就跟入去', 3.2); }
+  if (q >= 2 && q <= 4 && SC.films.recess && P.some(C => inClass(C.pos))) { setQuest(MPQ_SCHOOL + 5); if (!P.every(C => inClass(C.pos))) toastW('有人進了三年甲班！其他人：下次後門開就跟進去', 3.2); }
   if (q === 5 && !SC.films.essay && P.some(atCubby)) { SC.films.essay = 1; scFilm(FILM_ESSAY); }
   if (q === 6 && !SC.films.end && P.every(C => C.pos.z > SC_WIN.z + 30 && C.pos.y < GY + 30)) { SC.films.end = 1; scFilm(FILM_END); }
   if (q >= 3 && SC.phase === 'recess' && SC.pt > 70 && !SC.said['in' + SC.cycle] && (q <= 4 || P.some(C => inCorr(C.pos)))) { SC.said['in' + SC.cycle] = 1; toastW('小息快完了——同學很快會排隊回課室', 3); }

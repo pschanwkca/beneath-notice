@@ -15,13 +15,13 @@ const prC = () => V3(0, 0, 26).add(PO);                 // the ready circle, in 
 const PR_ANG = [-.13, .13, -.39, .39, -.65, .65, -.91, .91];
 function prPad(i) { const a = PR_ANG[i % 8], r = i >= 8 ? 27 : 34; return V3(Math.sin(a) * r, 0, 10 - Math.cos(a) * r).add(PO); }   // 9th/10th: a step inside the ring
 const PR_TIP = TOUCH ? '按「表情」掣' : '按住 T';
-const PORTAL_Q = [{ t: '走出縮小機', s: `這裡是縮小機的場域裡面。可以先試試走、跳、爬上箱子和用表情（${PR_TIP}）——準備好就站上出口前面的光圈` }];
+const PORTAL_Q = [{ t: '走出縮小機', s: `這裡是縮小機的場域。先試試走、跳、攀爬和表情（${PR_TIP}）——準備好就站上出口的光圈` }];
 const MP_PRO = [
-  { t: '準備區', s: `可以先試試走、跳、攀爬和用表情（${PR_TIP}）。全部玩家站上出口前面的光圈，就會一齊出發` },
-  { t: '離開工作枱', s: '找路下到地面。地庫今日沒有人，可以放心探索' },
-  { t: '去牆腳的裂縫', s: '前拍檔在地庫另一邊的牆腳等你們——擋路的紙箱已經被推開了' },
+  { t: '準備區', s: `先試試走、跳、攀爬和表情（${PR_TIP}）。所有玩家站上出口的光圈就會一起出發` },
+  { t: '離開工作枱', s: '下到地面。地庫今天沒人，可以放心探索' },
+  { t: '去牆腳的裂縫', s: '前拍檔在地庫另一邊的牆腳等你們——紙箱已推開' },
   { t: '跟前拍檔進入牆裡面', s: '沿牆腳的洞走進去' },
-  { t: '沿牆身爬上廚房', s: '沿水泥牆中間往上爬，累了就橫移到兩邊的木架上休息；最頂的缺口就是廚房的老鼠洞' }
+  { t: '沿牆身爬上廚房', s: '沿水泥牆往上爬，累了就到兩邊木架休息；頂部缺口通往廚房' }
 ];
 const PRO = { on: false, used: false, gk: false, cps: null };
 
@@ -183,7 +183,7 @@ function portalLand() {
   trail = []; cam.tgt.set(leader.pos.x, leader.pos.y + leader.h * .8, leader.pos.z); cam.curD = cam.dist; cam.yaw = .55; cam.pitch = .22;
   if (machine.field) machine.flare = 1.6;
   if (!NET.on) { STATE = 'intro'; introT = 0; $('hud').classList.add('cine'); }
-  else if (!NET.client) { setQuest(1); setTimeout(() => sayW('爸爸', '……這就是實驗室的工作枱？我們真的縮小了。大家跟緊，先下到地面。', '#f5f0e6', 4), 1500); }
+  else if (!NET.client) { setQuest(1); setTimeout(() => sayW('爸爸', '……這是實驗室的工作枱？我們真的縮小了。跟緊，先下到地面。', '#f5f0e6', 4), 1500); }
 }
 function portalTick(dt) {
   if (!WORLD) return;
@@ -251,7 +251,7 @@ function mpProTick(dt) {
   const P = playerChars().filter(C => !C.frozen); if (!P.length) return;
   const crack = C => Math.hypot(C.pos.x - (BO.x - 300), C.pos.z - (BO.z + 150));
   if (quest === 1 && P.some(C => C.grounded && C.pos.y < BO.y + 2 && inZone(ZONES.basement, C.pos.x, C.pos.y, C.pos.z))) { setQuest(2); toastW('下到地面了！去地庫另一邊的牆腳', 2.6); }
-  if (quest === 2 && P.some(C => crack(C) < 24 && C.pos.y < BO.y + 4)) { setQuest(3); sayW('前拍檔', '教授？……真的是你？快進來，牆裡面比較安全。', '#b7d38a', 4); }
+  if (quest === 2 && P.some(C => crack(C) < 24 && C.pos.y < BO.y + 4)) { setQuest(3); sayW('前拍檔', '教授？……真的是你？快進來，牆裡安全。', '#b7d38a', 4); }
   if (quest === 3 && P.some(C => inZone(ZONES.wall, C.pos.x, C.pos.y, C.pos.z))) setQuest(4);
   if (P.some(C => inZone(ZONES.kitchen, C.pos.x, C.pos.y, C.pos.z))) proEnd();
 }

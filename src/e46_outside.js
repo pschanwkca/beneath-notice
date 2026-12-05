@@ -408,15 +408,15 @@ function outsideTick(dt) {
 }
 
 // ---------- the garden as a place ----------
-const GQ = [{ t: '屋外：搵路返入屋', s: '前門同後門底都有貓門，鑽得返入屋。開咗嘅窗都爬得返入去' }];
+const GQ = [{ t: '屋外：找路回屋裡', s: '前後門底都有貓門可以鑽回屋，開着的窗也能爬進去' }];
 LEVELS.garden = {
-  chapter: '第一章', title: '屋企', room: '屋外', house: true, env: 'yard', envI: DAY ? 1 : .5, fog: DAY ? [0xbcd0e2, .00014] : [0x0e1626, .0004], expo: DAY ? .95 : 1.35, bloom: DAY ? [.3, 2.4] : null,
+  chapter: '第一章', title: '家', room: '屋外', house: true, env: 'yard', envI: DAY ? 1 : .5, fog: DAY ? [0xbcd0e2, .00014] : [0x0e1626, .0004], expo: DAY ? .95 : 1.35, bloom: DAY ? [.3, 2.4] : null,
   dust: { N: 0 }, toys: true, npcNear: false, build: buildGarden,
   cps: [[690, 0, -650], [-412, GY, -300], [-412, GY, 450], [300, GY, -760]],
   quests: GQ,
   enter(prev, again) {
     if (again || NET.on) return;
-    const line = prev === 'roof' ? '跌咗落花園……冇事冇事。斜屋頂嗰條去水管可以爬返上屋頂。' : '出咗屋外……好大陣風。沿住屋邊行吓，記得由後門個貓門返入去。';
+    const line = prev === 'roof' ? '掉到花園了……沒事。斜屋頂的去水管可以爬回屋頂。' : '到屋外了……風好大。沿屋邊走走，記得從後門的貓門回去。';
     setTimeout(() => { if (STATE === 'play' && LEVEL === 'garden') say('爸爸', line, '#f5f0e6', 3.6); }, 600);
   },
   keep(id) { return id === 'yard' || id === 'road'; },     // (over a fence or a gate isn't the next chapter: there's no way over them anyway)
@@ -424,13 +424,13 @@ LEVELS.garden = {
   update(dt) {
     lvT += dt; if (NET.on || STATE !== 'play') return; const L = leader;
     if (L.pos.y < GY - 70) { const p = CPS[cp] || CPS[0]; party.forEach((C, i) => { if (C.frozen) return; C.pos.set(p[0] + (i % 3 - 1) * 4, p[1], p[2] + Math.floor(i / 3) * 4); C.vel.set(0, 0, 0); C.climbing = false; C.mantle = null; C.queue = []; if (C.disp) C.disp.copy(C.pos); }); trail = []; leader.lastTrail.copy(leader.pos); }
-    if (!OUT.said.front && L.pos.z > 262) { OUT.said.front = 1; say('爸爸', '前院……前門閂住，閘又鎖咗。', '#f5f0e6', 2.8); }
-    if (!OUT.said.side && L.pos.x < -330 && L.pos.z < 0 && L.pos.z > -400) { OUT.said.side = 1; say('老友', '呢邊冷氣機好大部！', '#d9a675', 2.4); }
-    if (!OUT.said.lean && L.grounded && L.pos.y > 270 && L.pos.z < -262 && L.pos.z > -640) { OUT.said.lean = 1; say('爸爸', '上到斜屋頂……嗰條去水管一直通上大屋屋頂嘅坑渠。', '#f5f0e6', 3.4); }
-    if (!OUT.said.pipe && Math.hypot(L.pos.x - PLANT.PX0, L.pos.z - PLANT.PZ) < 60) { OUT.said.pipe = 1; setTimeout(() => { if (STATE === 'play') say('爸爸', '花槽底呢條舊去水渠……個方向係入返牆身——前拍檔屋企頂嗰度。', '#f5f0e6', 3.6); }, OUT.said.side ? 2600 : 0); }
+    if (!OUT.said.front && L.pos.z > 262) { OUT.said.front = 1; say('爸爸', '前院……前門關着，閘也鎖了。', '#f5f0e6', 2.8); }
+    if (!OUT.said.side && L.pos.x < -330 && L.pos.z < 0 && L.pos.z > -400) { OUT.said.side = 1; say('老友', '這冷氣機好大！', '#d9a675', 2.4); }
+    if (!OUT.said.lean && L.grounded && L.pos.y > 270 && L.pos.z < -262 && L.pos.z > -640) { OUT.said.lean = 1; say('爸爸', '上了斜屋頂……那條去水管通到主屋頂的坑渠。', '#f5f0e6', 3.4); }
+    if (!OUT.said.pipe && Math.hypot(L.pos.x - PLANT.PX0, L.pos.z - PLANT.PZ) < 60) { OUT.said.pipe = 1; setTimeout(() => { if (STATE === 'play') say('爸爸', '花槽底的舊去水渠……通往牆身，前拍檔家的上方。', '#f5f0e6', 3.6); }, OUT.said.side ? 2600 : 0); }
   },
   win() { }, reset() { }, onSwitch() { },
   marker() { if (NET.on) return mpMarker(); const L = leader, f = V3(506, 0, 262); return L && L.pos.distanceTo(f) < L.pos.distanceTo(OUT.flapP) ? f : OUT.flapP; },
-  eyeText: () => '屋外——冇人望到你',
-  hint(L) { if (Math.hypot(L.pos.x - 690, L.pos.z + 640) < 50) return '鑽貓門返入洗衣間'; if (Math.hypot(L.pos.x - 506, L.pos.z - 275) < 45) return '鑽前門貓門返入客廳'; if (Math.hypot(L.pos.x + 300, L.pos.z + 646) < 26 || Math.hypot(L.pos.x - 754, L.pos.z + 646) < 26) return '抱住去水管爬上屋後嘅斜屋頂'; if (OUT.upPipe && Math.hypot(L.pos.x - OUT.upPipe.x, L.pos.z - OUT.upPipe.z) < 30 && L.pos.y > 280) return '抱住去水管爬上大屋屋頂——到頂伸手捉住坑渠邊'; if (Math.hypot(L.pos.x - PLANT.PX0, L.pos.z - PLANT.PZ) < 34 && L.pos.y < 2) return '爬上花槽嘅磚牆，鑽入舊去水渠——通去牆身入面'; return ''; }
+  eyeText: () => '屋外——沒人看得到你',
+  hint(L) { if (Math.hypot(L.pos.x - 690, L.pos.z + 640) < 50) return '鑽貓門回洗衣間'; if (Math.hypot(L.pos.x - 506, L.pos.z - 275) < 45) return '鑽前門貓門回客廳'; if (Math.hypot(L.pos.x + 300, L.pos.z + 646) < 26 || Math.hypot(L.pos.x - 754, L.pos.z + 646) < 26) return '抱住去水管爬上屋後的斜屋頂'; if (OUT.upPipe && Math.hypot(L.pos.x - OUT.upPipe.x, L.pos.z - OUT.upPipe.z) < 30 && L.pos.y > 280) return '抱住去水管爬上屋頂——到頂抓住坑渠邊'; if (Math.hypot(L.pos.x - PLANT.PX0, L.pos.z - PLANT.PZ) < 34 && L.pos.y < 2) return '爬上花槽磚牆，鑽進舊去水渠——通往牆內'; return ''; }
 };

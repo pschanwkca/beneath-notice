@@ -36,7 +36,7 @@ function mh3SprayTick(dt, L) {
   if (d < 16 || d > MH3_SPRAY || (rx * dx + rz * dz) / d < .985) return;
   for (let i = 0; i < 14; i++) emit(V3(L.pos.x, L.pos.y + 2, L.pos.z), V3(dx * R(40, 90) + R(-20, 20), R(20, 60), dz * R(40, 90) + R(-20, 20)), new THREE.Color(.6, .78, .95), R(.2, .4), R(.5, 1), 160, 0);
   nz(.3, 1400, .8, .16, 'bandpass');
-  mhThrow(L, V3(dx * 95 + R(-8, 8), 88, dz * 95 + R(-8, 8)), 'spray', o && o.by && o.by !== L.id ? o.by : null, { kill: true }); toast('射中咗！', 1.2);
+  mhThrow(L, V3(dx * 95 + R(-8, 8), 88, dz * 95 + R(-8, 8)), 'spray', o && o.by && o.by !== L.id ? o.by : null, { kill: true }); toast('被射中了！', 1.2);
 }
 
 // =====================================================================
@@ -101,7 +101,7 @@ function mh3DrainTick(dt, L) {
   if (!mh3Ok(L) || L.pos.y > RY + 2.5) return;
   for (const D of MH3.drains) if (L.pos.x > D.x0 && L.pos.x < D.x1 && L.pos.z > D.z0 && L.pos.z < D.z1) {
     const x = D.x0 + Math.round((L.pos.x - D.x0 - 3) / 6) * 6 + 3.5;   // (into the nearest gap)
-    mhPreSnap(L, 0); L.mhDrain = { t: 0, x: clamp(x, D.x0 + 2, D.x1 - 2), z: L.pos.z }; tone(300, 120, .3, .08, 'sine'); toast('跌咗落坑渠！', 1.4); return;
+    mhPreSnap(L, 0); L.mhDrain = { t: 0, x: clamp(x, D.x0 + 2, D.x1 - 2), z: L.pos.z }; tone(300, 120, .3, .08, 'sine'); toast('掉進坑渠了！', 1.4); return;
   }
 }
 
@@ -123,7 +123,7 @@ function mh3SwingTick(dt, L) {
   for (let i = 0; i < 2; i++) {
     const a = A[i], vz = (a.z - P[i].z) / dt; if (Math.abs(vz) < 50 || P[i].lengthSq() === 0) continue;
     if (Math.abs(L.pos.x - a.x) < 7 + L.r && Math.abs(L.pos.z - a.z) < 6 + L.r && L.pos.y < a.y + 3 && L.pos.y + L.h > a.y - 6) {
-      SND.thud(.6); mhThrow(L, V3(R(-14, 14), 96, Math.sign(vz) * 115), 'swing', null, { kill: true }); toast('俾佢一腳踢飛！', 1.3); return;
+      SND.thud(.6); mhThrow(L, V3(R(-14, 14), 96, Math.sign(vz) * 115), 'swing', null, { kill: true }); toast('被一腳踢飛！', 1.3); return;
     }
   }
 }

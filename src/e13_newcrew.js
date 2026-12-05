@@ -7,8 +7,8 @@
 //  阿龜 (烏龜, 園藝研究員) — found hiding in Mr Chan's garden (chapter 4)
 //      Left click = pull into the shell: can't be seen (it's just a stone), teammates can stand on it as a step.
 // =====================================================================
-SP.bat = { name: '阿蝠', role: '夜更研究員', k: .9, r: 1.15, h: 4.6, fur: 0x75625a, belly: 0xcbb29c, len: .14, den: 36, ear: 'bat', paw: 0x3c302c, nose: 0xc98a86, tail: 'none', outfit: 'hoodie', bat: true, spd: 1.02, jmp: 1.02, clb: 1.1, abil: '拍翼＋倒吊＋回聲', desc: '空中再按 Space 拍翼 · 撞到枱底按住 Space 倒吊 · 左鍵回聲定位', col: '#b9a2ff' };
-SP.tort = { name: '阿龜', role: '園藝研究員', k: 1.02, r: 1.45, h: 4.7, skin: true, skinCol: 0x8c9b5c, bellyCol: 0xe4d39a, paw: 0x7b8a4f, nose: 0x39432a, tail: 'stub', outfit: 'gardener', tort: true, spd: .84, jmp: .8, clb: .85, abil: '縮殼', desc: '左鍵縮入殼：不會被看見，隊友可以踩上來', col: '#cbd68c' };
+SP.bat = { name: '阿蝠', role: '夜更研究員', k: .9, r: 1.15, h: 4.6, fur: 0x75625a, belly: 0xcbb29c, len: .14, den: 36, ear: 'bat', paw: 0x3c302c, nose: 0xc98a86, tail: 'none', outfit: 'hoodie', bat: true, spd: 1.02, jmp: 1.02, clb: 1.1, abil: '拍翼＋倒吊＋回聲', desc: '空中按 Space 拍翼 · 枱底按住 Space 倒吊 · 左鍵回聲定位', col: '#b9a2ff' };
+SP.tort = { name: '阿龜', role: '園藝研究員', k: 1.02, r: 1.45, h: 4.7, skin: true, skinCol: 0x8c9b5c, bellyCol: 0xe4d39a, paw: 0x7b8a4f, nose: 0x39432a, tail: 'stub', outfit: 'gardener', tort: true, spd: .84, jmp: .8, clb: .85, abil: '縮殼', desc: '左鍵縮進殼：不會被看見，隊友可踩上來', col: '#cbd68c' };
 IDS.push('bat', 'tort');
 const NC = { batHome: V3(1256, 0, -201), tortHome: V3(2150, 0, 128), pingCD: 0, marks: [], ring: null, said: {} };
 
@@ -121,7 +121,7 @@ function ncAnim(C, dt, st) {
 
 // ---------- bat: flap, roost, echolocation ----------
 function batFlap(C) {
-  if ((C.flaps || 0) >= 3) return false; if (C.stamina < 8) { toast('體力不夠，拍唔起'); return true; }
+  if ((C.flaps || 0) >= 3) return false; if (C.stamina < 8) { toast('體力不足，飛不起來'); return true; }
   C.flaps = (C.flaps || 0) + 1; C.stamina -= 8; C.vel.y = Math.max(C.vel.y, 0) * .3 + 62 * C.S.jmp; C.flapT = .42; C.squash = -.3; SND.swish(); tone(300, 180, .08, .03, 'triangle');
   return true;
 }
@@ -142,7 +142,7 @@ function roostOn(C, c) {
     for (const F of party) { if (F === C || F.frozen) continue; while (F.queue.length && up(F.queue[F.queue.length - 1])) F.queue.pop();
       const [sup] = supportAt(F.pos.x, F.pos.z, F.r * .55, F.pos.y + .05); if (F.pos.y - sup > .35 && !F.queue.length) F.queue.push({ x: F.pos.x, y: sup, z: F.pos.z, yaw: F.yaw, st: 'air' }); }
   }
-  if (!NC.said.roost && C === leader) { NC.said.roost = 1; toast('倒吊中：慢慢休息回體力 · 移動就沿着底面爬，爬到邊會翻上面 · Space 放手', 4.2); }
+  if (!NC.said.roost && C === leader) { NC.said.roost = 1; toast('倒吊中：休息回復體力 · 移動沿底面爬 · Space 放手', 4.2); }
   return true;
 }
 function updRoost(C, dt, wx, wz, wl, ctl) {
@@ -199,7 +199,7 @@ function batPing() {
   NC.ring.position.set(here.x, here.y + 1, here.z); NC.ring.visible = true; NC.ringT = 0;
   for (let i = 0; i < 3; i++) tone(2400 - i * 300, 1500 - i * 200, .09, .035, 'sine', i * .11);
   C.arms[1].rotation.z = 1.2;
-  toast(ws.length || bs.length ? `回聲定位：附近有 ${ws.length} 個在看守的${bs.length ? `、${bs.length} 粒電池` : ''}（隔牆都看得到）` : '回聲定位：附近沒有人', 3.2);
+  toast(ws.length || bs.length ? `回聲定位：附近有 ${ws.length} 個${bs.length ? `、${bs.length} 粒電池` : ''}在看守（可穿牆）` : '回聲定位：附近沒有人', 3.2);
 }
 function updPing(dt) {
   if (NC.ring && NC.ring.visible) { NC.ringT += dt; const k = NC.ringT / 1.2; NC.ring.scale.setScalar(4 + k * 340); NC.ring.material.opacity = .5 * (1 - k); if (k >= 1) NC.ring.visible = false; }
@@ -220,9 +220,9 @@ function refileCol(c) { if (!WORLD) return; for (const Z of ZL) { const i = Z.co
 function tortShell() {
   const C = leader; if (!C || C.id !== 'tort' || STATE !== 'play' || C.frozen) return;
   if (C.shell) { C.shell = false; C.state = 'idle'; SND.push(); return; }
-  if (!C.grounded || C.climbing || C.on || isBase(C) || C.mantle) { toast('要企穩先縮得入殼'); return; }
+  if (!C.grounded || C.climbing || C.on || isBase(C) || C.mantle) { toast('要站穩才能縮進殼'); return; }
   C.shell = true; C.vel.set(0, 0, 0); C.crouch = false; C.state = 'shell'; SND.thud(.25);
-  if (!NC.said.shell) { NC.said.shell = 1; toast('縮入殼了：看起來只是一塊石頭，誰都不會留意 · 隊友可以踩上來當踏腳 · 再按一下出來', 4.4); }
+  if (!NC.said.shell) { NC.said.shell = 1; toast('縮進殼了：看起來像石頭 · 隊友可踩上來 · 再按一下出來', 4.4); }
 }
 function shellTick() {
   for (const id of ['tort']) {
@@ -257,8 +257,8 @@ function ncPlace() {
   if (!party.includes(Tt)) { Tt.pos.set(NC.tortHome.x, GY, NC.tortHome.z); Tt.yaw = -1.2; Tt.state = 'shell'; Tt.root.visible = true; }
   molePlace();
 }
-const BAT_LINES = [[0, '阿蝠', '（倒吊在工作枱底）……噓！你們也縮小了？'], [2.7, '爸爸', '阿蝠？夜更的阿蝠！那晚試機你也在實驗室？'], [5.6, '阿蝠', '一醒來就吊在這裡了。拿電筒那個是公司派來找你的——我在黑暗裡也「看」得到他，帶上我。']];
-const TORT_LINES = [[0, '阿龜', '（從「石頭」裡伸出頭來）……慢慢來，別吵醒那隻狗。'], [2.9, '爸爸', '阿龜！第一次試機就失蹤的是你！'], [5.6, '阿龜', '三個月了，我一直住在陳伯的花槽。晶片在陽光房的書枱上——跟我走長草那邊，被看見就縮入殼。']];
+const BAT_LINES = [[0, '阿蝠', '（倒吊在工作枱底）……噓！你們也縮小了？'], [2.7, '爸爸', '阿蝠？夜更的阿蝠！那晚試機你也在實驗室？'], [5.6, '阿蝠', '一醒來就吊在這裡。拿電筒那人是公司派來找你的——我在黑暗中也「看」得到他。帶上我。']];
+const TORT_LINES = [[0, '阿龜', '（從「石頭」裡伸出頭來）……慢慢來，別吵醒那隻狗。'], [2.9, '爸爸', '阿龜！第一次試機就失蹤的是你！'], [5.6, '阿龜', '我在陳伯的花槽住了三個月。晶片在陽光房的書枱上——跟我走長草。']];
 function lineCol(n) { return n === '爸爸' ? '#f5f0e6' : n === '阿蝠' ? SP.bat.col : SP.tort.col; }
 function beat(tPrev, t, lines) { for (const [at, n, x] of lines) if (tPrev < at && t >= at || (at === 0 && tPrev < 0)) say(n, x, lineCol(n), x.length > 24 ? 4.2 : 2.7); }
 function ncStory(dt) {
@@ -278,7 +278,7 @@ function ncStory(dt) {
         B.yaw = angDamp(B.yaw, Math.atan2(dx, dz), 4, dt);
         if (B.pos.y <= sup + .01) { B.state = 'idle'; B.flapT = 0; NC.batDrop = null; SND.land(.4); }
       }
-      if (NC.batT >= 9.8 && !NC.batDrop) { crewJoin('bat'); toast('阿蝠加入！左鍵回聲定位 · 空中再按 Space 拍翼 · 撞到枱底按住 Space 倒吊', 4.6); }
+      if (NC.batT >= 9.8 && !NC.batDrop) { crewJoin('bat'); toast('阿蝠加入！左鍵回聲定位 · 空中按 Space 拍翼 · 枱底按住 Space 倒吊', 4.6); }
     }
   }
   if (!party.includes(Tt)) {
@@ -286,14 +286,14 @@ function ncStory(dt) {
     if (NC.tortT == null && Tt.root.visible && ((Math.hypot(L.pos.x - Tt.pos.x, L.pos.z - Tt.pos.z) < 36 && Math.abs(L.pos.y - Tt.pos.y) < 20) || (LEVEL === 'yard' && quest >= 1))) { NC.tortT = -1e-6; Tt.state = 'idle'; Tt.yaw = Math.atan2(L.pos.x - Tt.pos.x, L.pos.z - Tt.pos.z); }
     if (NC.tortT != null) {
       const t0 = NC.tortT; NC.tortT += dt; beat(t0, NC.tortT, TORT_LINES);
-      if (NC.tortT >= 10) { crewJoin('tort'); toast('阿龜加入！左鍵縮入殼：不會被看見，隊友可以踩上來', 4.4); }
+      if (NC.tortT >= 10) { crewJoin('tort'); toast('阿龜加入！左鍵縮進殼：不會被看見，隊友可踩上來', 4.4); }
     }
   }
 }
 function ncTick(dt) { updPing(dt); shellTick(); ncStory(dt); moleTick(dt); moleStory(dt); }
 // hints for the two of them
 function ncHint(L) {
-  if (L.id === 'bat') { if (L.roost) return '倒吊中（休息回體力）· 移動沿底面爬 · <kbd>Space</kbd> 放手'; if (!L.grounded && !L.climbing) return `空中再按 ${TOUCH ? '「跳」' : '<kbd>Space</kbd>'} 拍翼（${3 - (L.flaps || 0)}）· 按住慢慢飄落 · 撞到天花或枱底按住就倒吊`; }
-  if (L.id === 'tort' && L.shell) return `縮在殼裡：不會被看見，隊友可以踩上來 · ${TOUCH ? '再按「殼」' : '再按左鍵'}出來`;
+  if (L.id === 'bat') { if (L.roost) return '倒吊中（休息回復體力）· 移動沿底面爬 · <kbd>Space</kbd> 放手'; if (!L.grounded && !L.climbing) return `空中按 ${TOUCH ? '「跳」' : '<kbd>Space</kbd>'} 拍翼（${3 - (L.flaps || 0)}）· 按住慢慢飄落 · 碰到天花或枱底按住倒吊`; }
+  if (L.id === 'tort' && L.shell) return `縮在殼裡：不會被看見，隊友可踩上來 · ${TOUCH ? '再按「殼」' : '再按左鍵'}出來`;
   return '';
 }

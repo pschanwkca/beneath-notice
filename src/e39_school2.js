@@ -136,7 +136,7 @@ function scTeacherTick(dt) {
   else switch (S.mode) {
     case 'write': humanAnim(H, 0, dt); H.yaw = angDamp(H.yaw, -Math.PI / 2, 4, dt); H.aimT.set(1700, GY + 160, H.pos.z); if (S.t <= 0) { S.mode = 'face'; S.t = R(5, 8); } break;
     case 'face': humanAnim(H, 0, dt); H.yaw = angDamp(H.yaw, Math.PI / 2, 4, dt); H.aimT.set(2350, GY + 40, 5500 + Math.sin(T * .5) * 240);
-      if (S.t <= 0) { if (SC.pt > 30 && !S.walked && rnd() < .5) { S.walked = 1; S.mode = 'path'; S.pi = 0; S.path = [[1860, 5420], [2300, 5420], [2380, 5560], [2300, 5420], [1860, 5420], [1748, 5500]]; S.next = 'face'; sayW(S.name, rnd() < .5 ? '大家專心做作業。' : '我睇吓大家寫成點……', S.col, 2.4); }
+      if (S.t <= 0) { if (SC.pt > 30 && !S.walked && rnd() < .5) { S.walked = 1; S.mode = 'path'; S.pi = 0; S.path = [[1860, 5420], [2300, 5420], [2380, 5560], [2300, 5420], [1860, 5420], [1748, 5500]]; S.next = 'face'; sayW(S.name, rnd() < .5 ? '大家專心做作業。' : '讓我看看大家寫得怎樣……', S.col, 2.4); }
         else { S.mode = 'write'; S.t = R(6, 10); } } break;
     case 'path': { const w = S.path && S.path[S.pi]; if (!w) { S.mode = S.next || 'face'; S.t = R(4, 7); break; } const st = kidStep(H, w[0], w[1], 95, dt); moveD = st; H.aimT.set(w[0] + (w[0] - H.pos.x) * 2, GY + 60, w[1] + (w[1] - H.pos.z) * 2); if (!st) S.pi++; break; }
     case 'duty': { const pts = [[1500, 4940], [2700, 4940], [2400, 4650], [1700, 4650]]; const w = pts[S.duty % pts.length]; const st = kidStep(H, w[0], w[1], 70, dt); moveD = st; if (!st && S.t <= 0) { S.duty++; S.t = R(3, 6); } H.aimT.set(H.pos.x + Math.sin(T * .6) * 300, GY + 30, H.pos.z - 300); break; }
@@ -256,7 +256,7 @@ function scHear(p, loud) {
 }
 function scSeen(tp, who) {
   if (!who) return;
-  if (who.startsWith('skid')) { const k = SC.kids[+who.slice(4)]; if (k && k.mode !== 'path') { if (k.mode !== 'alert') k.prev = k.mode; k.mode = 'alert'; k.t = 2.6; k.look.copy(tp); if (T - k.said > 8) { k.said = T; sayW(k.name, rnd() < .5 ? '咦？嗰度有嘢郁……' : '你睇！係咪有隻老鼠？', k.col, 2.4); } } }
+  if (who.startsWith('skid')) { const k = SC.kids[+who.slice(4)]; if (k && k.mode !== 'path') { if (k.mode !== 'alert') k.prev = k.mode; k.mode = 'alert'; k.t = 2.6; k.look.copy(tp); if (T - k.said > 8) { k.said = T; sayW(k.name, rnd() < .5 ? '咦？那邊有東西在動……' : '你看！是不是有老鼠？', k.col, 2.4); } } }
   else if (who === 'tch') { const S = SC.tch; if (S.mode !== 'path') { if (S.mode !== 'alert') S.prev = S.mode === 'write' ? 'face' : S.mode; S.mode = 'alert'; S.t = 3; S.look.copy(tp); if (!SC.said.tl || T - SC.said.tl > 12) { SC.said.tl = T; sayW(S.name, '……嗯？', S.col, 1.8); } } }
-  else if (who === 'grd') { const G = SC.grd; if (G.f) return; G.mode = 'alert'; G.t = 3.4; G.look.copy(tp); if (!SC.said.gl || T - SC.said.gl > 12) { SC.said.gl = T; sayW(G.name, '……乜嘢嚟㗎？', G.col, 2); } }
+  else if (who === 'grd') { const G = SC.grd; if (G.f) return; G.mode = 'alert'; G.t = 3.4; G.look.copy(tp); if (!SC.said.gl || T - SC.said.gl > 12) { SC.said.gl = T; sayW(G.name, '……那是甚麼？', G.col, 2); } }
 }

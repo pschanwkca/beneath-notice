@@ -280,15 +280,15 @@ const HUB_LINES = [
   [9.8, '爸爸', '核心在意外時被彈走了，從暖氣管飛上了廚房。沒有它，我們變不回去。', '#f5f0e6', 4],
   [13.8, '前拍檔', '我的腳受過傷，爬不上去了。小彩——你跟他們去。', '#b7d38a', 3.4],
   [17.4, '小彩', '我、我是 Origin Dynamics 的實習生……上個月來搬地庫的機器，醒來就變成這樣了。', '#9fd86b', 4],
-  [17.8, () => { if (!party.includes(chars.cham)) { joinCham(); toast('實習生小彩加入隊伍！停着不動會變色隱身，' + (TOUCH ? '按「舌」吐舌頭（點頭像操控）' : '左鍵吐舌頭（按 4 或點頭像操控）'), 4.5); } }],
+  [17.8, () => { if (!party.includes(chars.cham)) { joinCham(); toast('實習生小彩加入！靜止時會變色隱身，' + (TOUCH ? '按「舌」吐舌頭（點頭像操控）' : '左鍵吐舌頭（按 4 或點頭像操控）'), 4.5); } }],
   [22, '前拍檔', '……我會在牆洞那邊看着你們。', '#b7d38a', 3]
 ];
 LEVELS.wall = {
-  chapter: '第一章', title: '屋企', room: '牆的另一邊', house: true, env: 'hub', envI: .7, fog: [0x120d0a, .0016], expo: 1.25,
+  chapter: '第一章', title: '家', room: '牆的另一邊', house: true, env: 'hub', envI: .7, fog: [0x120d0a, .0016], expo: 1.25,
   dust: { N: 1800, box: [-80, 80, 4, 330, -28, 28], beamFrac: .6, door: false },
   build: buildHub,
   cps: [[60, 4, 15], [-50, 70, -20], [50, 130, -20], [-50, 190, -20], [50, 250, -20], [20, 310, -23]],
-  quests: [{ t: '看看前拍檔的家', s: '牆腳的畫，記錄了她這三年' }, { t: '沿牆身爬上廚房', s: '沿水泥牆中間往上爬，累了就橫移到兩邊的木架上休息；最頂那塊木架伸到缺口下面，沿缺口邊的木板爬上去' }],
+  quests: [{ t: '看看前拍檔的家', s: '牆腳的畫，記錄了她這三年' }, { t: '沿牆身爬上廚房', s: '沿水泥牆往上爬，累了就到兩邊木架休息；頂層木架通到缺口' }],
   // started from the chapter menu: everyone stands just inside the hole from the basement
   spawn() {
     const P = [[66, 4, 15], [72, 4, 11], [72, 4, 19], [-30, 4, 12], [-22, 4, -6]]; const ids = ['dad', 'sq', 'bear', 'cham', 'gecko'];
@@ -308,7 +308,7 @@ LEVELS.wall = {
   update(dt) {
     lvT += dt; scheduleLines(HUB_LINES, dt);
     // walking up to 小彩 also brings her along, whatever the timing
-    const K = chars.cham; if (!party.includes(K) && lvT > 3 && leader.pos.distanceTo(K.pos) < 13) { joinCham(); toast('實習生小彩加入隊伍！停着不動會變色隱身，' + (TOUCH ? '按「舌」吐舌頭（點頭像操控）' : '左鍵吐舌頭（按 4 或點頭像操控）'), 4.5); }
+    const K = chars.cham; if (!party.includes(K) && lvT > 3 && leader.pos.distanceTo(K.pos) < 13) { joinCham(); toast('實習生小彩加入！靜止時會變色隱身，' + (TOUCH ? '按「舌」吐舌頭（點頭像操控）' : '左鍵吐舌頭（按 4 或點頭像操控）'), 4.5); }
     for (const K of [chars.gecko, chars.cham]) if (!party.includes(K) && !NPCW.some(w => w.C === K)) { const dx = leader.pos.x - K.pos.x, dz = leader.pos.z - K.pos.z; K.yaw = angDamp(K.yaw, Math.atan2(dx, dz), 3, dt); K.state = 'idle'; K.spd = 0; }
     const lx = leader.pos.x - HO.x, lz = leader.pos.z - HO.z;
     if (!NET.on && quest === 0 && (lvT > 17 || (lx < 20 && Math.abs(lx) < 85 && lvT > 4))) setQuest(1);
@@ -762,8 +762,8 @@ function coreGround(p) { const [s] = supportAt(p.x, p.z, .8, p.y + 1); return V3
 function inFridge(L) { return L.pos.x > 154 && L.pos.x < 228 && L.pos.z > -216 && L.pos.z < -150 && L.pos.y >= 11.5 && L.pos.y < 180; }
 function updKitchenPlayer(dt) {
   const L = leader; L.slow = 1;
-  const B = KS.basin; if (L.pos.x > B.x0 && L.pos.x < B.x1 && L.pos.z > B.z0 && L.pos.z < B.z1 && L.pos.y < 69 && L.pos.y > 62) { L.slow = .5; if (L.spd > 2 && rnd() < dt * 8) emit(V3(L.pos.x, 68.8, L.pos.z), V3(R(-8, 8), R(6, 14), R(-8, 8)), new THREE.Color(.6, .75, .85), R(.15, .3), R(.3, .5), 200, 1); if (!KS.said.wet) { KS.said.wet = 1; toast('掉進洗手盆的積水裡了，走得比較慢'); } }
-  for (const h of KS.hot) if (Math.hypot(L.pos.x - h.x, L.pos.z - h.z) < h.r && Math.abs(L.pos.y - 88.5) < 1.2 && !(L.vel.y > 0 && !L.grounded && updraftAt(L.pos))) { knock(L, V3(h.x, 88, h.z), '好燙！爐頭還開着！跳起喺佢上面，熱風會托你上去'); SND.sizzle(); for (let i = 0; i < 10; i++) emit(V3(L.pos.x, 90, L.pos.z), V3(R(-5, 5), R(8, 20), R(-5, 5)), new THREE.Color(.3, .3, .32), R(.6, 1.2), R(.6, 1), -6, 1); }
+  const B = KS.basin; if (L.pos.x > B.x0 && L.pos.x < B.x1 && L.pos.z > B.z0 && L.pos.z < B.z1 && L.pos.y < 69 && L.pos.y > 62) { L.slow = .5; if (L.spd > 2 && rnd() < dt * 8) emit(V3(L.pos.x, 68.8, L.pos.z), V3(R(-8, 8), R(6, 14), R(-8, 8)), new THREE.Color(.6, .75, .85), R(.15, .3), R(.3, .5), 200, 1); if (!KS.said.wet) { KS.said.wet = 1; toast('掉進洗手盆積水，走得較慢'); } }
+  for (const h of KS.hot) if (Math.hypot(L.pos.x - h.x, L.pos.z - h.z) < h.r && Math.abs(L.pos.y - 88.5) < 1.2 && !(L.vel.y > 0 && !L.grounded && updraftAt(L.pos))) { knock(L, V3(h.x, 88, h.z), '好燙！爐頭還開着！在上面跳起，熱風會托你上去'); SND.sizzle(); for (let i = 0; i < 10; i++) emit(V3(L.pos.x, 90, L.pos.z), V3(R(-5, 5), R(8, 20), R(-5, 5)), new THREE.Color(.3, .3, .32), R(.6, 1.2), R(.6, 1), -6, 1); }
   if (inFridge(L)) { L.cold = true; if (!KS.said.cold) { KS.said.cold = 1; toast('雪櫃裡好冷……體力不會恢復'); } if (rnd() < dt * 1.5) emit(V3(L.pos.x, L.pos.y + L.h * .8, L.pos.z) .add(V3(Math.sin(L.yaw), 0, Math.cos(L.yaw)).multiplyScalar(1.2)), V3(Math.sin(L.yaw) * 2, 1.5, Math.cos(L.yaw) * 2), new THREE.Color(.25, .27, .3), R(.4, .7), R(.6, 1), -1, 1); } else L.cold = false;
   if (Math.hypot(L.pos.x - KS.drain.x, L.pos.z - KS.drain.z) < 3.6 && Math.abs(L.pos.y - 12) < 1.5) {
     L.pos.set(191, 0, -196); L.vel.set(0, 0, 0); L.climbing = false; L.mantle = null; L.squash = .8; SND.swish(); toast('從排水口滑到了雪櫃底下！');
@@ -778,14 +778,14 @@ function updKitchenPlayer(dt) {
   else { KS.core.rotation.y += dt; KS.core.position.y = 1.6 + Math.sin(T * 2) * .2; }
   if (!NET.client && quest === 0 && !KS.coreGot && playerChars().some(C => Math.hypot(C.pos.x - 191, C.pos.z + 120) < 80) && CAT.mode === 'sleep') setQuest(1);
 }
-const SP_Q1 = [{ t: '找回縮小機的核心', s: '它掉到雪櫃底下了，發着青光' }, { t: '貓睡在雪櫃前面', s: '潛行繞過牠、讓熊推跌東西把牠引開，或者趁太太開雪櫃時溜進去找排水口' }, { t: '把核心帶回牆腳的洞', s: '核心在發光，比平時更容易被看見' }];
-const SP_Q2 = [{ t: '打開通往客廳的門', s: '核心的光越來越弱。門被門擋卡住了——熊可以推開門擋，或者爸爸把它縮小' }, { t: '拿走遙控器的電池', s: '客廳咖啡枱上的遙控器有電池，可以幫核心充電' }];
+const SP_Q1 = [{ t: '找回縮小機的核心', s: '它掉到雪櫃底下了，發着青光' }, { t: '貓睡在雪櫃前面', s: '潛行繞過牠、讓熊推跌東西引開牠，或趁太太開雪櫃時溜進去' }, { t: '把核心帶回牆腳的洞', s: '核心在發光，比平時更容易被看見' }];
+const SP_Q2 = [{ t: '打開通往客廳的門', s: '核心的光越來越弱。門被門擋卡住——讓熊推開，或爸爸縮小它' }, { t: '拿走遙控器的電池', s: '客廳咖啡枱上的遙控器有電池，可以幫核心充電' }];
 const KLINES_SP = [[1.2, '女兒', '媽，爸爸今晚會回來吃飯嗎？', '#e8a0c0', 3], [4.6, '太太', '……先吃吧，湯快好了。', '#f4bb72', 2.8], [8, '小彩', '雪櫃底下有青光——核心應該就在那裡。小心那隻貓，還有她們的視線。', '#9fd86b', 4]];
 const KLINES_SPD = KLINES_SP.map(l => l[1] === '小彩' ? [l[0], '爸爸', '雪櫃底下有青光——核心應該就在那裡。小心那隻貓，還有她們的視線。', '#f5f0e6', l[4]] : l);   // (小彩 isn't with you yet)
 const KLINES_MP = [[1.2, '女兒', '媽，爸爸今晚會回來吃飯嗎？', '#e8a0c0', 3], [4.6, '太太', '……先吃吧，湯快好了。', '#f4bb72', 2.8], [8, '爸爸', '聽好：縮小機少了三個零件——彈簧、鏡片、電容，全部都掉在這個廚房裡。', '#f5f0e6', 4.2], [12.6, '小彩', '找齊之後去客廳，從通風口出去。別讓她們看見！', '#9fd86b', 3.4]];
 let END_TXT = null;
 LEVELS.kitchen = {
-  chapter: '第一章', title: '屋企', room: '晚飯時間的廚房', house: true, env: 'kitchen', envI: .75, fog: DAY ? [0xbfb6a8, .00034] : [0x1a1510, .0007], expo: DAY ? 1.22 : 1.18,
+  chapter: '第一章', title: '家', room: '晚飯時間的廚房', house: true, env: 'kitchen', envI: .75, fog: DAY ? [0xbfb6a8, .00034] : [0x1a1510, .0007], expo: DAY ? 1.22 : 1.18,
   dust: { N: 2600, box: [-300, 900, 0, 250, -220, 220], beamFrac: .45, door: false },
   toys: true, npcNear: true,
   build() {
@@ -823,14 +823,14 @@ LEVELS.kitchen = {
     if (viaDoor) {
       KS.viaDoor = true; if (STATE === 'play') unlockKey('prologue');
       const g = chars.gecko; if (!mom.said.lead) { for (let i = NPCW.length - 1; i >= 0; i--) if (NPCW[i].C === g) NPCW.splice(i, 1); g.pos.set(-22, 4, -6).add(HO); g.yaw = .9; } g.wave = false;
-      toast('出咗地庫門！呢度係屋後走廊——太太返咗上廚房煮飯，唔會再落地庫', 4.2);
-    } else if (!again) { chars.gecko.wave = false; toast('穿過老鼠洞就是廚房。這裡開始，太太、女兒和貓都可能看見你', 4); }
+      toast('出了地庫門！這是屋後走廊——太太回廚房煮飯了，不會再下來', 4.2);
+    } else if (!again) { chars.gecko.wave = false; toast('穿過老鼠洞就是廚房。小心太太、女兒和貓', 4); }
   },
   npc(dt) { if (STATE === 'play' || STATE === 'fail' || STATE === 'end' || STATE === 'frozen') { updKitchenMom(dt); updKid(dt); updCat(dt); } },
   detect: detectKitchen,
   update(dt) {
     lvT += dt; updKitchenPlayer(dt); updCookie(); hxTick(dt); upTick(dt); mpChecklist();
-    if (KS.ch3 && !KS.mp && QUESTS === SP_Q2B && quest === 0 && STATE === 'play' && leader.pos.y > UPS.y - 2 && leader.pos.x > 312 && leader.pos.x < 900 && Math.abs(leader.pos.z) < 232) { setQuest(1); roomBanner('女兒房'); setTimeout(() => say('爸爸', '衣櫃頂……天花嗰度就係閣樓活門。', '#f5f0e6', 3), 1200); }
+    if (KS.ch3 && !KS.mp && QUESTS === SP_Q2B && quest === 0 && STATE === 'play' && leader.pos.y > UPS.y - 2 && leader.pos.x > 312 && leader.pos.x < 900 && Math.abs(leader.pos.z) < 232) { setQuest(1); roomBanner('女兒房'); setTimeout(() => say('爸爸', '衣櫃頂……天花那裡就是閣樓活門。', '#f5f0e6', 3), 1200); }
     scheduleLines(KS.mp ? KLINES_MP : party.includes(chars.cham) ? KLINES_SP : KLINES_SPD, dt);
     if (rnd() < dt * .75) { emit(KS.tap, V3(0, -2, 0), new THREE.Color(.5, .62, .7), .35, .9, 300, 0); setTimeout(() => { if (ZONES.kitchen.near) { for (let i = 0; i < 4; i++) emit(V3(-100, 68.9, -193), V3(R(-6, 6), R(5, 12), R(-6, 6)), new THREE.Color(.5, .62, .72), .2, .35, 200, 1); if (leader.pos.distanceTo(V3(-100, 68, -193)) < 120) SND.drip(); } }, 420); }
   },
@@ -838,12 +838,12 @@ LEVELS.kitchen = {
     if (KS.mp) { livingHost(); return; }
     const W = KS.carried ? leader : null; if (!W || KS.ch2) return;
     const home = Math.hypot(W.pos.x + 296, W.pos.z + 100) < 9 && W.pos.y < 3 && STATE === 'play';
-    if (home && party.some(C => C.frozen)) { if (!KS.said.leftToy || T - KS.said.leftToy > 6) { KS.said.leftToy = T; toast('還有隊友是玩具！先把他救回來，不能丟下任何人', 3.4); } return; }
+    if (home && party.some(C => C.frozen)) { if (!KS.said.leftToy || T - KS.said.leftToy > 6) { KS.said.leftToy = T; toast('還有隊友是玩具！先救回他，不能丟下任何人', 3.4); } return; }
     if (home) {
       // chapter one is done — but nothing stops: the story just carries on into the living room
       KS.carried = false; KS.coreDrop = null; KS.home = true; KS.core.position.set(-306, 1.6, -100); KS.ch2 = true;
       QUESTS = SP_Q2; setQuest(0); roomBanner('核心找回來了'); unlockKey('ch1');
-      if (KS.viaDoor && !KS.metWall) say('？？？', '（牆入面有把聲）……教授？係你？放喺洞口就得，我幫你睇住佢。', '#b7d38a', 3.8);
+      if (KS.viaDoor && !KS.metWall) say('？？？', '（牆裡傳來聲音）……教授？是你嗎？放在洞口就好，我替你看着。', '#b7d38a', 3.8);
       else say('前拍檔', '（從牆裡）放在洞口就好，我看着它。……它的光越來越弱了。', '#b7d38a', 3.6);
       setTimeout(() => say('爸爸', '客廳的遙控器裡有電池。去拿過來，幫核心充電。', '#f5f0e6', 3.4), 3800);
       setTimeout(() => roomBanner('客廳'), 7600);
@@ -861,18 +861,18 @@ LEVELS.kitchen = {
   hint(L) {
     const bh = backHint(L) || winHint(L); if (bh) return bh;
     // the vent to the garage (single player): rusted shut — say so, and where the way on is
-    if (!KS.mp && !LIV.ventOpen && Math.hypot(L.pos.x - 896, L.pos.z + 200) < 26 && L.pos.y < 40) return KS.ch3 ? '通風口個蓋鏽死咗。行樓上：女兒房衣櫃頂有條拉繩通去閣樓' : '通風口個蓋鏽死咗，推唔開——車房要第二條路先去到';
+    if (!KS.mp && !LIV.ventOpen && Math.hypot(L.pos.x - 896, L.pos.z + 200) < 26 && L.pos.y < 40) return KS.ch3 ? '通風口的蓋生鏽卡死了。走樓上：女兒房衣櫃頂有拉繩通往閣樓' : '通風口的蓋生鏽卡死了——要另找路去車庫';
     // the ways up into the ceiling duct: the hot air over the burner, and the bathroom fan's pull cord
     const hood = HX.id.hood, bl = HX.id.blight;
-    if (hood && L.pos.x > -2 && L.pos.x < 78 && L.pos.z > -220 && L.pos.z < -172 && L.pos.y > 157 && L.pos.y < 186) return hood.on ? '抽油煙機開住，風扇擋住煙囱。行去右邊撳「用」熄咗佢' : '貼住後面嘅牆向上爬，煙囱上面就係天花風槽';
-    if (hood && !L.climbing && L.pos.y > 82 && L.pos.y < 100 && Math.hypot(L.pos.x - 57, L.pos.z + 205) < 55) return '後面著緊火嘅細爐頭有熱風：行入去，熱風會托你上抽油煙機';
-    if (bl && L.pos.y < 120 && L.pos.x > 150 && L.pos.x < 460 && L.pos.z > -470 && L.pos.z < -244 && Math.hypot(L.pos.x - 366, L.pos.z + 312) < 60 && !L.climbing) return bl.on ? '抽氣扇轉緊。捉住條拉繩一拉，燈同扇都會熄' : '跳入洗衣籃，捉住抽氣扇條拉繩爬上天花風槽';
-    if (inFridge(L) && Math.hypot(L.pos.x - 174, L.pos.z + 168) < 22 && Math.abs(L.pos.y - 86) < 6) { const s = fridgeChillLeft(); if (s) return `新嘅 Prototype 凍緊：門閂住再等 ${s} 秒`; if (PROTO >= PROTO_COLD) return '身上最多帶 2 支 Prototype——用完先返嚟攞'; }
-    for (const id in SEALS) if (steelIn(id) && L.pos.y < 12 && Math.abs(L.pos.x - SEALS[id].x) < 14 && L.pos.z > -262 && L.pos.z < -214) return L.id === 'dad' ? '鋼絲球塞實咗個窿——用尺寸槍對準佢縮細，佢就會跌出嚟' : '鋼絲球塞實咗個窿，老友都撞唔開——換爸爸用尺寸槍縮細佢';
-    const fr = HX.id.fridge; if (fr && !fr.on && KS.doorA < .3 && L.pos.y < 12 && L.pos.x > 140 && L.pos.x < 240 && L.pos.z > -150 && L.pos.z < -125) return L.id === 'bear' ? '老友：撳「用」用力拉開雪櫃門' : '雪櫃門好實——換老友（熊）嚟拉開';
+    if (hood && L.pos.x > -2 && L.pos.x < 78 && L.pos.z > -220 && L.pos.z < -172 && L.pos.y > 157 && L.pos.y < 186) return hood.on ? '抽油煙機開着，風扇擋住煙囱。到右邊按「用」關掉它' : '貼着後牆往上爬，煙囱上面就是天花風槽';
+    if (hood && !L.climbing && L.pos.y > 82 && L.pos.y < 100 && Math.hypot(L.pos.x - 57, L.pos.z + 205) < 55) return '後面點着火的小爐頭有熱風：走進去，熱風會托你上抽油煙機';
+    if (bl && L.pos.y < 120 && L.pos.x > 150 && L.pos.x < 460 && L.pos.z > -470 && L.pos.z < -244 && Math.hypot(L.pos.x - 366, L.pos.z + 312) < 60 && !L.climbing) return bl.on ? '抽氣扇在轉。拉一下拉繩，燈和扇都會關' : '跳進洗衣籃，抓住抽氣扇拉繩爬上天花風槽';
+    if (inFridge(L) && Math.hypot(L.pos.x - 174, L.pos.z + 168) < 22 && Math.abs(L.pos.y - 86) < 6) { const s = fridgeChillLeft(); if (s) return `新的 Prototype 正在冷凍：關門再等 ${s} 秒`; if (PROTO >= PROTO_COLD) return '最多帶 2 支 Prototype——用完再來拿'; }
+    for (const id in SEALS) if (steelIn(id) && L.pos.y < 12 && Math.abs(L.pos.x - SEALS[id].x) < 14 && L.pos.z > -262 && L.pos.z < -214) return L.id === 'dad' ? '鋼絲球塞住了洞——用尺寸槍縮小它，就會掉出來' : '鋼絲球塞住了洞，老友也撞不開——換爸爸用尺寸槍縮小它';
+    const fr = HX.id.fridge; if (fr && !fr.on && KS.doorA < .3 && L.pos.y < 12 && L.pos.x > 140 && L.pos.x < 240 && L.pos.z > -150 && L.pos.z < -125) return L.id === 'bear' ? '老友：按「用」拉開雪櫃門' : '雪櫃門很緊——換老友（熊）來拉開';
     const mh = HX.id.mhcover;
-    if (mh && !mh.on && L.pos.y < 9 && L.pos.x > 326 && L.pos.x < 344 && L.pos.z > -248 && L.pos.z < -233) return '另一邊有塊踢腳線蓋擋住——要由客廳嗰邊拆開';
-    if (!L.climbing && L.pos.y > 140 && L.pos.y < 150 && L.pos.x > 618 && L.pos.x < 722 && L.pos.z > -232 && L.pos.z < -184) return '牆上個通風口個蓋甩咗——爬上去，入面條槽通上天花風槽';
+    if (mh && !mh.on && L.pos.y < 9 && L.pos.x > 326 && L.pos.x < 344 && L.pos.z > -248 && L.pos.z < -233) return '另一邊被踢腳線蓋擋住——要從客廳那邊拆開';
+    if (!L.climbing && L.pos.y > 140 && L.pos.y < 150 && L.pos.x > 618 && L.pos.x < 722 && L.pos.z > -232 && L.pos.z < -184) return '牆上通風口的蓋脫落了——爬上去，裡面通往天花風槽';
     if (TOUCH) return '';
     if (L.id === 'bear' && !KS.said.bearhint && L.pos.y > 80) { return '熊可以把檯面上的瓶子推下去，製造聲音引開別人'; }
     return '';
@@ -889,7 +889,7 @@ function kitchenMode() {
   if (KS.mp && QUESTS !== MP_QUESTS && !PRO.on) { QUESTS = MP_QUESTS; LEVELS.kitchen.quests = MP_QUESTS; setQuest(0); }
 }
 LEVELS.basement = {
-  chapter: '第一章', title: '屋企', room: '地庫實驗室', house: true, env: 'basement', envI: .85, fog: DAY ? [0x1e2026, .00105] : [0x0a0d12, .00135], expo: 1.3, dust: {},
+  chapter: '第一章', title: '家', room: '地庫實驗室', house: true, env: 'basement', envI: .85, fog: DAY ? [0x1e2026, .00105] : [0x0a0d12, .00135], expo: 1.3, dust: {},
   build() { buildRoom(); buildLights(); },
   afterShift(o) { machine.x += o.x; machine.y += o.y; machine.z += o.z; },
   cps: CPS_B, quests: BASE_Q, spawn() { placeStart(); },

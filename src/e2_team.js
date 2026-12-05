@@ -47,14 +47,14 @@ function stackPress() {
   const L = leader; if (STATE !== 'play' || L.frozen || !mine(L) || L.hop || L.mantle || L.zip || L.line || L.tumble > 0 || L.roost || L.shell) return;
   if (L.carry) sqDrop(L);
   if (L.on) { stackOff(L); return; }
-  if (isBase(L)) { toast('有人企喺你頭上，要佢哋先落嚟'); return; }
+  if (isBase(L)) { toast('有人站在你頭上，先讓他們下來'); return; }
   const P = pullTarget(L); if (P) { pullUp(L, P.T, P.hang, P.to); return; }
   let best = null, bd = STACK_R;
   for (const F of party) {
     if (F === L || F.frozen || F.carried || F.hop || F.drop) continue; const b = towerBottom(F); if (b === L) continue;
     const d = Math.hypot(b.pos.x - L.pos.x, b.pos.z - L.pos.z); if (d < bd && Math.abs(b.pos.y - L.pos.y) < 3 && b.state !== 'climb' && b.state !== 'shell' && b.state !== 'roost') { bd = d; best = b; }
   }
-  if (!best) { toast(`要走近隊友（${STACK_R} 公分內）先可以爬上去`); return; }
+  if (!best) { toast(`走近隊友（${STACK_R} 公分內）才能爬上去`); return; }
   if (towerSize(best) >= 6) { toast('太高了，再疊上去會倒'); return; }
   const top = towerTop(best), to = topPos(top);
   if (solidAt(to.x, to.y + L.h * .9, to.z) || solidAt(to.x, to.y + L.h * .5, to.z)) { toast('上面沒有位置'); return; }
@@ -129,7 +129,7 @@ function stackSolve(dt) {
     // carried under a table edge / shelf: whoever hits their head falls off
     if (solidAt(C.pos.x, C.pos.y + C.h * .55, C.pos.z) || solidAt(C.pos.x, C.pos.y + C.h * .95, C.pos.z)) {
       C.on = null; const bx = B.vel.x || 0, bz = B.vel.z || 0; C.vel.set(-bx * .5 + R(-6, 6), 16, -bz * .5 + R(-6, 6)); C.grounded = false; C.pos.x -= Math.sign(bx) * .8; C.pos.z -= Math.sign(bz) * .8;
-      if (C === leader) { C.tumble = .6; toast('撞到頭，跌咗落嚟！'); } else { C.drop = true; if (B === leader) toast(`${C.S.name}撞到頭，跌咗落嚟！`); }
+      if (C === leader) { C.tumble = .6; toast('撞到頭，掉了下來！'); } else { C.drop = true; if (B === leader) toast(`${C.S.name}撞到頭，掉了下來！`); }
       SND.thud(.25); continue;
     }
   }
@@ -167,11 +167,11 @@ function stackScan(dt) {
 }
 function stackHintText() {
   const H = stackHintK; if (!H) return ''; const F = TOUCH ? '按「疊」' : '<kbd>F</kbd>';
-  if (H.k === 'reach') return TOUCH ? '推搖桿向前爬上去 · 向後拉落返地下' : '<kbd>W</kbd> 爬上去 · <kbd>S</kbd> 落返地下';
-  if (H.k === 'short') return NET.on ? '夠唔到——叫隊友走過來按 F 疊上你頭頂' : (TOUCH ? '夠唔到——點頭像換另一隻角色，走過來按「疊」疊上去' : '夠唔到——<kbd>Tab</kbd> 換另一隻角色，走過來按 <kbd>F</kbd> 疊上去');
-  if (H.k === 'base') return '頭上有人——可以孭住成座人塔行，但唔可以跳或者爬';
+  if (H.k === 'reach') return TOUCH ? '向前推爬上去 · 向後拉回到地面' : '<kbd>W</kbd> 爬上去 · <kbd>S</kbd> 下來';
+  if (H.k === 'short') return NET.on ? '夠不到——讓隊友走過來按 F 疊上你頭頂' : (TOUCH ? '夠不到——點頭像換角色，走過來按「疊」' : '夠不到——<kbd>Tab</kbd> 換角色，走過來按 <kbd>F</kbd> 疊上去');
+  if (H.k === 'base') return '頭上有人——可以背着人塔走，但不能跳或爬';
   if (H.k === 'pull') return `${F} 拉${H.n}上來`;
-  if (H.k === 'over') return `上面凸出來爬不過去 · 走近隊友${F}疊羅漢`;
+  if (H.k === 'over') return `上方凸出，爬不過去 · 走近隊友${F}疊羅漢`;
   if (H.k === 'climb') return `${F} 爬上${H.n}頭頂（疊羅漢）`;
   return '';
 }
@@ -215,10 +215,10 @@ function bearDrag(dt) {
   if (!mine(L) || L.frozen || STATE !== 'play' || !dragHeld() || L.climbing || L.mantle || L.on || isBase(L)) { if (L.drag) { L.drag = null; SND.push(); } return; }
   if (!L.drag) {
     const r = pushTarget(L);
-    if (!r) { keys.TPull = false; $('tbPull').classList.remove('on'); if (!L.noDragT || T - L.noDragT > 5) { L.noDragT = T; toast('前面沒有拉得動的東西——要正面對着它'); } keys.Mouse2 = false; return; }
+    if (!r) { keys.TPull = false; $('tbPull').classList.remove('on'); if (!L.noDragT || T - L.noDragT > 5) { L.noDragT = T; toast('前面沒有可拉的東西——要正面對着它'); } keys.Mouse2 = false; return; }
     const vol = r.sx * r.sy * r.sz * r.s ** 3;
     L.drag = { r, ox: r.cx - L.pos.x, oz: r.cz - L.pos.z, slow: clamp(.72 - Math.cbrt(Math.max(1, vol)) / 140, .3, .65), sendT: 0 }; SND.push(); SND.thud(.1);
-    if (!L.saidDrag) { L.saidDrag = 1; toast(`抓住了「${r.name}」——向後行就拖住走，${TOUCH ? '再按「拉」' : '放開右鍵'}放手`, 3.4); }
+    if (!L.saidDrag) { L.saidDrag = 1; toast(`抓住了「${r.name}」——後退拖動，${TOUCH ? '再按「拉」' : '放開右鍵'}放手`, 3.4); }
   }
   const D = L.drag, r = D.r; if (r.gone) { L.drag = null; return; }
   L.yaw = Math.atan2(D.ox, D.oz);

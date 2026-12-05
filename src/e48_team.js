@@ -15,18 +15,18 @@ function ttPlace(p) {
   const Z = zoneAt(p); if (!Z) return '';
   switch (Z.id) {
     case 'basement': return '地庫';
-    case 'wall': return '牆身入面';
-    case 'garage': return '車房';
+    case 'wall': return '牆內';
+    case 'garage': return '車庫';
     case 'yard': return '後園';
     case 'road': return '馬路';
     case 'park': return '公園';
     case 'school': return '學校';
     case 'garden': return p.y > 250 ? '斜屋頂' : p.z > 262 ? '前院' : p.x < -330 ? '屋側' : '後花園';
-    case 'roof': { const t = rfTopAt(p.x, p.z); if (t > -1e8 && p.y >= t - 2) return '屋頂'; if (p.y > 516 && p.y < 540 && (p.z < -290 || p.z > 290)) return '坑渠'; return p.x > 912 ? '車房閣樓' : '閣樓'; }
+    case 'roof': { const t = rfTopAt(p.x, p.z); if (t > -1e8 && p.y >= t - 2) return '屋頂'; if (p.y > 516 && p.y < 540 && (p.z < -290 || p.z > 290)) return '坑渠'; return p.x > 912 ? '車庫閣樓' : '閣樓'; }
     case 'kitchen': {
-      if (p.x < -312) return '牆身入面';
+      if (p.x < -312) return '牆內';
       if (p.z < -262 && p.y < 250) return '屋後';
-      return ROOM_NAME[roomOf(p.x, p.z, p.y)] || '屋入面';
+      return ROOM_NAME[roomOf(p.x, p.z, p.y)] || '屋內';
     }
   }
   const D = LEVELS[Z.id]; return D && D.room || '';
@@ -72,7 +72,7 @@ function teamTick(dt) {
     const flip = edge && x > cx, k = TOUCH ? 34 : 40, sh = edge ? (flip ? `translateX(calc(-100% + ${k}px))` : '') : `translateX(calc(-50% + ${k / 2}px))`;
     e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) ${sh}`;
     e.classList.toggle('edge', edge); e.classList.toggle('flip', flip); e.classList.toggle('call', calling); e.classList.toggle('toy', !!C.frozen); e.classList.toggle('mate', (IMP.me && IMP.ids.includes(C.id)) || JAR.list.some(J => J.occ === C.id && J.imp));   // (impostors see each other in red — and everyone sees one that's been caught)   // (impostors see each other in red)
-    const where = C.frozen ? '變咗玩具' : ttPlace(C.pos), txt = calling ? '叫你過去集合！' : `${where}${where ? ' · ' : ''}${(d / 100).toFixed(d < 1000 ? 1 : 0)} m`;
+    const where = C.frozen ? '變成玩具' : ttPlace(C.pos), txt = calling ? '叫你過去集合！' : `${where}${where ? ' · ' : ''}${(d / 100).toFixed(d < 1000 ? 1 : 0)} m`;
     if (txt !== e._last) { e._sm.textContent = txt; e._last = txt; }
     e.classList.add('on');
   }
@@ -88,5 +88,5 @@ function teamCallFx(id, own) {
   const d = camera.position.distanceTo(C.pos), vol = own ? 1 : clamp(1 - d / 2400, .4, 1);
   tone(784, 988, .14, .05 * vol, 'triangle'); setTimeout(() => tone(988, 1319, .16, .045 * vol, 'triangle'), 130); setTimeout(() => tone(1319, 1319, .34, .035 * vol, 'sine'), 280);
   if (C.root.visible) { emoShow(C, 'wave'); for (let i = 0; i < 26; i++) emit(V3(C.pos.x, C.pos.y + C.h * .7, C.pos.z), V3(R(-16, 16), R(14, 42), R(-16, 16)), new THREE.Color(2, 1.45, .55), R(.2, .45), R(.5, 1.1), -10, 1); }
-  toast(own ? '叫咗隊友過嚟集合' : `${C.S.name}：嚟呢度集合！`, own ? 1.8 : 2.8);
+  toast(own ? '呼叫了隊友集合' : `${C.S.name}：來這裡集合！`, own ? 1.8 : 2.8);
 }

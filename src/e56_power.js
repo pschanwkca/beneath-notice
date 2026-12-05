@@ -22,11 +22,11 @@ function powDraw() { if (powStatic() && !POW.dirty) return false; POW.dirty = fa
 // called every couple of seconds with the frames we managed: a phone that can't hold 60 goes to a steady 30
 function powFps(fps) {
   if (!TOUCH || SET.fps || POW.saver || STATE !== 'play' || PAUSED) { POW.lowN = 0; return; }
-  if (fps < 45) { if (++POW.lowN >= 3) powSaver('手機有啲熱，轉咗省電模式（每秒 30 格，畫質不變）'); } else POW.lowN = 0;
+  if (fps < 45) { if (++POW.lowN >= 3) powSaver('手機有點熱，已轉為省電模式（每秒 30 格，畫質不變）'); } else POW.lowN = 0;
 }
-function powSaver(why) { if (POW.saver) return; POW.saver = true; fpsSelSync(); if (why) toast(why + '——設定入面可以改返', 4.2); }
+function powSaver(why) { if (POW.saver) return; POW.saver = true; fpsSelSync(); if (why) toast(why + '——可在設定中改回', 4.2); }
 // battery (Android shows it to web pages): at 20% and not charging, 自動 saves power
-try { if (navigator.getBattery) navigator.getBattery().then(B => { const chk = () => { if (TOUCH && !SET.fps && !B.charging && B.level <= .2) powSaver('電量低，轉咗省電模式（畫質不變）'); }; chk(); B.addEventListener('levelchange', chk); B.addEventListener('chargingchange', chk); }).catch(() => { }); } catch (e) { }
+try { if (navigator.getBattery) navigator.getBattery().then(B => { const chk = () => { if (TOUCH && !SET.fps && !B.charging && B.level <= .2) powSaver('電量低，已轉為省電模式（畫質不變）'); }; chk(); B.addEventListener('levelchange', chk); B.addEventListener('chargingchange', chk); }).catch(() => { }); } catch (e) { }
 // ---------- fur by distance ----------
 const _pwf = new THREE.Frustum(), _pwm = new THREE.Matrix4(), _pws = new THREE.Sphere(), _pwv = new THREE.Vector3(), _pwb = new THREE.Box3();
 function powOwner(m) {
@@ -57,7 +57,7 @@ document.addEventListener('visibilitychange', () => {
 function fpsSelSync() {
   const v = SET.fps ? String(SET.fps) : 'auto';
   document.querySelectorAll('.fsel button').forEach(b => b.classList.toggle('on', b.dataset.f === v));
-  const n = $('fpsNote'); if (n) n.textContent = !SET.fps && POW.saver ? '而家：省電（每秒 30 格）' : '';
+  const n = $('fpsNote'); if (n) n.textContent = !SET.fps && POW.saver ? '目前：省電（每秒 30 格）' : '';
 }
 document.querySelectorAll('.fsel button').forEach(b => b.addEventListener('click', () => {
   const f = b.dataset.f; SET.fps = f === 'auto' ? undefined : +f; if (f !== 'auto') POW.saver = false; POW.lowN = 0; saveSet(); fpsSelSync();

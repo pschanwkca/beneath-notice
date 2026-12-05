@@ -46,7 +46,7 @@ function swingRelease(C, fling) {
 function grabSet(T, by, on) { if (mine(T)) grabApply(T, on ? by : null); if (NET.on) nsend({ t: 'grab', id: T.id, by, on: on ? 1 : 0 }); }
 function grabApply(T, by) {
   const was = T.grabBy; T.grabBy = by; T.heldBy = by; T.grabT = 0; T.struggle = 0; T.swTh = null;
-  if (by && T === leader) toast(`${prkWho(chars[by])}捉住咗你！狂撳跳掣掙甩佢`, 2.4);
+  if (by && T === leader) toast(`${prkWho(chars[by])}抓住了你！連按「跳」掙脫`, 2.4);
   if (!by) { T.swTilt = 0; if (was && T === leader) T.vel.y = Math.max(T.vel.y, 12); }
 }
 // ---------- the throw ----------
@@ -60,14 +60,14 @@ function swingFling(C, V, w, th) {
   const v = swingVel(C, V, w, th), p = V.pos.clone(); p.y += .6;
   flingApplyAny(V, p, v, C.id); if (NET.on) nsend({ t: 'fling', id: V.id, by: C.id, p: p.toArray().map(x => +x.toFixed(2)), v: v.toArray().map(x => +x.toFixed(1)) });
   impNote('sw', C.id, V.id); SND.swish(); cam.shake = Math.max(cam.shake, .18);
-  if (C === leader) toast(`揈咗${prkWho(V)}出去！`, 1.4);
+  if (C === leader) toast(`把${prkWho(V)}甩了出去！`, 1.4);
 }
 function flingApplyAny(V, p, v, by) {
   V.heldBy = null; V.swTh = null;
   if (!mine(V)) { V.grabBy = null; V.swTilt = 0; V.flSeen = { t: 0 }; return; }   // (someone else's player: their game flies them; we just tumble them on the way)
   V.grabBy = null; V.swTh = null; V.struggle = 0; V.pos.copy(p); V.climbing = false; V.mantle = null; V.on = null; V.hop = null; V.crouch = false;
   V.fling = { t: 0, by, x: p.x, z: p.z, roll: 0 };
-  if (V === leader) { V.vel.copy(v); V.grounded = false; V.tumble = 1.6; toast(`${prkWho(chars[by])}揈咗你出去！`, 1.6); }
+  if (V === leader) { V.vel.copy(v); V.grounded = false; V.tumble = 1.6; toast(`${prkWho(chars[by])}把你甩了出去！`, 1.6); }
   else { V.kb = { vx: v.x, vz: v.z, vy: v.y, t: 1.6, fly: true }; V.tumble = 1.6; }
 }
 // landing: a puff of dust, a thud, and how far that was
@@ -78,7 +78,7 @@ function flingTick(C, dt) {
     C.fling = null; C.swTilt = 0; C.flRoll = 0; if (C === leader) C.tumble = Math.min(C.tumble || 0, .35); else if (C.kb) C.kb.t = Math.min(C.kb.t, .2);
     if (ground) { const d = Math.hypot(C.pos.x - F.x, C.pos.z - F.z), cm = d * 4 / ((chars.dad && chars.dad.h) || 5);
       SND.thud(.22 * clamp(1.15 - camera.position.distanceTo(C.pos) / 520, .06, 1)); for (let i = 0; i < 10; i++) emit(V3(C.pos.x, C.pos.y + .4, C.pos.z), V3(R(-12, 12), R(3, 9), R(-12, 12)), new THREE.Color(.34, .31, .28), R(.3, .6), R(.4, .7), 30, 2);
-      if (C === leader || chars[F.by] === leader) toast(`飛咗 ${cm >= 100 ? (cm / 100).toFixed(1) + ' 米' : Math.round(cm) + ' 厘米'}！`, 1.5); }
+      if (C === leader || chars[F.by] === leader) toast(`飛了 ${cm >= 100 ? (cm / 100).toFixed(1) + ' 米' : Math.round(cm) + ' 厘米'}！`, 1.5); }
     return;
   }
   C.flRoll = F.roll;   // (tumbling head over heels on the way)
@@ -157,7 +157,7 @@ function grabVictimTick(V, dt) {
   const wr = V === leader ? pressed.Space : rnd() < dt * .25;   // (a computer teammate wriggles too, now and then)
   if (wr) { V.struggle = (V.struggle || 0) + (V === leader ? (Math.abs(w) > 6 ? .1 : .2) : .34); V.squash = -.35;   // (dizzy at speed: harder to get away)
     if (V.struggle >= 1) { grabApply(V, null); if (NET.on) nsend({ t: 'grab', id: V.id, by: Gc.id, on: 0, x: 1 }); if (Gc === leader && PRK.grab && PRK.grab.id === V.id) { PRK.grab = null; Gc.grabbing = false; Gc.swingLock = false; Gc.swTilt = 0; swPathShow(false); }
-      if (V === leader) knock(V, Gc.pos, '掙甩咗！', .35); else folKnock(V, Gc.pos, .35); } }
+      if (V === leader) knock(V, Gc.pos, '掙脫了！', .35); else folKnock(V, Gc.pos, .35); } }
 }
 // the one being held looks at whoever's holding them (the camera swings round with the spin)
 function swingCam(dt) {
@@ -188,12 +188,12 @@ function swingInput(dt) {
   const C = leader, held = !!keys.KeyZ || PRK.mHold || PRK.tHold;
   if (PRK.grab) grabberTick(C, dt);
   if (!swingCan(C) || C.jail || C.grabBy) { if (PRK.grab) swingRelease(C, false); PRK.was = held; return; }
-  if (held && !PRK.was && !PRK.grab) { const tg = swingTarget(C); if (tg) swingGrab(C, tg); else if (!PRK.mHold && T - PRK.noOne > 6) { PRK.noOne = T; toast('前面冇人捉得到——行埋隊友身邊先', 1.6); } }
+  if (held && !PRK.was && !PRK.grab) { const tg = swingTarget(C); if (tg) swingGrab(C, tg); else if (!PRK.mHold && T - PRK.noOne > 6) { PRK.noOne = T; toast('附近沒人可抓——先走到隊友身邊', 1.6); } }
   if (!held && PRK.was && PRK.grab) swingRelease(C, true);
   PRK.was = held;
 }
 function prankTick(dt) {
-  if (!PRK.told && STATE === 'play' && playT > 40 && party.length > 1) { PRK.told = true; toast(TOUCH ? '捉人：按住「捉人」捉住隊友，搖桿轉圈越轉越快，放手就揈佢出去' : '捉人：按住 Z（或右鍵）捉住隊友，方向鍵轉圈越轉越快，放手就揈佢出去', 5); }
+  if (!PRK.told && STATE === 'play' && playT > 40 && party.length > 1) { PRK.told = true; toast(TOUCH ? '捉人：按住「捉人」抓住隊友，搖桿轉圈加速，放手甩出去' : '捉人：按住 Z（或右鍵）抓住隊友，方向鍵轉圈加速，放手甩出去', 5); }
   if (leader && leader.fling) flingTick(leader, dt);
 }
 // after the leader has moved: someone spinning shows (and sends) it

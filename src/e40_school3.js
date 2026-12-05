@@ -12,9 +12,9 @@ const SC_Q = [
   { t: '過馬路，到學校門口', s: '走斑馬線。保安伯伯就在閘門旁邊的崗亭裡' },
   { t: '從閘門底下鑽進學校', s: '閘門底有一條縫。保安伯伯看報紙的時候最安全' },
   { t: '穿過操場，去教學大樓', s: '上課時間，大門關着' },
-  { t: '趁小息，從大門溜進走廊', s: '大門開着。坑渠蓋下面可以一路走到大門前（有三個缺口）；有蓋操場的柱和長椅擋得一擋' },
-  { t: '躲在走廊，等同學回課室', s: '三年甲班鎖着門。鐘聲一響，同學排隊回課室——後門會開一陣。儲物櫃底下可以躲' },
-  { t: '找女兒的儲物格', s: '課室後面，22 號，貼着小老鼠貼紙的那一格。老師轉身寫黑板時最安全；書枱底下也可以躲' },
+  { t: '趁小息，從大門溜進走廊', s: '大門開着。可沿坑渠蓋底走到門前（有三個缺口）；有蓋操場的柱和長椅可以掩護' },
+  { t: '躲在走廊，等同學回課室', s: '三年甲班鎖着門。鐘聲響後同學排隊回課室，後門會開一陣。可躲在儲物櫃底' },
+  { t: '找女兒的儲物格', s: '課室後面 22 號，貼着小老鼠貼紙那格。老師寫黑板時最安全；書枱底也可以躲' },
   { t: '從後面的窗口離開', s: '窗口底部開了一條縫。爬上窗邊的書架' }
 ];
 const inClass = p => p.x > SC_CLASS.x0 && p.x < SC_CLASS.x1 && p.z > SC_CLASS.z0 + 4 && p.z < SC_CLASS.z1;
@@ -78,7 +78,7 @@ LEVELS.school = {
     if (quest === 5) return V3(SC.cubby.x0 + 6, GY + 14, SC_CUBBY.z); if (quest === 6) return V3(2410, GY + 98, 5826); return null;
   },
   reset() { },
-  eyeText: () => meter > .3 ? '被看見了！' : SC.phase === 'recess' || SC.phase === 'out' ? '小息：同學和老師都在操場' : SC.phase === 'in' ? '同學排隊回課室' : inClass(leader.pos) ? (SC.tch && SC.tch.mode === 'write' ? '老師在寫黑板——同學仍然看得到前面' : '老師面向全班') : (SC.grd && SC.grd.mode === 'fetch' ? '保安伯伯行咗出嚟執玩具——看更亭冇人' : SC.grd && SC.grd.mode === 'news' ? '保安伯伯在看報紙' : '上課時間'),
+  eyeText: () => meter > .3 ? '被看見了！' : SC.phase === 'recess' || SC.phase === 'out' ? '小息：同學和老師都在操場' : SC.phase === 'in' ? '同學排隊回課室' : inClass(leader.pos) ? (SC.tch && SC.tch.mode === 'write' ? '老師在寫黑板——同學仍然看得到前面' : '老師面向全班') : (SC.grd && SC.grd.mode === 'fetch' ? '保安伯伯出來撿玩具——崗亭沒人' : SC.grd && SC.grd.mode === 'news' ? '保安伯伯在看報紙' : '上課時間'),
   hint(L) {
     const h = scHidden(L.pos);
     if (h <= 0) return '坑渠蓋下面——沒有人看得見你';
@@ -89,7 +89,7 @@ LEVELS.school = {
     if (wait && SC.phase === 'class') return `三年甲班的門鎖着——等下一個小息（約 ${Math.max(0, Math.ceil(100 - SC.pt))} 秒）`;
     if (wait && SC.phase === 'recess') return `小息還有 ${Math.max(0, Math.ceil(80 - SC.pt))} 秒`;
     if (wait && SC.phase === 'in' && SC.doors.back && SC.doors.back.open > .5) return '後門開着——跟着同學進去！';
-    if (NET.on && q >= 5 && inCorr(L.pos) && SC.phase === 'out' && SC.doors.back && SC.doors.back.open > .5) return '後門開着——等同學走晒，閃入去！';
+    if (NET.on && q >= 5 && inCorr(L.pos) && SC.phase === 'out' && SC.doors.back && SC.doors.back.open > .5) return '後門開着——等同學走光，溜進去！';
     return '';
   },
   onSwitch() { }
@@ -132,10 +132,10 @@ const FILM_RECESS = { id: 'recess', len: 16, mus: .6,
         return [V3(2092, SC_DRAIN.y + 4.5, 4875), V3(2062, SC_DRAIN.y + 3, 4875), V3(2062, SC_DRAIN.y + 3, 4875)]; } }
   ],
   ev: [
-    [6.2, () => cineSay(SC.kids[0].name, '嘩！你哋睇！有隻袋鼠仔識跳㗎！', SC.kids[0].col, 2.6)],
-    [8.6, () => cineSay(SC.kids[1].name, '捉住佢！捉住佢！', SC.kids[1].col, 1.8)],
-    [11.6, () => cineSay(SC.kids[2].name, '……咦？唔見咗嘅？', SC.kids[2].col, 2)],
-    [12.4, () => { scWhistle(); cineSay('陳老師', '喂！唔好圍住個坑渠！去玩啦！', '#b8d0b0', 2.4); }],
+    [6.2, () => cineSay(SC.kids[0].name, '嘩！你們看！小袋鼠會跳！', SC.kids[0].col, 2.6)],
+    [8.6, () => cineSay(SC.kids[1].name, '抓住牠！抓住牠！', SC.kids[1].col, 1.8)],
+    [11.6, () => cineSay(SC.kids[2].name, '……咦？不見了？', SC.kids[2].col, 2)],
+    [12.4, () => { scWhistle(); cineSay('陳老師', '喂！別圍着坑渠！去玩吧！', '#b8d0b0', 2.4); }],
     [14.2, () => cineSay('跳跳', '（好細聲）……好險。', '#e8b080', 1.8)]
   ]
 };
@@ -151,7 +151,7 @@ function scRabRun(u, dt) {
 const FILM_ESSAY = { id: 'essay', len: 29, mus: .35,
   begin() { SC.fs = scHideCrew(['dad']); scPut('dad', SC.cubby.x0 - 8, GY, SC_CUBBY.z, Math.PI / 2); },
   end() { scShowCrew(SC.fs); if (!NET.on) { const L = leader; L.pos.set(SC.cubby.x0 - 10, GY, SC_CUBBY.z); L.yaw = -Math.PI / 2; } SC.gotBook = true; if (SC.bookLid) SC.bookLid.rotation.z = 0; if (SC.her) SC.her.lookOut = false;
-    if (!NET.client) setQuest(NET.on ? MPQ_SCHOOL + 6 : 6); setTimeout(() => { if (STATE === 'play') toast(NET.on ? '密碼記住了。全隊從後面的窗口離開——窗邊的書架可以爬上去' : '密碼記住了。從後面的窗口離開——窗邊的書架可以爬上去', 3.4); }, 700); },
+    if (!NET.client) setQuest(NET.on ? MPQ_SCHOOL + 6 : 6); setTimeout(() => { if (STATE === 'play') toast(NET.on ? '密碼記住了。全隊從後窗離開——可爬窗邊的書架' : '密碼記住了。從後窗離開——可爬窗邊的書架', 3.4); }, 700); },
   shots: [
     { t0: 0, fov: 44, set() { }, run(u, dt) { scNPC(dt); const D = chars.dad; D.yaw = angDamp(D.yaw, Math.PI / 2, 4, dt); const k = sstep(.6, 5, u);
         return [V3(2382, GY + 3, 5574).lerp(V3(2388, GY + 4, 5568), k), V3(2440, GY + lerp(7, 90, k), 5542), V3(2432, GY + 4, 5540)]; } },
@@ -202,7 +202,7 @@ const FILM_END = { id: 'end', len: 34, mus: .3,
     const A = SC_AGENT; A.H.root.visible = false; A.pool.visible = false;
     KS.core.position.copy(SC.endSave.core); KS.core.visible = SC.endSave.coreVis; KS.coreLight.intensity = 0; chars.gecko.root.visible = false;   // (she's gone; the core is dark)
     KS.coreDark = true;
-    END_TXT = ['第五章 · 完', '學校', '備份密碼找到了。可是家裡的核心熄了，前拍檔也被 Origin Dynamics 帶走。（第六章：屋頂，製作中）'];
+    END_TXT = ['第五章 · 完', '學校', '備份密碼到手了。可是家裡的核心熄滅了，前拍檔也被 Origin Dynamics 帶走。（第六章製作中）'];
     if (NET.on) { if (NET.host) nsend({ t: 'end', e: END_TXT }); } else unlockKey('ch7');
     STATE = 'end'; endT = 2.6; const ov = $('cine'); ov.hidden = true;
   },

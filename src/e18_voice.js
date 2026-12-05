@@ -28,14 +28,14 @@ async function vcMicStart() {
     audioInit(); vcBus(); const C = AU.ctx;
     if (C) { const src = C.createMediaStreamSource(s); VC.an = C.createAnalyser(); VC.an.fftSize = 512; VC.abuf = new Float32Array(512); src.connect(VC.an); }
     for (const id in VC.pcs) vcAttach(VC.pcs[id]);
-  } catch (e) { VC.denied = true; toast('沒有咪的權限——仍然可以聽到隊友，或者按 Enter 打字', 3.4); }
+  } catch (e) { VC.denied = true; toast('沒有麥克風權限——仍可聽到隊友，或按 Enter 打字', 3.4); }
   VC.asking = false; vcUI();
 }
 function vcMicStop() { if (VC.stream) for (const t of VC.stream.getTracks()) t.stop(); VC.stream = null; VC.track = null; VC.an = null; for (const id in VC.pcs) vcAttach(VC.pcs[id]); vcUI(); }
 function vcAttach(P) { if (P.tr && P.tr.sender) P.tr.sender.replaceTrack(VC.track || null).catch(() => { }); }
 function vcBus() { const C = AU.ctx; if (!C || VC.bus) return; VC.bus = C.createGain(); VC.bus.gain.value = SET.voice ?? 1; VC.bus.connect(C.destination); }
 function vcSetMode(m) { SET.mic = m; saveSet(); VC.muted = false; if (m === 'off') vcMicStop(); else vcMicStart(); vcUI(); }
-function vcToggleMute() { if (vcMode() === 'off' || !VC.stream) { if (vcMode() === 'off') vcSetMode('open'); else vcMicStart(); return; } VC.muted = !VC.muted; vcUI(); toast(VC.muted ? '咪已靜音（M 解除）' : '咪已打開', 1.4); }
+function vcToggleMute() { if (vcMode() === 'off' || !VC.stream) { if (vcMode() === 'off') vcSetMode('open'); else vcMicStart(); return; } VC.muted = !VC.muted; vcUI(); toast(VC.muted ? '麥克風已靜音（M 解除）' : '麥克風已開', 1.4); }
 
 // ---------- one connection per teammate ----------
 function vcPeer(id, g = 0) {
@@ -169,11 +169,11 @@ addEventListener('keydown', e => {
 // ---------- what's on screen ----------
 function vcUI() {
   const st = VC.asking ? 'ask' : vcMode() === 'off' ? 'off' : !VC.stream ? 'none' : VC.muted ? 'mute' : vcMode();
-  const txt = { ask: '等待咪權限…', off: '咪已關 · Enter 打字', none: '冇咪 · Enter 打字', mute: '已靜音 · M', open: '開咪 · M 靜音', ptt: '按住 V 講' }[st];
+  const txt = { ask: '等待麥克風權限…', off: '麥克風已關 · Enter 打字', none: '沒有麥克風 · Enter 打字', mute: '已靜音 · M', open: '麥克風已開 · M 靜音', ptt: '按住 V 講' }[st];
   const html = `${st === 'mute' || st === 'off' || st === 'none' ? MICX_SVG : MIC_SVG}<em>${txt}</em>`;
   for (const el of document.querySelectorAll('.vcmic')) { el.className = 'vcmic ' + st; el.innerHTML = html; }
-  const lob = $('mpVc'); if (lob) lob.querySelector('.vct').textContent = { ask: '等待咪權限…（瀏覽器會問你）', off: '咪已關，隊友聽唔到你', none: VC.denied ? '冇咪權限：隊友聽唔到你' : '冇咪', mute: '已靜音', open: '咪已開：講嘢時下面條線會郁', ptt: '按住 V 講嘢' }[st];
-  const tb = $('tbMic'); if (tb) { tb.classList.toggle('dn', st === 'mute' || st === 'off' || st === 'none'); tbLabel('tbMic', st === 'ptt' ? '按住講' : st === 'open' ? '咪' : '靜音', st === 'open' || st === 'ptt' ? TB_MIC : TB_MICOFF); }
+  const lob = $('mpVc'); if (lob) lob.querySelector('.vct').textContent = { ask: '等待麥克風權限…（瀏覽器會詢問）', off: '麥克風已關，隊友聽不到你', none: VC.denied ? '沒有麥克風權限：隊友聽不到你' : '無麥克風', mute: '已靜音', open: '麥克風已開：說話時下方的線會跳動', ptt: '按住 V 說話' }[st];
+  const tb = $('tbMic'); if (tb) { tb.classList.toggle('dn', st === 'mute' || st === 'off' || st === 'none'); tbLabel('tbMic', st === 'ptt' ? '按住講' : st === 'open' ? '麥克風' : '靜音', st === 'open' || st === 'ptt' ? TB_MIC : TB_MICOFF); }
   document.querySelectorAll('#micSel button').forEach(b => b.classList.toggle('on', b.dataset.m === vcMode()));
   for (const el of document.querySelectorAll('.vconly')) el.hidden = !NET.code;
 }

@@ -323,13 +323,13 @@ function chipGet(C) {
   if (NET.on) { if (quest === 10) { setQuest(11); roomBanner('控制晶片'); nsend({ t: 'ban', a: '', b: '控制晶片' }); } }
   else {
     say('爸爸', '找到了！有這塊晶片，縮小機就可以重新啟動……', '#f5f0e6', 3.4); setTimeout(() => say('陳伯', '……教授？是你嗎？', '#c8b8a0', 3), 3600); unlockKey('ch4');
-    setTimeout(() => { roomBanner('控制晶片'); QUESTS = YQ_SP2; setQuest(0); say('爸爸', '別讓他看見！由前園的閘底出去——公園就在馬路對面。', '#f5f0e6', 4); }, 7200);
+    setTimeout(() => { roomBanner('控制晶片'); QUESTS = YQ_SP2; setQuest(0); say('爸爸', '別讓他看見！從前閘底下出去——公園就在對面。', '#f5f0e6', 4); }, 7200);
   }
 }
 const YQ_SP = [
-  { t: '穿過後園，去圍欄的爛板', s: '圍欄最下面有塊爛板可以鑽過去。小心灑水器，長草可以躲' },
-  { t: '避開鄰居的狗，去陽光房', s: '狗醒了會吠，陳伯會望出來。陽光房的玻璃門下面有貓門' },
-  { t: '找出控制晶片', s: '晶片在陳伯的書枱上。他在看報紙，但不時會抬頭' }
+  { t: '穿過後園，去圍欄的爛板', s: '圍欄底有塊爛板可以鑽過。小心灑水器，可躲進長草' },
+  { t: '避開鄰居的狗，去陽光房', s: '狗醒了會吠，引陳伯望出來。陽光房玻璃門下有貓門' },
+  { t: '找出控制晶片', s: '晶片在書枱上。陳伯在看報，不時會抬頭' }
 ];
 LEVELS.yard = {
   chapter: '第二章', title: '後園與鄰居家', env: 'yard', envI: DAY ? 1 : .5, fog: DAY ? [0xbcd0e2, .00016] : [0x0e1626, .0004], expo: DAY ? .95 : 1.35, bloom: DAY ? [.3, 2.4] : null,
@@ -338,7 +338,7 @@ LEVELS.yard = {
   cps: [[1480, GY, 105], [1900, GY, 112], [2130, GY, 109], [2420, DECK, 100], [2600, DECK, 140]],
   quests: YQ_SP,
   spawn() { if (!NET.on) crewJoin('bat', true); spawnSP(this.cps[0], -Math.PI / 2, 5); if (!GS.latch) { GS.latch = true; } if (!LIV.ventOpen) { LIV.ventOpen = true; LIV.ventCol.y0 = -999; LIV.ventCol.y1 = -998; } },
-  enter(prev, again) { if (!again && !NET.on && prev === 'garage' && STATE === 'play') unlockKey('ch3'); if (again || NET.on) return; setTimeout(() => say('爸爸', '陳伯就住隔籬，那邊的玻璃屋……小心他的狗。', '#f5f0e6', 3.6), 1500); },
+  enter(prev, again) { if (!again && !NET.on && prev === 'garage' && STATE === 'play') unlockKey('ch3'); if (again || NET.on) return; setTimeout(() => say('爸爸', '陳伯就住在隔壁的玻璃屋……小心他的狗。', '#f5f0e6', 3.6), 1500); },
   npc(dt) { if (STATE === 'play' || STATE === 'fail' || STATE === 'frozen' || STATE === 'end') { updDog(dt); updOldMan(dt); } },
   detect: detectYard, hear: yardHear, seen: yardSeen,
   update(dt) {
@@ -363,7 +363,7 @@ function mpObjectives() {
   if (quest <= 3) mpAdvance();
   if (quest === 4 && !LIV.ventOpen) ventOpen();
   if (quest === 4 && !RF.open) rfHatch(true);
-  if (quest === 4 && P.every(inGarage)) { setQuest(5); toastW('全隊到了車房！', 2.4); }
+  if (quest === 4 && P.every(inGarage)) { setQuest(5); toastW('全隊到了車庫！', 2.4); }
   if (quest === 5 && GS.camBroken) setQuest(6);
   if (quest === 6 && GS.latch) setQuest(7);
   if (quest === 7 && P.every(C => C.pos.x > 1462)) { setQuest(8); toastW('全隊出了後園！', 2.4); }

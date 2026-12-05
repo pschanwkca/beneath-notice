@@ -41,7 +41,7 @@ function takeHold(C, p) { if (C.toyAt !== 'hand') { C.toyAt = 'hand'; refreshPar
 function takeDrop(J, p) {
   const C = J.C; C.toyAt = 'box'; C.toyPlace = J.place; C.pos.copy(p); C.toyVy = -10; C.yaw = R(0, 6.28); C.toyTilt = R(-1.2, 1.2); C.toyRoll = R(-.4, .4);
   TAKE.job = null; refreshPartyHUD(); SND.thud(.3);
-  toastW(`${C.S.name}被收在${J.place}裡！帶 Prototype 去${J.place}，一支就救返晒入面所有人`, 3.6);
+  toastW(`${C.S.name}被收進${J.place}！帶 Prototype 到${J.place}，一支救回所有人`, 3.6);
 }
 function takeApproach(from, to, d) { const dx = from.x - to.x, dz = from.z - to.z, l = Math.hypot(dx, dz) || 1; return V3(to.x + dx / l * d, 0, to.z + dz / l * d); }
 // how much a person bends down to pick something off the floor (0 → upright)

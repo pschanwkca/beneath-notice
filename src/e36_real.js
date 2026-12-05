@@ -12,7 +12,7 @@
 // =====================================================================
 const REAL = !!window.__REAL;
 const REALT = [], REALH = [], REALHIDE = [];   // trees (trunk + crown blobs), hedges, stylised leaf materials to hide
-{ const gr = document.getElementById('goReal'); if (gr) { gr.textContent = REAL ? '返回普通版' : '超寫實版 ✦'; gr.title = REAL ? '回到普通畫面' : '草、樹、光影全部寫實化（要較強嘅電腦）'; gr.onclick = () => { location.href = REAL ? 'index.html' : 'real.html'; }; } }
+{ const gr = document.getElementById('goReal'); if (gr) { gr.textContent = REAL ? '返回普通版' : '超寫實版 ✦'; gr.title = REAL ? '回到普通畫面' : '草、樹、光影全面寫實（需要較強的電腦）'; gr.onclick = () => { location.href = REAL ? 'index.html' : 'real.html'; }; } }
 const RL = { on: false, t: 0, grass: [], leafU: null, sun: null, U: null, mask: null, MB: null, acts: [], suns: [] };
 
 // ---------- the grass mask: where real lawn grows (the mole's "soft ground" minus beds and stepping stones) ----------

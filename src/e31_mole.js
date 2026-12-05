@@ -5,7 +5,7 @@
 //  Hard ground (paths, paving, floors, anything raised) stops you at its edge.
 //  Star-nosed, velvet-furred, big pink spade hands; a caving helmet with a lamp.
 // =====================================================================
-SP.mole = { name: '阿鼴', role: '地質研究員', k: .96, r: 1.3, h: 4.4, fur: 0x4c4542, belly: 0x6e6460, len: .09, den: 52, ear: 'none', paw: 0xf2a8b0, nose: 0xf08ea0, tail: 'stub', outfit: 'caver', mole: true, spd: .94, jmp: .82, clb: .95, abil: '鑽地', desc: '左鍵在草地或沙上鑽地：沒有人看得到你，再按一下出來', col: '#f0a8bc' };
+SP.mole = { name: '阿鼴', role: '地質研究員', k: .96, r: 1.3, h: 4.4, fur: 0x4c4542, belly: 0x6e6460, len: .09, den: 52, ear: 'none', paw: 0xf2a8b0, nose: 0xf08ea0, tail: 'stub', outfit: 'caver', mole: true, spd: .94, jmp: .82, clb: .95, abil: '鑽地', desc: '左鍵在草地或沙上鑽地：沒人看得到你，再按一下出來', col: '#f0a8bc' };
 IDS.push('mole');
 const MOLE = { home: V3(1955, GY + 10, 3150), said: {}, mound: null, met: false, sceneT: -1 };
 
@@ -59,10 +59,10 @@ function gardenSoft(p) {
 function moleDig() {
   const C = leader; if (!C || C.id !== 'mole' || STATE !== 'play' || C.frozen) return;
   if (C.dig) { molePop(C); return; }
-  if (!C.grounded || C.climbing || C.on || isBase(C) || C.mantle || C.carry) { toast('要企穩先鑽得落去'); return; }
-  if (!softAt(C.pos)) { toast('這裡太硬了——要在草地、泥土或沙上才鑽得落去'); return; }
+  if (!C.grounded || C.climbing || C.on || isBase(C) || C.mantle || C.carry) { toast('要站穩才能鑽下去'); return; }
+  if (!softAt(C.pos)) { toast('這裡太硬——只能在草地、泥土或沙上鑽'); return; }
   C.dig = true; C.vel.set(0, 0, 0); C.crouch = false; C.state = 'dig'; C.digK = 0; nz(.35, 380, .8, .14); SND.thud(.2); moleDirt(C, 18);
-  if (!MOLE.said.dig) { MOLE.said.dig = 1; toast('鑽入地底了：沒有人看得到你，狗也聞不到 · 只可以在草地、泥土或沙裡面走 · 再按一下鑽出來', 4.6); }
+  if (!MOLE.said.dig) { MOLE.said.dig = 1; toast('鑽進地底了：沒人看得到，狗也聞不到 · 只能在草地、泥土或沙裡走 · 再按一下出來', 4.6); }
 }
 function molePop(C, quiet) {
   if (!C.dig) return; C.dig = false; C.state = 'idle'; C.vel.set(0, 26, 0); C.grounded = false; moleDirt(C, 22); if (!quiet) { nz(.25, 520, 1, .1); SND.jump(); }
@@ -104,8 +104,8 @@ function moleTick(dt) {
 }
 
 // ---------- meeting him (single player, chapter 6) ----------
-const MOLE_LINES = [[0, '阿鼴', '（從沙裡探出頭來）……地面上的人走了沒有？'], [2.8, '爸爸', '阿鼴？地質組的阿鼴！你怎麼會在這裡？'], [5.6, '阿鼴', '試機那晚我一縮小就鑽進泥土裡，一直沿着地底挖到這個沙池……三天了。'],
-  [9.2, '爸爸', '跟我們走。晶片要在陽光底下充電——滑梯塔頂最開揚。'], [12.4, '阿鼴', '好！在草地和沙裡我可以鑽地走，沒有人看得到，狗也聞不到。']];
+const MOLE_LINES = [[0, '阿鼴', '（從沙裡探出頭來）……地面上的人走了沒有？'], [2.8, '爸爸', '阿鼴？地質組的阿鼴！你怎麼會在這裡？'], [5.6, '阿鼴', '試機那晚我一縮小就鑽進泥土，一路挖到這個沙池……三天了。'],
+  [9.2, '爸爸', '跟我們走。晶片要曬太陽充電——滑梯塔頂最開揚。'], [12.4, '阿鼴', '好！在草地和沙裡我能鑽地走，沒人看得到，狗也聞不到。']];
 function moleMeet() {
   const C = chars.mole; if (!C || MOLE.met) return; MOLE.met = true;
   if (party.includes(C)) { setQuest(2); return; }   // already with us (test mode)

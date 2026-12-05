@@ -96,7 +96,7 @@ function mh2BuildWasher() {
 // the hazard half: its switch, and a sweet in the drum (only with the rest of the mayhem)
 function mh2WashArm() {
   const W = MH2.wash; if (!W || W.armed) return; W.armed = true;
-  W.o = hxAdd({ id: 'washer', name: '洗衣機', kind: 'mh2', lv: 'any', quiet: true, p: V3(W.X1 + 2, 80, -413.5), r: 15, on: false, verb: ['停洗衣機', '撳開洗衣機'] });
+  W.o = hxAdd({ id: 'washer', name: '洗衣機', kind: 'mh2', lv: 'any', quiet: true, p: V3(W.X1 + 2, 80, -413.5), r: 15, on: false, verb: ['停洗衣機', '開動洗衣機'] });
   mhBuildCandy(518, W.cy - W.R0 + .4, W.cz, Math.floor(mhRng(63)() * MH_COL.length), .3);
 }
 const MH2_WASH = { close: .7, fill: 2.6, spin: 8.6, drain: 9.6, open: 10.4 };
@@ -139,13 +139,13 @@ function mh2WashTick(dt, L) {
   const inDrum = C => C.pos.x > 500 && C.pos.x < 547 && C.pos.y < W.cy + 6 && C.pos.y > W.cy - W.R0 - 2 && Math.abs(C.pos.z - W.cz) < W.R0;
   if (L.mhWash) {
     if (L.frozen) { L.mhWash = null; return; }
-    if (!run || W.st === 'stop' || W.doorA > .6) { L.mhWash = null; L.flRoll = 0; L.pos.set(552, 0, W.cz + R(-4, 4)); L.vel.set(0, 0, 0); if (W.st === 'stop') toast('好彩！有人停咗部洗衣機', 2.2); return; }
+    if (!run || W.st === 'stop' || W.doorA > .6) { L.mhWash = null; L.flRoll = 0; L.pos.set(552, 0, W.cz + R(-4, 4)); L.vel.set(0, 0, 0); if (W.st === 'stop') toast('幸好！有人停了洗衣機', 2.2); return; }
     const a = (L.mhWash.a += dt * W.spin * .8); L.pos.set(523, W.cy - W.R0 + .6 + Math.max(0, Math.sin(a)) * 4 * Math.min(1, W.spin / 8), W.cz + Math.cos(a) * 3 * Math.min(1, W.spin / 8));
     L.vel.set(0, 0, 0); L.tumble = 1; L.climbing = false; L.mantle = null; L.flRoll = W.spin > 2 ? (L.flRoll || 0) + dt * W.spin * .7 : 0; cam.shake = Math.max(cam.shake || 0, .02 + .03 * sh);
     if (t >= S.spin - .25) { const by = L.mhWash.by; L.mhWash = null; mhPreSnap(L, 0); L.flRoll = 0; mhLater(.5, () => { if (L.frozen || L !== leader) return; L.pos.set(556, 0, W.cz + R(-5, 5)); L.vel.set(0, 0, 0); L.mhBy = by; toyFreeze('wash'); }); }
     return;
   }
-  if (run && W.st === 'run' && W.doorA < .5 && t < S.spin - .5 && inDrum(L)) { L.mhWash = { a: 0, by: W.by && W.by !== L.id ? W.by : null }; toast('道門閂咗！！', 1.6); }
+  if (run && W.st === 'run' && W.doorA < .5 && t < S.spin - .5 && inDrum(L)) { L.mhWash = { a: 0, by: W.by && W.by !== L.id ? W.by : null }; toast('門關上了！！', 1.6); }
   // standing on top while it spins
   if (W.spin > 8 && L.grounded && !L.mhz && L.pos.x > W.X0 && L.pos.x < W.X1 && L.pos.z > W.Z0 && L.pos.z < W.Z1 && Math.abs(L.pos.y - W.H - 2) < 2.5) {
     W.shakeT -= dt; if (W.shakeT <= 0) { W.shakeT = R(.4, .75); let ox = L.pos.x - 510, oz = L.pos.z - W.cz; const ol = Math.hypot(ox, oz) || 1; ox /= ol; oz /= ol; const a = R(-.9, .9), c = Math.cos(a), s = Math.sin(a), sp = R(45, 70) * (W.spin / 16);   // (walked off it, a jolt at a time)
@@ -229,7 +229,7 @@ function mh2SlkTick(dt, L) {
   if (!NET.client) for (const C of party) if (C !== leader && !C.frozen && !(NET.on && NET.slots[C.id]) && !C.kb) for (const pt of S.pts) if (Math.hypot(C.pos.x - pt.x, C.pos.z - pt.z) < 5 && Math.abs(C.pos.y + C.h * .5 - pt.y) < C.h * .5 + 3) { folKnock(C, pt.clone(), 1); break; }
   if (!L || L.frozen || STATE !== 'play' || L.mhz) return;
   for (const pt of S.pts) if (Math.hypot(L.pos.x - pt.x, L.pos.z - pt.z) < 3.6 + L.r && Math.abs(L.pos.y + L.h * .5 - pt.y) < L.h * .5 + 3.2) {
-    mhThrow(L, V3(R(-14, 14), 52, R(70, 86)), 'slinky', S.by && S.by !== L.id ? S.by : null); toast('彩虹圈撞埋嚟！', 1.4); break;
+    mhThrow(L, V3(R(-14, 14), 52, R(70, 86)), 'slinky', S.by && S.by !== L.id ? S.by : null); toast('彩虹圈撞過來了！', 1.4); break;
   }
 }
 
@@ -341,7 +341,7 @@ function mh2SoapTick(dt, L) {
     if (Math.hypot(L.pos.x - S.p.x, L.pos.z - S.p.z) < 4 + L.r && Math.abs(L.pos.y - S.p.y) < 3.4) {
       const hv = Math.hypot(L.vel.x, L.vel.z), dx = hv > 4 ? L.vel.x / hv : Math.sin(L.yaw), dz = hv > 4 ? L.vel.z / hv : Math.cos(L.yaw);
       mh2Kick(i, -dx * .7 + R(-.3, .3), -dz * .7 + R(-.3, .3), true);
-      mhThrow(L, V3(dx * 125, 20, dz * 125), 'soap', null, { tumble: .9 }); toast('吱——！踩中番梘！', 1.4);
+      mhThrow(L, V3(dx * 125, 20, dz * 125), 'soap', null, { tumble: .9 }); toast('吱——！踩中肥皂！', 1.4);
     }
   });
 }

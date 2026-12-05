@@ -13,7 +13,7 @@ const ROSTER = [
   { id: 'rab', key: 'ch1', how: '完成第一章（把核心帶回牆腳）', mp: true },
   { id: 'coon', key: 'ch2', how: '第一章：拿到客廳的電池', mp: true },
   { id: 'frog', key: 'bat6', how: '單人模式集齊全部鈕扣電池', mp: true },
-  { id: 'bat', key: 'bat', how: '單人第一章：在車房找到阿蝠', mp: true },
+  { id: 'bat', key: 'bat', how: '單人第一章：在車庫找到阿蝠', mp: true },
   { id: 'tort', key: 'tort', how: '單人第二章：在陳伯的後園找到阿龜', mp: true },
   { id: 'mole', key: 'mole', how: '單人第四章：在公園的沙池找到阿鼴', mp: true },
   { id: 'f2', future: true, how: '第六章：Origin Dynamics（製作中）' },
@@ -33,7 +33,7 @@ function unlockKey(key) {
 const UNLQ = [];
 function nextUnlock() {
   const id = UNLQ.shift(); const el = $('unl'); if (!id || !el) { UNLQ.busy = false; return; } UNLQ.busy = true; const S = SP[id];
-  el.innerHTML = `<div class="ph">${PORTRAITS[id] ? `<img alt="" src="${PORTRAITS[id]}">` : ''}</div><div><small>新角色解鎖</small><b style="color:${S.col}">${S.name}<span>${S.role}</span></b><em>${S.abil} · 多人模式可以揀</em></div>`;
+  el.innerHTML = `<div class="ph">${PORTRAITS[id] ? `<img alt="" src="${PORTRAITS[id]}">` : ''}</div><div><small>新角色解鎖</small><b style="color:${S.col}">${S.name}<span>${S.role}</span></b><em>${S.abil} · 多人模式可選</em></div>`;
   el.classList.add('on'); SND.pick(); setTimeout(() => { el.classList.remove('on'); setTimeout(nextUnlock, 700); }, 4600);
 }
 // a dark animal silhouette for characters nobody has seen yet
@@ -71,7 +71,7 @@ $('setInv').addEventListener('change', e => { SET.inv = e.target.checked; saveSe
 function pauseRefresh() {
   const D = LEVELS[LEVEL]; const where = NET.on ? '多人 · ' : '';
   $('pauseLoc').textContent = STATE === 'title' || !D ? '' : `${where}${D.chapter} · ${D.title}`;
-  $('pauseTip').textContent = NET.on ? '多人遊戲不會暫停，其他人還在玩。按「繼續」回到遊戲。' : TOUCH ? '按「繼續」回到遊戲。' : '按「繼續」回到遊戲，滑鼠會再次鎖定來轉視角。';
+  $('pauseTip').textContent = NET.on ? '多人遊戲不會暫停。按「繼續」回到遊戲。' : TOUCH ? '按「繼續」回到遊戲。' : '按「繼續」回到遊戲。';
   $('pauseRosterN').textContent = `已解鎖 ${unlockedCount()} / ${ROSTER.length}`;
   $('pauseTitle').hidden = NET.on; $('pauseTitle').classList.remove('warn'); $('pauseTitleS').textContent = '進度會由章節開頭重新開始'; pauseTitleArm = 0;
   $('pauseCp').querySelector('small').textContent = NET.on ? '卡住了？只會把你自己送回存檔點' : '卡住了？由最近的存檔點再來';
@@ -90,15 +90,15 @@ $('pauseCp').addEventListener('click', () => {
 });
 $('pauseTitle').addEventListener('click', () => {
   if (pauseTitleArm && performance.now() - pauseTitleArm < 3500) { location.href = location.pathname + location.search.replace(/[?&]room=[^&]*/, ''); return; }
-  pauseTitleArm = performance.now(); $('pauseTitle').classList.add('warn'); $('pauseTitleS').textContent = '再按一次確認返回主畫面';
+  pauseTitleArm = performance.now(); $('pauseTitle').classList.add('warn'); $('pauseTitleS').textContent = '再按一次返回主畫面';
   setTimeout(() => { if (pauseTitleArm && performance.now() - pauseTitleArm >= 3400) { $('pauseTitle').classList.remove('warn'); $('pauseTitleS').textContent = '進度會由章節開頭重新開始'; pauseTitleArm = 0; } }, 3600);
 });
 // controls + what each character in the party can do
 function openHelp() {
-  const K = TOUCH ? [['移動', '左邊拖動搖桿'], ['視角', '右邊拖動'], ['跳／攀爬時跳開', '「跳」'], ['攀爬', '推搖桿撞向牆壁'], ['潛行', '「潛行」'], ['疊羅漢', '「疊」'], ['換角色', '「換人」或點頭像'], ['角色能力', '右下角的能力按鈕'], ['救隊友', '「復活」用 Prototype'], ['卡住了', '暫停選單「我卡住了」'], ...(NET.on ? [['叫隊友過嚟集合', '左邊「集合」']] : [])]
-    : [['移動', '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>'], ['視角', '滑鼠'], ['跑', '<kbd>Shift</kbd>'], ['潛行', '<kbd>C</kbd>'], ['跳／攀爬時彈上去（<kbd>S</kbd>＋<kbd>Space</kbd> 跳開）', '<kbd>Space</kbd>'], ['攀爬', '走向牆壁按住 <kbd>W</kbd>'],
-      ['開關、執起／放低細嘢', '<kbd>E</kbd>'], ['換角色', NET.on ? '多人模式不能換' : '<kbd>Tab</kbd> 或數字鍵'], ['角色能力', '左鍵／右鍵'], ['疊羅漢', '<kbd>F</kbd>（只疊最近的隊友）'], ['用 Prototype 救隊友', '<kbd>R</kbd>'],
-      ['捉住隊友：轉圈揈出去／拖走', '按住 <kbd>Z</kbd> 或右鍵'], ['表情（按住揀）', '<kbd>T</kbd>'], ...(NET.on ? [['叫隊友過嚟集合', '<kbd>G</kbd>'], ['講嘢（按住）／靜音', '<kbd>V</kbd> ／ <kbd>M</kbd>'], ['打字', '<kbd>Enter</kbd>']] : []),
+  const K = TOUCH ? [['移動', '左邊拖動搖桿'], ['視角', '右邊拖動'], ['跳／攀爬時跳開', '「跳」'], ['攀爬', '推搖桿撞向牆壁'], ['潛行', '「潛行」'], ['疊羅漢', '「疊」'], ['換角色', '「換人」或點頭像'], ['角色能力', '右下角的能力按鈕'], ['救隊友', '「復活」用 Prototype'], ['卡住了', '暫停選單「我卡住了」'], ...(NET.on ? [['呼叫隊友集合', '左邊「集合」']] : [])]
+    : [['移動', '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>'], ['視角', '滑鼠'], ['跑', '<kbd>Shift</kbd>'], ['潛行', '<kbd>C</kbd>'], ['跳／攀爬時向上彈（<kbd>S</kbd>＋<kbd>Space</kbd> 離開）', '<kbd>Space</kbd>'], ['攀爬', '走向牆壁按住 <kbd>W</kbd>'],
+      ['開關、拿起／放下物件', '<kbd>E</kbd>'], ['換角色', NET.on ? '多人模式不能換' : '<kbd>Tab</kbd> 或數字鍵'], ['角色能力', '左鍵／右鍵'], ['疊羅漢', '<kbd>F</kbd>（只疊最近的隊友）'], ['用 Prototype 救隊友', '<kbd>R</kbd>'],
+      ['抓住隊友：轉圈甩出去／拖走', '按住 <kbd>Z</kbd> 或右鍵'], ['表情（按住選擇）', '<kbd>T</kbd>'], ...(NET.on ? [['呼叫隊友集合', '<kbd>G</kbd>'], ['說話（按住）／靜音', '<kbd>V</kbd> ／ <kbd>M</kbd>'], ['打字', '<kbd>Enter</kbd>']] : []),
       ['隱藏介面', '<kbd>H</kbd>'], ['暫停選單', '<kbd>Esc</kbd>'], ['卡住了', '長按 <kbd>K</kbd>']];
   // online: no switching characters; Tab / ← → watch a teammate while you're a toy
   const KK = NET.on ? [...K.filter(r => r[0] !== '換角色'), ['變成玩具時看隊友', TOUCH ? '「‹ ›」' : '<kbd>Tab</kbd> 或 <kbd>←</kbd><kbd>→</kbd>']] : K;
@@ -110,18 +110,18 @@ function openHelp() {
 
 // ---------- chapter list (title screen) ----------
 const CHAPS = [
-  { n: '第一章', t: '屋企', d: '縮小實驗失控。由地庫爬出去，穿過牆內、廚房、客廳、閣樓同屋頂，再落車房。避開太太、女兒、貓、無人機同 Origin Dynamics 的人。', go: () => startGame(0),
-    starts: [{ t: '地庫', go: () => startGame(0) }, { t: '牆內與廚房', go: () => startGame(1) }, { t: '客廳', key: 'ch1', go: () => startChapter2() }, { t: '閣樓與屋頂', key: 'ch2', go: () => startRoof() }, { t: '車房', key: 'ch2', go: () => startChapter('garage') }] },
+  { n: '第一章', t: '家', d: '縮小實驗失控。從地庫爬出去，穿過整間屋，最後到車庫。別被家人、貓和 Origin Dynamics 看見。', go: () => startGame(0),
+    starts: [{ t: '地庫', go: () => startGame(0) }, { t: '牆內與廚房', go: () => startGame(1) }, { t: '客廳', key: 'ch1', go: () => startChapter2() }, { t: '閣樓與屋頂', key: 'ch2', go: () => startRoof() }, { t: '車庫', key: 'ch2', go: () => startChapter('garage') }] },
   { n: '第二章', t: '後園與鄰居家', d: '穿過圍欄、避開陳伯的狗，到陽光房找控制晶片。', key: 'ch3', lock: '完成第一章解鎖', go: () => startChapter('yard') },
-  { n: '第三章', t: '馬路', d: '從陳伯的前閘鑽出去，按過路燈，避開車輪，走到對面的公園。', key: 'ch4', lock: '完成第二章解鎖', go: () => startChapter('road') },
-  { n: '第四章', t: '公園', d: '陽光下的楓林公園。避開狗、跑步的人和滑板少年，在滑梯塔頂用陽光替晶片充電。', key: 'ch5', lock: '完成第三章解鎖', go: () => startChapter('park') },
-  { n: '第五章', t: '學校', d: '楓林小學。趁小息溜進課室，在女兒的儲物格找出備份密碼。', key: 'ch6', lock: '完成第四章解鎖', go: () => startChapter('school') },
+  { n: '第三章', t: '馬路', d: '鑽出前閘，按過路燈，避開車輪，到對面的公園。', key: 'ch4', lock: '完成第二章解鎖', go: () => startChapter('road') },
+  { n: '第四章', t: '公園', d: '避開狗、跑步的人和滑板少年，到滑梯塔頂讓晶片曬太陽充電。', key: 'ch5', lock: '完成第三章解鎖', go: () => startChapter('park') },
+  { n: '第五章', t: '學校', d: '趁小息溜進課室，在女兒的儲物格找出備份密碼。', key: 'ch6', lock: '完成第四章解鎖', go: () => startChapter('school') },
   { n: '第六章', t: 'Origin Dynamics', d: '製作中', future: true }
 ];
 function startChapter(name, opt) { $('start').hidden = true; $('chaps').hidden = true; playT = 0; fails = 0; requestLock(); return loadLevel(name, opt); }
 // chapter two starts in the kitchen, with the core already back at the mouse hole
 function startChapter2() {
-  return startChapter('kitchen', { chapter: '第一章', title: '屋企', after() {
+  return startChapter('kitchen', { chapter: '第一章', title: '家', after() {
     KS.coreGot = true; KS.carried = false; KS.coreDrop = null; KS.home = true; KS.ch2 = true; KS.core.position.set(-306, 1.6, -100);
     QUESTS = SP_Q2; setQuest(0); setTimeout(() => roomBanner('客廳'), 900);
   } });
@@ -134,7 +134,7 @@ function openChapters() {
     b.innerHTML = `<small>${c.n}${open && !real ? '<i>測試</i>' : ''}</small><b>${c.t}</b><em>${open ? c.d : c.future ? '製作中' : c.lock}</em>`;
     if (open) b.addEventListener('click', () => { $('chaps').hidden = true; audioInit(); c.go(); });
     // a long chapter can be started part-way through: the rooms you've reached
-    if (open && c.starts) { const row = document.createElement('span'); row.className = 'chst'; row.innerHTML = `<i>由呢度開始</i>`;
+    if (open && c.starts) { const row = document.createElement('span'); row.className = 'chst'; row.innerHTML = `<i>從這裡開始</i>`;
       for (const st of c.starts) { const ok = !st.key || UNL[st.key] || TEST.on, x = document.createElement('span'); x.className = 'chs' + (ok ? '' : ' lock'); x.textContent = st.t; x.setAttribute('role', 'button');
         if (ok) x.addEventListener('click', e => { e.stopPropagation(); $('chaps').hidden = true; audioInit(); st.go(); }); row.appendChild(x); }
       b.appendChild(row); }

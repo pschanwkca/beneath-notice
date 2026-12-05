@@ -49,13 +49,13 @@ function toyWho(who) {
   if (w === 'kid' && !park) return ['女兒', '媽媽！那裡有隻玩具！', '#e8a0c0'];
   if (w === 'agent' || w === 'cam') return ['Origin Dynamics 職員', '……一隻玩具？剛才明明在動。', '#9fb3c8'];
   if (w === 'dog' && !park) return ['鄰居的狗', '汪！（叼着玩具搖尾巴）', '#d8a45a'];
-  if (w === 'drone') return ['Origin Dynamics 無人機', '（嗶——）目標……係一隻玩具？', '#9fb3c8'];
+  if (w === 'drone') return ['Origin Dynamics 無人機', '（嗶——）目標……是一隻玩具？', '#9fb3c8'];
   if (w === 'old') return ['陳伯', '咦，誰把玩具留在這裡？', '#c8b8a0'];
-  if (w === 'pest') return [PEST_NAME, '咦……邊個細路將玩具周圍擺？', PEST_COL];
+  if (w === 'pest') return [PEST_NAME, '咦……哪個孩子把玩具亂放？', PEST_COL];
   if (w === 'walker' || w === 'wdog') return ['行人', '……誰把玩具丟在行人路上？', '#9ec4e8'];
-  if (w.startsWith('skid')) { const k = SC.kids[+w.slice(4)]; return [k ? k.name : '同學', rnd() < .5 ? '嘩！隻老鼠公仔識郁㗎！' : '老師！有隻玩具老鼠！', k ? k.col : '#f0c070']; }
-  if (w === 'tch') return ['陳老師', '……邊個帶咗公仔返學校？交畀我先。', '#b8d0b0'];
-  if (w === 'grd') return ['保安伯伯', '咦？乜嘢嚟㗎……一隻玩具老鼠？', '#a8b4c8'];
+  if (w.startsWith('skid')) { const k = SC.kids[+w.slice(4)]; return [k ? k.name : '同學', rnd() < .5 ? '嘩！這老鼠公仔會動！' : '老師！有隻玩具老鼠！', k ? k.col : '#f0c070']; }
+  if (w === 'tch') return ['陳老師', '……誰帶了公仔上學？先交給我。', '#b8d0b0'];
+  if (w === 'grd') return ['保安伯伯', '咦？這是甚麼……玩具老鼠？', '#a8b4c8'];
   if (w === 'her') return ['女兒', '……老鼠公仔？', '#e8a0c0'];
   if (w.startsWith('kid')) return ['公園的小朋友', '哇！有隻玩具老鼠！我撿到的！', '#f0c070'];
   if (w.startsWith('dog')) return ['公園的狗', '汪汪！（叼着玩具跑回主人身邊）', '#d8a45a'];
@@ -63,24 +63,24 @@ function toyWho(who) {
   if (w === 'jog') return ['跑步的人', '……（停下來，撿起玩具放到長椅上）', '#a8c8e0'];
   if (w === 'sk') return ['滑板少年', '哈，誰的玩具？差點輾到。', '#e0a8c0'];
   if (w === 'phone') return ['講電話的人', '等等……地上有隻玩具。', '#c0b0d8'];
-  if (w === 'fridge') return ['雪櫃入面', '……好凍……身體凍到硬晒，變咗一件玩具', '#bfe3ff'];
-  if (w === 'toaster') return ['多士爐', '叮！……（彈咗隻玩具出嚟）', '#f2c94c'];
-  if (w === 'fan') return ['風扇', '呼——（吹咗隻玩具落地）', '#bfe3ff'];
+  if (w === 'fridge') return ['雪櫃裡', '……好冷……全身凍僵，變成了玩具', '#bfe3ff'];
+  if (w === 'toaster') return ['多士爐', '叮！……（彈出一隻玩具）', '#f2c94c'];
+  if (w === 'fan') return ['風扇', '呼——（把玩具吹到地上）', '#bfe3ff'];
   if (w === 'trap') return ['老鼠夾', '啪！', '#d8b07a'];
-  if (w === 'vac') return ['掃地機械人', '嗶嗶……（吐咗隻玩具出嚟）', '#a8b4c8'];
+  if (w === 'vac') return ['掃地機械人', '嗶嗶……（吐出一隻玩具）', '#a8b4c8'];
   if (w === 'pop') return ['跳跳糖', '噼噼啪啪……', '#e8a0c0'];
   if (w === 'chili') return ['辣椒糖', '好辣好辣好辣——！', '#ff8a5a'];
   if (w === 'burp') return ['汽水糖', '呃————！', '#9ec4e8'];
-  if (w === 'wash') return ['洗衣機', '嘀、嘀、嘀——（洗好喇）', '#9ec4e8'];
+  if (w === 'wash') return ['洗衣機', '嘀、嘀、嘀——（洗好了）', '#9ec4e8'];
   if (w === 'shake') return ['洗衣機', '轟隆轟隆轟隆……', '#c8ccd0'];
   if (w === 'slinky') return ['彩虹圈', '噠……噠……噠……', '#e8a0c0'];
   if (w === 'train') return ['玩具火車', '嗚嗚——！', '#e8463c'];
-  if (w === 'soap') return ['番梘', '吱————', '#f2c8d8'];
+  if (w === 'soap') return ['肥皂', '吱————', '#f2c8d8'];
   if (w === 'spray') return ['灑水器', '嗤嗤嗤嗤——', '#9ec4e8'];
   if (w === 'zap') return ['捕蚊燈', '滋滋滋——啪！', '#8a9cff'];
   if (w === 'drain') return ['坑渠', '咕嚕咕嚕……', '#8a9098'];
   if (w === 'ball') return ['網球', '嘭！', '#d8e840'];
-  if (w === 'swing') return ['小朋友', '飛高啲！再高啲！', '#f2c8a0'];
+  if (w === 'swing') return ['小朋友', '飛高點！再高點！', '#f2c8a0'];
   if (w === 'football') return ['小朋友', '入波——！', '#f2c8a0'];
   if (w === 'plane') return ['紙飛機', '咻——', '#f2f0ea'];
   return ['太太', '咦？……哪來的玩具？', '#f4bb72'];
@@ -112,7 +112,7 @@ function toyRevive(C, proto, by = leader, how = '') {
   if (!how || C === by) sayW(C.S.name, proto ? '……我回來了？身體好重。' : '謝了！差點就被收起來……', C.S.col, 2.4);
 }
 function useProto() {
-  if (NET.on) { if (STATE !== 'play') return; if (leader.frozen) { toast('你變成了玩具——要等隊友帶 Prototype 嚟到你身邊（或者玩具箱）救你', 3.2); return; } if (NET.host) hostProto(leader.id, null); else nsend({ t: 'proto', id: leader.id }, NET.hostId); return; }
+  if (NET.on) { if (STATE !== 'play') return; if (leader.frozen) { toast('你變成了玩具——等隊友帶 Prototype 來救你', 3.2); return; } if (NET.host) hostProto(leader.id, null); else nsend({ t: 'proto', id: leader.id }, NET.hostId); return; }
   if (STATE !== 'play') return; const x = protoTry(leader); if (x) toast(x, 3.2);
 }
 // ---------- Prototype: only where the toys are ----------
@@ -135,20 +135,20 @@ function protoGroup(by) {
 function protoNearest(by) { let best = null, bd = 1e9; for (const C of party) { if (!C.frozen || C === by || C.toyAt === 'hand') continue; const d = C.pos.distanceTo(by.pos); if (d < bd) { bd = d; best = C; } } return best; }
 function protoTry(by) {
   const fz = party.filter(C => C.frozen && C !== by);
-  if (!fz.length) return PROTO ? '隊友都好好的，Prototype 留着之後用' : '沒有 Prototype';
+  if (!fz.length) return PROTO ? '隊友都沒事，Prototype 留着之後用' : '沒有 Prototype';
   const g = protoGroup(by);
-  if (!PROTO) return g.length && g.every(C => C.toyAt === 'floor') ? '沒有 Prototype——站在他旁邊一會就能把他搖醒' : '沒有 Prototype——要先找到 Prototype 藥水才救得回';
+  if (!PROTO) return g.length && g.every(C => C.toyAt === 'floor') ? '沒有 Prototype——站在他旁邊一會就能搖醒他' : '沒有 Prototype——先去找 Prototype 藥水';
   if (!g.length) {
     const n = protoNearest(by); if (!n) return `${fz[0].S.name}正被拿走——等放下了再救`;
     const m = (Math.hypot(n.pos.x - by.pos.x, n.pos.z - by.pos.z) / 100).toFixed(1);
-    return n.toyAt === 'box' ? `Prototype 要喺${n.toyPlace || '玩具箱'}先用得——帶住佢行過去（仲有 ${m} m）` : `Prototype 要喺${n.S.name}身邊先用得（仲有 ${m} m）`;
+    return n.toyAt === 'box' ? `Prototype 要在${n.toyPlace || '玩具箱'}才能用——帶過去（還有 ${m} m）` : `Prototype 要在${n.S.name}身邊才能用（還有 ${m} m）`;
   }
   PROTO--; protoAll(by, g); return '';
 }
 function protoAll(by, fz = protoGroup(by)) {
   if (!fz.length) return 0; const place = fz[0].toyAt === 'box' ? fz[0].toyPlace : null;
   for (const C of fz) toyRevive(C, true, by, 'all');
-  toastW(fz.length > 1 ? (place ? `喺${place}救返晒 ${fz.length} 個隊友！（各自體力上限 -20%）` : `用 Prototype 救返晒 ${fz.length} 個隊友！（各自體力上限 -20%）`) : `用 Prototype 救回了${fz[0].S.name}！體力上限變成 ${fz[0].stamMax}%`, 3.4);
+  toastW(fz.length > 1 ? (place ? `在${place}救回全部 ${fz.length} 個隊友！（各自體力上限 -20%）` : `用 Prototype 救回全部 ${fz.length} 個隊友！（各自體力上限 -20%）`) : `用 Prototype 救回了${fz[0].S.name}！體力上限變成 ${fz[0].stamMax}%`, 3.4);
   sayW(fz[0].S.name, '……我回來了？身體好重。', fz[0].S.col, 2.4);
   return fz.length;
 }
@@ -223,7 +223,7 @@ function updToys(dt) {
   for (const v of VIALS) {
     if (v.got) continue; v.g.rotation.y += dt * 1.6; v.g.position.y = v.y + 1.6 + Math.sin(T * 2.2 + v.x) * .35; v.halo.position.set(v.x, v.g.position.y, v.z); v.halo.lookAt(camera.position);
     if (STATE === 'play' && !L.frozen && mine(L) && Math.hypot(L.pos.x - v.x, L.pos.y + 1 - v.y - 1.6, L.pos.z - v.z) < 3.6) {
-      if (v.cold && PROTO >= PROTO_COLD) { if (!v.full || T - v.full > 6) { v.full = T; toast(`身上已經有 ${PROTO} 支 Prototype——離開雪櫃太耐會暖壞，用完先返嚟攞`, 3.4); } }
+      if (v.cold && PROTO >= PROTO_COLD) { if (!v.full || T - v.full > 6) { v.full = T; toast(`已有 ${PROTO} 支 Prototype——離開雪櫃太久會失效，用完再來拿`, 3.4); } }
       else netGet('vial', VIALS.indexOf(v)); }
   }
   // crumbs restore the stamina cap

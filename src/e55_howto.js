@@ -9,23 +9,23 @@ const HOW_UP = '<svg viewBox="0 0 24 24"><path d="M6 11l6-6 6 6"/><path d="M6 18
 function howtoPanels() {
   const net = NET.on;
   return [
-    { img: 'sneak', n: '唔好俾大人見到', d: '你哋得 4 厘米高。大人望到你，眼睛會轉紅；趁佢背住你先郁，或者匿喺嘢後面。',
+    { img: 'sneak', n: '別被大人看見', d: '你們只有 4 厘米高。被大人看到時眼睛會變紅；趁他們背對你時移動，或躲在東西後面。',
       k: TOUCH ? [['', '潛行']] : [['C', '潛行'], ['Shift', '跑']], fx: `<i class="hfx heye">${HOW_EYE}</i>` },
-    { img: 'climb', n: '爬、跳、執', d: '行埋櫃門或者牆邊就會爬上去，爬緊再跳可以彈高啲。細嘢可以執起帶走。',
-      k: TOUCH ? [['', '跳'], ['', '用']] : [['Space', '跳'], ['E', '執']], fx: `<i class="hfx up">${HOW_UP}</i>` },
-    { img: 'gun', n: '每隻角色有絕招', d: net ? '每人一隻角色：爸爸放大縮細、老友推重嘢、阿蛙熄電器。任務卡會話你知要搵邊個幫手。' : '爸爸放大縮細、老友推重嘢、阿蛙熄電器。發光嘅嘢就係用得着能力。',
-      k: TOUCH ? (net ? [['', '能力掣']] : [['', '放大'], ['', '換人']]) : (net ? [['左／右鍵', '你嘅能力']] : [['左／右鍵', '能力'], ['Tab', '換人']]), fx: '<svg class="hbeam" viewBox="0 0 100 75" preserveAspectRatio="none"><line x1="69.5" y1="44" x2="30" y2="47"/><line class="c" x1="69.5" y1="44" x2="30" y2="47"/></svg><i class="hfx mark">尺</i>' },
-    { img: 'toy', n: '變咗玩具？救返佢', d: '俾大人捉到就會變玩具。帶 Prototype 去佢身邊，或者大人收埋佢嘅玩具箱，就救得返。',
+    { img: 'climb', n: '爬、跳、拿', d: '走向櫃門或牆就會攀爬，攀爬時跳可以彈更高。小東西可以拿起帶走。',
+      k: TOUCH ? [['', '跳'], ['', '用']] : [['Space', '跳'], ['E', '拿']], fx: `<i class="hfx up">${HOW_UP}</i>` },
+    { img: 'gun', n: '每隻角色有絕招', d: net ? '每人一個角色：爸爸放大縮小、老友推重物、阿蛙關電器。任務卡會告訴你需要誰幫忙。' : '爸爸放大縮小、老友推重物、阿蛙關電器。發光的東西就能用能力。',
+      k: TOUCH ? (net ? [['', '能力掣']] : [['', '放大'], ['', '換人']]) : (net ? [['左／右鍵', '你的能力']] : [['左／右鍵', '能力'], ['Tab', '換人']]), fx: '<svg class="hbeam" viewBox="0 0 100 75" preserveAspectRatio="none"><line x1="69.5" y1="44" x2="30" y2="47"/><line class="c" x1="69.5" y1="44" x2="30" y2="47"/></svg><i class="hfx mark">尺</i>' },
+    { img: 'toy', n: '變成玩具？救回他', d: '被大人發現就會變成玩具。帶 Prototype 到他身邊或收起他的玩具箱，就能救回。',
       k: TOUCH ? [['', '復活']] : [['R', '救人']], fx: `<i class="hfx vial">${HOW_VIAL}</i>` }];
 }
 function howtoKeys(k) { return k.map(([key, l]) => key ? `<span class="hk"><kbd>${key}</kbd>${l}</span>` : `<span class="hk"><i class="tbk">${l}</i></span>`).join(''); }
 function howtoShow(cb) {
   let el = $('howto'); if (!el) { el = document.createElement('div'); el.id = 'howto'; document.body.appendChild(el); el.addEventListener('click', e => { if (e.target.closest('.hgo') || e.target === el) howtoOff(); }); }
   const net = NET.on, P = howtoPanels();
-  el.innerHTML = `<div class="hc"><div class="hh"><div><small class="k">點樣玩</small><h2>細到冇人留意</h2></div><p>${net ? '一齊搵齊零件，變返大個。' : '帶住大家，搵方法變返大個。'}</p></div>
+  el.innerHTML = `<div class="hc"><div class="hh"><div><small class="k">玩法</small><h2>小得沒人留意</h2></div><p>${net ? '一起找齊零件，變回原狀。' : '帶領大家，找方法變回原狀。'}</p></div>
     <div class="hp">${P.map((p, i) => `<section style="--d:${(.12 + i * .09).toFixed(2)}s"><figure class="hi hi-${p.img}" style="background-image:url(${HOWTO_IMG[p.img] || ''})">${p.fx}<b class="hn">${i + 1}</b></figure>
       <h3>${p.n}</h3><p>${p.d}</p><div class="hks">${howtoKeys(p.k)}</div></section>`).join('')}</div>
-    <div class="hf"><span class="hx">${net ? (TOUCH ? '多人：按住「捉人」捉住隊友，搖桿轉圈，放手揈佢出去' : '多人：按住 <kbd>Z</kbd>（或右鍵）捉住隊友，方向鍵轉圈，放手揈出去 · <kbd>G</kbd> 叫隊友集合') : (TOUCH ? '暫停選單入面隨時睇返' : '<kbd>Esc</kbd> 暫停 · 暫停選單入面隨時睇返')}</span>
+    <div class="hf"><span class="hx">${net ? (TOUCH ? '多人：按住「捉人」抓住隊友，搖桿轉圈，放手甩出去' : '多人：按住 <kbd>Z</kbd>（或右鍵）抓住隊友，方向鍵轉圈，放手甩出去 · <kbd>G</kbd> 呼叫集合') : (TOUCH ? '可隨時在暫停選單查看' : '<kbd>Esc</kbd> 暫停 · 可隨時在暫停選單查看')}</span>
       <button class="hgo">${TOUCH ? '明白，開始' : '明白，開始'}${TOUCH ? '' : ' <kbd>Space</kbd>'}</button></div></div>`;
   HOWTO.on = true; HOWTO.cb = cb || null; HOWTO.t = performance.now();
   if (!net && STATE === 'play') { PAUSED = true; document.body.classList.add('howto-paused'); if (document.pointerLockElement) document.exitPointerLock(); }

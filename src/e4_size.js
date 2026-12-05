@@ -76,7 +76,7 @@ function sizeNotice(r, grow) {
   const p = V3(r.cx, r.y0 + r.sy * r.target * .5, r.cz);
   const sees = (head, fov, range) => { const e = V3(); head.getWorldPosition(e); const q = new THREE.Quaternion(); head.getWorldQuaternion(q); const f = V3(0, 0, 1).applyQuaternion(q); const d = V3().subVectors(p, e); const dist = d.length(); d.divideScalar(dist); return dist < range && d.dot(f) > fov && !rayBlocked(e, d, dist - Math.max(r.sx, r.sz) * r.target * .6, false); };
   const big = r.target >= 2;
-  if (KID.root && sees(KID.head, .3, 380)) { KID.mode = 'noise'; KID.t = 3; KID.look.copy(p); if (!KS.said['kidsz' + r.name]) { KS.said['kidsz' + r.name] = 1; sayW('女兒', r.name === '毛公仔' ? (big ? '媽媽！熊仔變得好大！' : '熊仔……縮小了？') : `那個${r.name}自己${grow ? '變大' : '變小'}了！`, '#e8a0c0', 2.8); } }
+  if (KID.root && sees(KID.head, .3, 380)) { KID.mode = 'noise'; KID.t = 3; KID.look.copy(p); if (!KS.said['kidsz' + r.name]) { KS.said['kidsz' + r.name] = 1; sayW('女兒', r.name === '毛公仔' ? (big ? '媽媽！小熊變得好大！' : '小熊……縮小了？') : `那個${r.name}自己${grow ? '變大' : '變小'}了！`, '#e8a0c0', 2.8); } }
   if (sees(mom.head, .35, 440) && !TOY.fetch && KM.mode !== 'fopen') {
     KM.inv = toyApproach(p); KM.invP = p.clone(); KM.mode = 'inv';
     sayW('太太', grow ? `咦？那個${r.name}……是不是變大了？` : `……奇怪，那個${r.name}剛才不是這麼小的吧？`, '#f4bb72', 2.8);

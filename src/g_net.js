@@ -67,16 +67,16 @@ function mpConnect(code, host) {
   $('mpHome').hidden = true; $('mpRoom').hidden = false; $('mp').classList.add('inroom'); $('mpRoomCode').textContent = code; $('mpStart').hidden = !host; $('mpErr').textContent = '';
   NET.names = {}; const sv = host ? mpSaveLoad() : null; NET.save = sv; NET.useSave = !!sv; $('mpSave').hidden = !sv; if (sv) { $('mpSaveTxt').textContent = mpSaveWhere(sv); mpSaveSel(); } $('mpMode').hidden = !host; mpModeSel();
   try { history.replaceState(null, '', mpLink()); } catch (e) { }
-  mpStatus(host ? '房間已開好。把房號或連結傳給朋友，然後各自揀角色。' : '正在尋找房間……');
+  mpStatus(host ? '房間已建立。把房號或連結傳給朋友，然後各自選角色。' : '正在尋找房間……');
   nlog((host ? '開房 ' : '加入房間 ') + code + (LOCALNET ? '（本機測試）' : ''));
   let T; try { T = NET.tx = LOCALNET ? localTransport(code) : trysteroTransport(code); } catch (e) { mpStatus('連線失敗：' + e.message); return; }
   T.onSelf = id => { NET.me = id; nlog('我的連線 id ' + String(id).slice(0, 4)); if (host) { NET.hostId = id; NET.order = [id]; NET.names[id] = myName(); } mpRender(); vcSelf(); };
   T.onJoin = id => { nlog('連上：' + nlId(id) + (id === NET.hostId ? '（房主）' : '')); if (id === NET.hostId && NET.hostGone) { NET.hostGone = 0; NET.heard = performance.now(); if (NET.started) { nsend({ t: 'hi', tok: NET.tok, n: myName() }, id); toast('重新連上房主了', 2.4); } } if (!NET.peers.includes(id)) NET.peers.push(id); vcJoined(id); if (NET.host) { if (!NET.order.includes(id)) NET.order.push(id); mpBroadcastLobby(); } else nsend({ t: 'hi', tok: NET.tok, n: myName() }, id); mpRender(); };
   T.onLeave = id => mpPeerLeft(id);
   T.onMsg = (d, from) => { NLOG.peer[from] = performance.now(); if (from === NET.hostId) NET.heard = performance.now(); try { netMsg(d, from); } catch (e) { console.warn('net msg', d && d.t, e); } };
-  T.onErr = e => { nlog('連線錯誤：' + (e && (e.code || e.error || e.message) || e)); if (e && e.code === 'room-full') mpStatus('房間暫時滿了。如果你剛斷線，等半分鐘再試。'); else if (e && e.code === 'peer-connect-failed') $('mpErr').textContent = '有隊友連唔上（網絡限制）。可以試下用另一個網絡。'; };
+  T.onErr = e => { nlog('連線錯誤：' + (e && (e.code || e.error || e.message) || e)); if (e && e.code === 'room-full') mpStatus('房間暫時滿了。如果你剛斷線，等半分鐘再試。'); else if (e && e.code === 'peer-connect-failed') $('mpErr').textContent = '有隊友無法連線（網絡限制）。可試試其他網絡。'; };
   vcMicStart(); vcUI();
-  if (!host) { clearTimeout(NET.joinTimer); NET.joinTimer = setTimeout(() => { if (!NET.hostId) mpStatus('找不到這個房間。確認房號，或者等房主開好房間再試。'); }, 15000); }
+  if (!host) { clearTimeout(NET.joinTimer); NET.joinTimer = setTimeout(() => { if (!NET.hostId) mpStatus('找不到這個房間。請確認房號，或等房主開房後再試。'); }, 15000); }
   mpRender();
 }
 function mpBroadcastLobby(to) { nsend({ t: 'lobby', host: NET.me, slots: NET.slots, started: NET.started, order: NET.order, names: NET.names }, to); }
@@ -94,7 +94,7 @@ function hostPick(peer, id) {
 function mpRender() {
   const box = $('mpSlots'); if (!box) return;
   box.innerHTML = IDS.map(id => {
-    const p = NET.slots[id]; const S = SP[id]; const nm = nameOf(p); const who = p ? (p === NET.me ? (nm || '你') : nm || (p === NET.hostId ? '房主' : '玩家 ' + (NET.order.indexOf(p) + 1))) : CORE.includes(id) ? '電腦' : '可以揀';
+    const p = NET.slots[id]; const S = SP[id]; const nm = nameOf(p); const who = p ? (p === NET.me ? (nm || '你') : nm || (p === NET.hostId ? '房主' : '玩家 ' + (NET.order.indexOf(p) + 1))) : CORE.includes(id) ? '電腦' : '可選';
     // not unlocked on this device yet: a silhouette and how to get it
     if (!p && !canPickMP(id)) { const r = ROSTER.find(q => q.id === id); return `<button class="mps lock" disabled title="${r.how}"><span class="ph">${PORTRAITS[id] ? `<img class="sil" alt="" src="${PORTRAITS[id]}">` : SIL_SVG}<i>?</i></span><b>？？？</b><small>${r.how}</small><em>未解鎖</em></button>`; }
     return `<button class="mps${p === NET.me ? ' me' : p ? ' taken' : ''}" data-id="${id}" ${p && p !== NET.me ? 'disabled' : ''}><span class="ph">${PORTRAITS[id] ? `<img alt="" src="${PORTRAITS[id]}">` : ''}</span><b>${S.name}</b><small>${S.abil}</small><em>${who}</em></button>`;
@@ -102,9 +102,9 @@ function mpRender() {
   box.querySelectorAll('.mps').forEach(b => { b.addEventListener('click', () => mpPick(b.dataset.id)); b.addEventListener('pointerenter', () => { LOBBY.hover = b.dataset.id; mpInfoRender(); }); b.addEventListener('pointerleave', () => { LOBBY.hover = null; mpInfoRender(); }); });
   mpInfoRender();
   const n = (NET.me ? 1 : 0) + NET.peers.length; $('mpCount').textContent = $('mpCount2').textContent = `${n} / ${MP_MAX} 人在房間`;
-  if (NET.host) { const everyone = [NET.me, ...NET.peers]; const ok = everyone.every(p => IDS.some(k => NET.slots[k] === p)); $('mpStart').disabled = !ok; $('mpStart').textContent = ok ? '開始' : '等大家揀好角色'; }
-  else if (NET.hostId && NET.remoteStarted && !NET.on) mpStatus(IDS.some(k => !NET.slots[k]) ? '遊戲進行中：揀一隻「電腦控制」的角色加入。之前斷了線的話，會自動拿回原本的角色。' : '房間已滿：最多 10 人一齊玩。');
-  else if (NET.hostId && !NET.started) mpStatus(IDS.some(k => NET.slots[k] === NET.me) ? '已揀好，等房主開始。' : '揀一隻角色。');
+  if (NET.host) { const everyone = [NET.me, ...NET.peers]; const ok = everyone.every(p => IDS.some(k => NET.slots[k] === p)); $('mpStart').disabled = !ok; $('mpStart').textContent = ok ? '開始' : '等待大家選角色'; }
+  else if (NET.hostId && NET.remoteStarted && !NET.on) mpStatus(IDS.some(k => !NET.slots[k]) ? '遊戲進行中：選一個「電腦控制」的角色加入。斷線重連會自動取回原角色。' : '房間已滿：最多 10 人一齊玩。');
+  else if (NET.hostId && !NET.started) mpStatus(IDS.some(k => NET.slots[k] === NET.me) ? '已選好，等房主開始。' : '選一個角色。');
 }
 function mpPeerLeft(id) {
   nlog('斷線：' + nlId(id) + '（' + nlChar(id) + '）' + (id === NET.hostId ? '（房主）' : '')); vcClose(id);
@@ -113,12 +113,12 @@ function mpPeerLeft(id) {
   if (id === NET.hostId && !NET.host) { NET.hostGone = performance.now(); return; }
   for (const k of IDS) {
     const C = chars[k]; if (C.owner === id) C.owner = C.baseOwner;
-    if (NET.slots[k] === id) { if (NET.host) NET.reserved[k] = NET.tokOf[id]; NET.slots[k] = null; C.baseOwner = NET.hostId; C.owner = NET.hostId; C.queue = []; if (C.disp) C.disp.copy(C.pos); toast(`${C.S.name}的玩家斷線了，暫時由電腦控制。用同一個房號重新加入就能拿回這隻角色`, 4.2); }
+    if (NET.slots[k] === id) { if (NET.host) NET.reserved[k] = NET.tokOf[id]; NET.slots[k] = null; C.baseOwner = NET.hostId; C.owner = NET.hostId; C.queue = []; if (C.disp) C.disp.copy(C.pos); toast(`${C.S.name}的玩家斷線了，暫由電腦控制。用同一房號重新加入即可取回`, 4.2); }
   }
   refreshPartyHUD(); updChip();
 }
 function mpHostLost() {
-  nlog('等唔到房主，呢局完咗');
+  nlog('聯絡不到房主，本局結束');
   STATE = 'title'; if (document.pointerLockElement) document.exitPointerLock();
   $('hud').classList.add('off'); $('touch').hidden = true; $('mp').hidden = false; $('mpHome').hidden = true; $('mpRoom').hidden = false; $('mpStart').hidden = true;
   mpStatus('房主離開了，這局結束。'); $('mpLeave').textContent = '返回主畫面';
@@ -129,7 +129,7 @@ function updChip() { const el = $('mpChip'); if (!NET.on) { el.hidden = true; re
 // ---------- starting ----------
 function mpStartGame() { if (!NET.host || $('mpStart').disabled) return; nlog('開始遊戲（' + (1 + NET.peers.length) + ' 人' + (NET.useSave ? '，繼續上次進度' : '') + '）'); NET.started = true; NET.resume = NET.useSave ? NET.save : null; nsend({ t: 'start', slots: NET.slots, order: NET.order, names: NET.names, res: NET.resume, imp: NET.impOn ? 1 : 0 }); netBegin(); }
 // the host picks: 內鬼局 (impostors dealt in secret from 4 players) or 純合作 (just the crew) — e51_imp
-function mpModeSel() { $('mpModeSel').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.m === 'imp') === NET.impOn)); $('mpModeTxt').textContent = NET.impOn ? '4 人以上會秘密抽內鬼' : '冇內鬼，一齊打爆機'; }
+function mpModeSel() { $('mpModeSel').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.m === 'imp') === NET.impOn)); $('mpModeTxt').textContent = NET.impOn ? '4 人以上會秘密抽內鬼' : '沒有內鬼，一起通關'; }
 $('mpModeSel').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { NET.impOn = b.dataset.m === 'imp'; mpModeSel(); }));
 function mpSaveSel() { $('mpSaveSel').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.s === 'cont') === NET.useSave)); }
 $('mpSaveSel').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { NET.useSave = b.dataset.s === 'cont'; mpSaveSel(); }));
@@ -161,7 +161,7 @@ function netAfterSpawn() {
 
 // ---------- joining a game that is already running ----------
 function hostRejoin(peer) {
-  const tok = NET.tokOf[peer]; if (!tok) return false; nlog('重新連返：' + nlId(peer));
+  const tok = NET.tokOf[peer]; if (!tok) return false; nlog('重新連線：' + nlId(peer));
   // the old connection may not have timed out yet: drop it first
   for (const k of IDS) { const p = NET.slots[k]; if (p && p !== peer && p !== NET.me && NET.tokOf[p] === tok) mpPeerLeft(p); }
   const k = IDS.find(k => !NET.slots[k] && NET.reserved[k] === tok); if (!k) return false;
@@ -169,7 +169,7 @@ function hostRejoin(peer) {
 }
 function hostAssignLate(peer, id, back) {
   const C = chars[id]; if (NET.slots[id] || IDS.some(k => NET.slots[k] === peer)) return;
-  nlog('中途加入：' + nlId(peer) + ' 揀咗 ' + C.S.name); NET.slots[id] = peer; delete NET.reserved[id]; C.baseOwner = peer; if (C.owner === NET.hostId && !C.frozen && !C.stk && !C.carried) C.owner = peer;
+  nlog('中途加入：' + nlId(peer) + ' 選了 ' + C.S.name); NET.slots[id] = peer; delete NET.reserved[id]; C.baseOwner = peer; if (C.owner === NET.hostId && !C.frozen && !C.stk && !C.carried) C.owner = peer;
   if (!NET.order.includes(peer)) NET.order.push(peer);
   const own = {}; for (const k of IDS) own[k] = chars[k].owner;
   nsend({ t: 'slot', id, peer, order: NET.order, own });
@@ -313,7 +313,7 @@ function netMsg(d, from) {
     case 'hi': if (NET.host) {
       // a full room: ten playing already, and this isn't one of them coming back
       const back = d.tok && (Object.values(NET.reserved || {}).includes(d.tok) || Object.entries(NET.tokOf).some(([p, t]) => p !== from && t === d.tok));
-      if (!back && 1 + NET.peers.length > MP_MAX) { nlog('房間滿咗，請咗 ' + nlId(from) + ' 走'); NET.order = NET.order.filter(p => p !== from); nsend({ t: 'full' }, from); break; }
+      if (!back && 1 + NET.peers.length > MP_MAX) { nlog('房間已滿，請了 ' + nlId(from) + ' 走'); NET.order = NET.order.filter(p => p !== from); nsend({ t: 'full' }, from); break; }
       if (d.tok) NET.tokOf[from] = d.tok; NET.names = NET.names || {}; NET.names[from] = cleanName(d.n); if (NET.started && hostRejoin(from)) break; mpBroadcastLobby(from); } break;
     case 'full': if (!NET.host && !NET.on) { NET.full = true; clearTimeout(NET.joinTimer); mpStatus('房間已滿：最多 10 人一齊玩。'); try { NET.tx && NET.tx.leave(); } catch (e) { } } break;
     case 'lobby': if (NET.host || NET.full) break; NET.hostId = d.host; NET.slots = d.slots; NET.order = d.order || []; NET.names = d.names || {}; clearTimeout(NET.joinTimer); NET.remoteStarted = !!d.started; mpRender(); syncParty(); break;
@@ -362,7 +362,7 @@ function netMsg(d, from) {
     case 'fling': { const C = chars[d.id]; if (!C) break; if (NET.host && d.by) impNote('sw', d.by, d.id); flingApplyAny(C, V3(...d.p), V3(...d.v), d.by); } break;   // (thrown by someone else: whoever owns them flies them — e52_swing)
     case 'grab': { const C = chars[d.id]; if (!C) break; if (NET.host) impNote(d.on ? 'grab' : 'ungrab', d.by, d.id); C.heldBy = d.on ? d.by : null; if (!d.on) { C.swTilt = 0; C.swTh = null; }
       if (mine(C) && (d.on || C.grabBy === d.by)) grabApply(C, d.on ? d.by : null);
-      if (!d.on && d.x && PRK.grab && PRK.grab.id === d.id && leader.id === d.by) { PRK.grab = null; leader.grabbing = false; leader.swingLock = false; leader.swTilt = 0; swPathShow(false); toast(`${prkWho(C)}掙甩咗`, 1.6); } } break;
+      if (!d.on && d.x && PRK.grab && PRK.grab.id === d.id && leader.id === d.by) { PRK.grab = null; leader.grabbing = false; leader.swingLock = false; leader.swTilt = 0; swPathShow(false); toast(`${prkWho(C)}掙脫了`, 1.6); } } break;
     case 'rev': netApplyRevive(d); break;
     case 'pull': { const C = chars[d.id]; if (C && mine(C) && !C.frozen) startPull(C, V3(...d.hang), V3(...d.to)); break; }
     case 'stam': { const C = chars[d.id]; if (C && mine(C)) { C.stamMax = d.max; C.stamina = Math.min(C.stamMax, C.stamina + (d.st || 0)); refreshPartyHUD(); } break; }
@@ -401,8 +401,8 @@ function hostGet(d) {
     for (let i = 0; i < 30; i++) emit(V3(b.x, b.y + 1.4, b.z), V3(R(-10, 10), R(4, 20), R(-10, 10)), new THREE.Color(.5, 2, 1.9), R(.15, .35), R(.4, 1), 30, 2);
   } else if (d.k === 'vial') {
     const v = VIALS[d.i]; if (!v || v.got || (v.cold && PROTO >= PROTO_COLD)) return; v.got = true; v.g.visible = false; v.halo.visible = false; PROTO++; SND.pick(); toyBurst(V3(v.x, v.y + 1.6, v.z));
-    if (v.cold) toastW(`${NET.on ? C.S.name : ''}由雪櫃攞咗一支 Prototype（共 ${PROTO} 支）。個位要閂住門凍 ${FSTOCK.vT} 秒先有新嘅`, 3.8);
-    else toastW(`${NET.on ? C.S.name : ''}拾到一支 Prototype！（共 ${PROTO} 支）隊友變成玩具時，按 ${TOUCH ? '「復活」' : 'R'} 就能救回來`, 3.6);
+    if (v.cold) toastW(`${NET.on ? C.S.name : ''}從雪櫃拿了一支 Prototype（共 ${PROTO} 支）。關門冷凍 ${FSTOCK.vT} 秒才有新的`, 3.8);
+    else toastW(`${NET.on ? C.S.name : ''}拾到一支 Prototype！（共 ${PROTO} 支）隊友變成玩具時按 ${TOUCH ? '「復活」' : 'R'} 救回`, 3.6);
   } else if (d.k === 'crumb') {
     const c = CRUMBS[d.i]; const cap = C.stamMax || 100; if (!c || c.got || cap >= 100) return;
     c.got = true; c.g.visible = false; c.halo.visible = false; const nm = Math.min(100, cap + c.v); stamGive(C, nm, 30); SND.pick();
@@ -417,7 +417,7 @@ function hostGet(d) {
     if (team) sayW(C.S.name, '放大曲奇真是天才！', C.S.col, 2.2);
   } else if (d.k === 'core') {
     if (KS.coreGot) return; KS.coreGot = true; KS.carried = true; KS.carrier = NET.on ? C.id : null; PROTO++; SND.pick(); setQuest(2);
-    toastW(`拿到核心了！旁邊還有一支 Prototype（共 ${PROTO} 支）。核心在發光——帶着它更容易被看見`, 4.2);
+    toastW(`拿到核心了！旁邊還有一支 Prototype（共 ${PROTO} 支）。核心會發光，帶着它較易被看見`, 4.2);
     sayW(C.S.name, C.id === 'dad' ? '找到了……光比之前弱。我們得快點。' : '核心找到了！光比之前弱，快點！', C.S.col, 3);
   } else if (d.k === 'part' || d.k === 'remote') { livingGet(d, C);
   } else if (d.k === 'cdrop') {

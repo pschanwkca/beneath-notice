@@ -275,9 +275,9 @@ function upMusic(dt) {
 function upTick(dt) {
   upMusic(dt); const L = leader; if (!L || !UPS.diary || !mine(L) || STATE !== 'play') return;
   const p = L.pos, once = (k, t, d) => { if (!UPS.said[k]) { UPS.said[k] = 1; toast(t, d); } };
-  if (p.x > 748 && p.x < 828 && p.z < -256 && p.y < 200) once('stairs', TOUCH ? '樓梯：每一級都要爬，不過地毯很好抓——搖桿推盡就會跑上去' : '樓梯：每一級都要爬，不過地毯很好抓——按住 Shift 跑上去快得多', 3.6);
+  if (p.x > 748 && p.x < 828 && p.z < -256 && p.y < 200) once('stairs', TOUCH ? '樓梯每級都要爬，但地毯好抓——搖桿推到底就能跑上去' : '樓梯每級都要爬，但地毯好抓——按住 Shift 跑得更快', 3.6);
   else if (p.y > 266 && p.y < 296 && p.x > 560 && p.x < 660 && p.z > -240 && p.z < -212) once('reg', '上面透出光——爬上去就是女兒的房間', 3);
-  else if (p.y > 296 && p.x > 312 && p.x < 900 && p.z > -232) once('room', '女兒的房間。燈、星空燈、音樂盒都可以開——音樂盒一響，全屋都聽得到', 4.2);
+  else if (p.y > 296 && p.x > 312 && p.x < 900 && p.z > -232) once('room', '女兒的房間。燈、星空燈和音樂盒都能開——音樂盒一響，全屋都聽到', 4.2);
   const d = UPS.diary; if (!UPS.diaryRead && Math.hypot(L.pos.x - d.x, L.pos.z - d.z) < 20 && Math.abs(L.pos.y - d.y) < 8) { UPS.diaryRead = true; say('女兒的日記', '「今天爸爸還是沒有回家。媽媽在廚房偷偷哭了。我把小熊放在窗口，這樣爸爸回來的時候，第一眼就看見它。」', '#e8a0c0', 7); }
 }
 function upReset() { UPS.diaryRead = false; UPS.said = {}; UPS.mOn = 0; UPS.mStep = 0; MUS.ext = 1; }
@@ -301,11 +301,11 @@ function upIncident(id, o, on, M, K, mr, kr, look) {
     else if (K && kr !== 'b' && K.act !== 'search') {
       brainSay('kid', pick(['我的音樂盒？！', '咦？我的音樂盒響了！']));
       react(K, 3, [{ go: 'ushelf' }, { sw: 'umusic', on: false }, { wait: R(3, 5), pose: 'fridge', at: [700, UPS.y + 92, -216] }, { say: pick(['誰開的……？', '它自己響的嗎……', '……爸爸？']) }], 'room');
-      if (mr !== 'u') setTimeout(() => brainSay('mom', '囡囡，樓梯別跑！'), 2200);
+      if (mr !== 'u') setTimeout(() => brainSay('mom', '寶貝，樓梯別跑！'), 2200);
     } else react(M, 2, [{ say: '咦？樓上的音樂盒？' }, { go: 'ushelf' }, { sw: 'umusic', on: false }, ...look, { say: '……奇怪。' }]);
   } else if (id === 'ulight') {
     if (!on && K && kidUp) { brainSay('kid', '媽！我房間的燈熄了！'); react(K, 3, [{ go: 'uswitch' }, { sw: 'ulight', on: true }, { say: '……又跳掣？' }]); }
-    else if (on && !kidUp && mr !== 'u' && LIV.open) later(M, [{ go: 'uswitch' }, { sw: 'ulight', on: false }, { say: '囡囡又沒關燈……' }, ...look]);
+    else if (on && !kidUp && mr !== 'u' && LIV.open) later(M, [{ go: 'uswitch' }, { sw: 'ulight', on: false }, { say: '寶貝又沒關燈……' }, ...look]);
   } else if (id === 'udesk' || id === 'ustar') {
     const n = id === 'ustar' ? 'unight' : 'udesk';
     if (!on && K && kidUp) react(K, 2, [{ say: id === 'ustar' ? '星星不見了……' : '書枱燈壞了？' }, { go: n }, { sw: id, on: true }]);

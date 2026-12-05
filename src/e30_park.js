@@ -528,7 +528,7 @@ function pdogTake(J, D, dt) {
   const C = J.C; let sp = 0;
   const mouth = () => { const p = V3(); D.head.getWorldPosition(p); const k = D.root.scale.x; return p.add(V3(Math.sin(D.yaw) * 11 * k, -6 * k, Math.cos(D.yaw) * 11 * k)); };
   if (J.mode === 'go') { if (dogGo(D, C.pos, 70, dt) || Math.hypot(C.pos.x - D.pos.x, C.pos.z - D.pos.z) < 22) { J.mode = 'grab'; J.t = 0; J.from = C.pos.clone(); } else sp = 70; }
-  else if (J.mode === 'grab') { J.t += dt; D.yaw = angDamp(D.yaw, Math.atan2(J.from.x - D.pos.x, J.from.z - D.pos.z), 6, dt); const k = clamp((J.t - .3) / .35, 0, 1); if (k > 0) { if (C.toyAt !== 'hand') { C.toyAt = 'hand'; refreshPartyHUD(); } C.pos.lerpVectors(J.from, mouth().add(V3(0, -C.h * .45, 0)), easeIO(k)); } if (J.t > .7) { J.mode = 'carry'; if (!PK.said.take || T - PK.said.take > 30) { PK.said.take = T; sayW(PK.owners[0].name, `${D.name}，你咬住什麼？……一個公仔？`, PK.owners[0].col, 2.8); } } }
+  else if (J.mode === 'grab') { J.t += dt; D.yaw = angDamp(D.yaw, Math.atan2(J.from.x - D.pos.x, J.from.z - D.pos.z), 6, dt); const k = clamp((J.t - .3) / .35, 0, 1); if (k > 0) { if (C.toyAt !== 'hand') { C.toyAt = 'hand'; refreshPartyHUD(); } C.pos.lerpVectors(J.from, mouth().add(V3(0, -C.h * .45, 0)), easeIO(k)); } if (J.t > .7) { J.mode = 'carry'; if (!PK.said.take || T - PK.said.take > 30) { PK.said.take = T; sayW(PK.owners[0].name, `${D.name}，你咬着甚麼？……一個公仔？`, PK.owners[0].col, 2.8); } } }
   else if (J.mode === 'carry') { const tgt = V3(PK.bucket.x + 30, GY, PK.bucket.z + 26); if (dogGo(D, tgt, 60, dt)) { J.mode = 'drop'; J.t = 0; } else sp = 60; takeHold(C, mouth()); }
   else if (J.mode === 'drop') { J.t += dt; D.yaw = angDamp(D.yaw, Math.atan2(PK.bucket.x - D.pos.x, PK.bucket.z - D.pos.z), 5, dt); if (J.t < .8) takeHold(C, V3().lerpVectors(mouth(), PK.bucket, clamp(J.t / .8, 0, 1))); else { takeDrop(J, V3(PK.bucket.x + R(-8, 8), PK.bucket.y + 2, PK.bucket.z + R(-6, 6))); D.mode = 'sit'; D.t = 3; } }
   const m0 = D.mode; D.mode = sp > 8 ? 'walk' : 'sniff'; dogAnim(D, sp, dt); D.mode = m0; D.tail.rotation.y = Math.sin(T * 16) * .6; D.tongue.visible = false;
@@ -538,17 +538,17 @@ function pdogTake(J, D, dt) {
 //  rules of the park
 // =====================================================================
 const PQ_SP = [
-  { t: '穿過公園，去遊樂場', s: '晶片要在陽光底下才會充電，遊樂場的滑梯塔最開揚。狗、跑步的人都會看到你——長草可以躲，樹蔭下比較難被看見' },
+  { t: '穿過公園，去遊樂場', s: '晶片要曬太陽才會充電，滑梯塔頂最開揚。小心狗和跑步的人——長草和樹蔭可以躲' },
   { t: '沙池裡面有東西在動', s: '去沙池看看' },
-  { t: '爬上滑梯塔頂', s: '北面有梯，西面有攀網。塔頂沒有屋頂，陽光直接照下來' },
+  { t: '爬上滑梯塔頂', s: '北面有梯，西面有攀網。塔頂陽光直射' },
   { t: '守住晶片，等它充滿電', s: '雲遮住太陽時會停。不要被看見' },
   { t: '拿回晶片', s: '晶片充滿電了，在塔頂' },
   { t: '從公園後門出去', s: '後門在遊樂場南面' }
 ];
 const MP_PARK_Q = [
-  { t: '全隊到遊樂場', s: '晶片要在陽光底下充電。狗場的狗會吠，跑步的人會看到你——長草可以躲，樹蔭下比較難被看見' },
-  { t: '爬上滑梯塔頂放下晶片', s: '北面有梯，西面有攀網。疊羅漢、跳跳跳上去都得' },
-  { t: '守住晶片，等它充滿電', s: '雲遮住太陽時會停。全隊不要被看見——小狗豆腐走出了狗場' },
+  { t: '全隊到遊樂場', s: '晶片要曬太陽充電。狗會吠，跑步的人會看到你——長草和樹蔭可以躲' },
+  { t: '爬上滑梯塔頂放下晶片', s: '北面有梯，西面有攀網。疊羅漢或讓跳跳跳上去也可以' },
+  { t: '守住晶片，等它充滿電', s: '雲遮住太陽時會暫停。全隊別被看見——小狗豆腐跑出了狗場' },
   { t: '拿回晶片', s: '晶片充滿電了，在塔頂' },
   { t: '全隊從公園後門出去', s: '後門在遊樂場南面，所有玩家都要出去' }
 ];
@@ -677,7 +677,7 @@ LEVELS.park = {
   cps: [[2060, GY, 1760], [1880, GY, 2300], [2060, GY, 2760], [2120, GY + 121, 2990], [2060, GY, 3560]],
   quests: PQ_SP,
   spawn() { if (!NET.on) { crewJoin('bat', true); crewJoin('tort', true); } spawnSP(this.cps[0], Math.PI, 5); if (!GS.latch) GS.latch = true; if (!LIV.ventOpen) { LIV.ventOpen = true; LIV.ventCol.y0 = -999; LIV.ventCol.y1 = -998; } YS.chip = true; if (YS.chipM) { YS.chipM.visible = false; YS.chipHalo.visible = false; } ST.won = true; parkPrep(); },
-  enter(prev, again) { if (!again && !NET.on && prev === 'road' && STATE === 'play') unlockKey('ch5'); if (again || NET.on) return; setTimeout(() => say('爸爸', '這裡就是楓林公園……晶片要在陽光底下才會充電。找個最高、最開揚的地方。', '#f5f0e6', 4), 1400); },
+  enter(prev, again) { if (!again && !NET.on && prev === 'road' && STATE === 'play') unlockKey('ch5'); if (again || NET.on) return; setTimeout(() => say('爸爸', '這就是楓林公園……晶片要曬太陽充電。找個最高、最開揚的地方。', '#f5f0e6', 4), 1400); },
   npc(dt) { if (STATE === 'play' || STATE === 'fail' || STATE === 'frozen' || STATE === 'end') parkNPC(dt); },
   detect: detectPark, hear: parkHear, seen: parkSeen,
   update(dt) {
@@ -867,8 +867,8 @@ function kidsLook(p, t, who) {
   if (!PK.kids) return; const P = PK.par;
   for (const k of PK.kids) if (Math.hypot(p.x - k.H.pos.x, p.z - k.H.pos.z) < 320 && k.mode !== 'swing' && k.mode !== 'duck') { if (k.mode !== 'alert') k.prev = k.mode; k.mode = 'alert'; k.t = t; k.look.set(p.x, GY + 4, p.z); }
   if (P && Math.hypot(p.x - P.H.pos.x, p.z - P.H.pos.z) < 520) { P.mode = 'alert'; P.t = t + 1; P.look.set(p.x, GY + 4, p.z); }
-  if (who === 'kid0' || who === 'kid1') kidSay(PK.kids[who === 'kid0' ? 0 : 1], rnd() < .5 ? '媽媽！嗰度有個公仔識郁！' : '咦？公仔走咗去邊？', 2.6);
-  else if (who === 'par') { if (!PK.said.par || T - PK.said.par > 10) { PK.said.par = T; sayW('媽媽', '……乜嘢嚟㗎？', P.col, 2); } }
+  if (who === 'kid0' || who === 'kid1') kidSay(PK.kids[who === 'kid0' ? 0 : 1], rnd() < .5 ? '媽媽！那邊的公仔會動！' : '咦？公仔跑去哪了？', 2.6);
+  else if (who === 'par') { if (!PK.said.par || T - PK.said.par > 10) { PK.said.par = T; sayW('媽媽', '……那是甚麼？', P.col, 2); } }
 }
 function kidsNetOut() {
   if (!PK.kids) return []; const [g, b] = PK.kids, P = PK.par;

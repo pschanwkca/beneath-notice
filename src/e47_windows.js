@@ -40,7 +40,7 @@ function buildWindows(P) {
     // the latch on the sill: a little brass lever
     const [lx, ly, lz] = D.latch, lg = new THREE.Group(); lg.position.set(lx, ly + .4, lz); KV.add(lg); lg.userData.noSolid = true;
     mesh(new THREE.BoxGeometry(6, .8, 4), brass, 0, 0, 0, { parent: lg, cast: false }); const lev = new THREE.Group(); lev.position.y = .4; lg.add(lev); mesh(new THREE.BoxGeometry(1.4, 5, 1.4), brass, 0, 2.5, 0, { parent: lev }); mesh(new THREE.SphereGeometry(1.3, 10, 8), brass, 0, 5.2, 0, { parent: lev });
-    W.o = hxAdd({ id, name: D.name, kind: 'win', p: V3(lx, ly + 3, lz), r: 15, on: false, toggle: lev, verb: ['閂窗', '推開窗'] }); hxApply(W.o, true);
+    W.o = hxAdd({ id, name: D.name, kind: 'win', p: V3(lx, ly + 3, lz), r: 15, on: false, toggle: lev, verb: ['關窗', '推開窗'] }); hxApply(W.o, true);
   }
   // ---- the light well: a parapet round its top, a soffit under the house's back wall, a drainpipe up the corner ----
   { const ext = new THREE.MeshStandardMaterial({ color: 0xb9c2c4, roughness: .9 }), cap = OUT.M.trim, pipe = OUT.M.gut;
@@ -84,7 +84,7 @@ function winApply(o, quiet) {
   set(W.ci, o.on); set(W.ext && W.ext.col, o.on);
   if (!o.on) {   // shut on someone half through: they're put out on the sill
     const D = W.D, zOut = D.out > 0 ? 266 : D.zi - 10; for (const C of party) { const p = C.pos; if (p.x > D.x0 && p.x < D.mid && p.y > D.y0 - 4 && p.y < W.cy[1] && (D.out > 0 ? p.z > D.zi - 3 && p.z < 264 : p.z < D.zi + 3 && p.z > D.zi - 10)) { p.z = zOut; C.vel.set(0, 0, 0); } } }
-  if (!quiet && o.on && !NET.client) toastW(o.id === 'win_k' ? '窗推開咗——出面係天井' : '窗推開咗——小心，出面好高', 2.4);
+  if (!quiet && o.on && !NET.client) toastW(o.id === 'win_k' ? '窗推開了——外面是天井' : '窗推開了——小心，外面很高', 2.4);
 }
 function windowsTick(dt) {
   for (const W of Object.values(WIN.L)) { W.a = damp(W.a, W.tgt, W.tgt > W.a ? 2.2 : 3.2, dt); if (W.pv) W.pv.rotation.y = -W.out * W.a; if (W.ext) { const v = W.a < .03; W.ext.gl.visible = v; W.ext.cu.visible = v; } }
@@ -94,8 +94,8 @@ function windowsTick(dt) {
 }
 // hints: the latch, the cat flap from inside
 function winHint(L) {
-  const p = L.pos; if (p.x > 466 && p.x < 546 && p.z > 150 && p.z < 236 && p.y < 20) return '前門底有個貓門——鑽出去係前院';
-  if (p.x > 720 && p.x < 830 && p.z > 150 && p.z < 232 && p.y < 30) return '窗台上有個窗閂——爬上窗簾，推開佢就出得去';
-  if (p.x > 560 && p.x < 680 && p.z > 150 && p.z < 232 && p.y > 290 && p.y < 330) return '窗座上面有個窗閂——推開就出得去（好高，跌落前院花槽）';
+  const p = L.pos; if (p.x > 466 && p.x < 546 && p.z > 150 && p.z < 236 && p.y < 20) return '前門底有貓門——鑽出去是前院';
+  if (p.x > 720 && p.x < 830 && p.z > 150 && p.z < 232 && p.y < 30) return '窗台上有窗閂——爬上窗簾推開它就能出去';
+  if (p.x > 560 && p.x < 680 && p.z > 150 && p.z < 232 && p.y > 290 && p.y < 330) return '窗座上方有窗閂——推開就能出去（很高，會掉進前院花槽）';
   return '';
 }

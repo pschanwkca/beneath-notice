@@ -68,7 +68,7 @@ function unstuck(how) {
   // single player: the rest of the party comes along
   if (!NET.on) party.forEach((F, i) => { if (F === L || F.frozen || F.carried || !mine(F)) return; const a = L.yaw + Math.PI + (i % 2 ? .7 : -.7); const p = V3(to.x + Math.sin(a) * (3 + i * 1.4), to.y, to.z + Math.cos(a) * (3 + i * 1.4)); unPlace(F, solidAt(p.x, p.y + F.h * .5, p.z) ? to : p); });
   unPoof(to); UNSTK.hint = 0; UNSTK.moveT = 0;
-  toast(how === 'mate' ? '已經去到隊友身邊' : toCp ? '已經送回存檔點' : how === 'fell' ? '跌出了地圖——送回剛才站得穩的位置' : how === 'wedged' ? '卡在東西裡面——已經把你移出來' : UNSTK.seq.n ? '再退後一點——如果仍然卡住，再按一次' : '已經送回剛才站得穩的位置', 2.8);
+  toast(how === 'mate' ? '已經去到隊友身邊' : toCp ? '已經送回存檔點' : how === 'fell' ? '掉出地圖——已送回上一個安全位置' : how === 'wedged' ? '卡在東西裡面——已經把你移出來' : UNSTK.seq.n ? '再退後一點——如果仍然卡住，再按一次' : '已經送回剛才站得穩的位置', 2.8);
   return true;
 }
 function unstuckTick(dt) {

@@ -21,11 +21,11 @@ const P_IN = [
 const P_KIT = [{ x: 345, z: -10 }, { x: 268, z: -10 }, { x: 225, z: -40 }, { x: 236, z: -100, stop: 3, look: [200, 10, -150], line: 'kitchen', cage: 2 }, { x: 225, z: -40 }, { x: 268, z: -10 }, { x: 345, z: -10 }];
 const P_OUT = [{ x: 520, z: -30 }, { x: 595, z: -60 }, { x: 595, z: -150 }, { x: 578, z: -260 }, { x: 590, z: -420 }, { x: 680, z: -540 }, { x: 690, z: -590, line: 'bye' }];
 const PEST_LINES = {
-  util: '你好，滅蟲公司。……後面呢度，有老鼠屎。',
-  store: '儲物房最多老鼠——米袋要擺高啲。我放個籠先。',
-  living: '牆腳呢度有窿。鋼絲球塞實佢，再擺個籠。',
-  kitchen: '雪櫃後面暖，老鼠最鍾意。都擺一個。',
-  bye: '搞掂。有咩再打電話俾我。'
+  util: '你好，滅蟲公司。……後面這裡有老鼠糞便。',
+  store: '儲物房最多老鼠——米袋要放高點。我先放個籠。',
+  living: '牆腳這裡有洞。用鋼絲球塞好，再放個籠。',
+  kitchen: '雪櫃後面暖，老鼠最喜歡。也放一個。',
+  bye: '好了。有事再打給我。'
 };
 // cage traps (spot, which way the door faces)
 const CAGE_SPOTS = [{ x: -60, z: -350, face: 'x+' }, { x: 345, z: -210, face: 'z+' }, { x: 246, z: -126, face: 'x-' }];
@@ -102,9 +102,9 @@ function cageTick(dt) {
         K.shut = true; K.bait = false; K.by = C.id; K.k = 1; K.cheese.visible = false; C.caged = K;
         if (C.stamMax < 100) { C.stamMax = Math.min(100, C.stamMax + 10); } C.stamina = Math.min(C.stamMax, C.stamina + 30);
         SND.snap && SND.snap(); tone(900, 300, .12, .08, 'square'); cam.shake = Math.max(cam.shake, .35);
-        if (C === leader) toastW('啪！捕鼠籠閂咗——芝士係你嘅，但出唔到。叫隊友嚟掀起道門，或者不停撳跳搖開佢', 4);
+        if (C === leader) toastW('啪！捕鼠籠關上了——叫隊友來掀開門，或不停按「跳」搖開它', 4);
         if (NET.on) nsend({ t: 'cage', i: K.i, s: 1 });
-        humanSus(.15, '捕鼠籠閂咗');
+        humanSus(.15, '捕鼠籠關上了');
       }
     }
     if (!K.shut) continue;
@@ -124,7 +124,7 @@ function cageTick(dt) {
 function cageOpen(K, local) {
   if (!K.shut) return; K.shut = false; const C = K.by && chars[K.by]; if (C && C.caged === K) C.caged = null; K.by = null;
   SND.swish && SND.swish(); if (local && NET.on) nsend({ t: 'cage', i: K.i, s: 0 });
-  if (C && (C === leader || local)) toastW(`${C.S.name}出返嚟喇！`, 1.8);
+  if (C && (C === leader || local)) toastW(`${C.S.name}出來了！`, 1.8);
 }
 function cageRecv(d) { const K = CAGES[d.i]; if (!K) return; if (d.s) { K.shut = true; K.bait = false; K.cheese.visible = false; K.k = 1; } else cageOpen(K, false); }
 
@@ -139,14 +139,14 @@ function pestTick(dt) {
   cageTick(dt);
   if (NET.client) { pestPose(dt, PEST.netMove || 0); return; }
   for (let i = PEST.q.length - 1; i >= 0; i--) { const a = PEST.q[i]; a.t -= dt; if (a.t <= 0) { PEST.q.splice(i, 1); a.fn(); } }   // (things he does a moment after he gets somewhere, in game time)
-  if (pestWant()) { PEST.st = 'called'; PEST.t = 40; PEST.calledT = T; brainSay('mom', '唔得……我打電話叫滅蟲公司嚟。', 3); PEST.q.push({ t: 1.6, fn: () => toastW('太太叫咗滅蟲公司——大約 40 秒後，師傅會由洗衣間後門入嚟', 4.2) }); }
+  if (pestWant()) { PEST.st = 'called'; PEST.t = 40; PEST.calledT = T; brainSay('mom', '不行……我打電話叫滅蟲公司。', 3); PEST.q.push({ t: 1.6, fn: () => toastW('太太叫了滅蟲公司——約 40 秒後師傅會從洗衣間後門進來', 4.2) }); }
   if (PEST.st === 'called') { PEST.t -= dt; if (PEST.t <= 0) pestArrive(); return; }
   if (PEST.st === 'off') { PEST.doorA = damp(PEST.doorA, 0, 3, dt); if (PEST.door) PEST.door.rotation.y = -PEST.doorA; return; }
   const H = PEST.H, P = H.pos; let moveD = 0;
   const atDoor = Math.hypot(P.x - 690, P.z + 600) < 70; PEST.doorA = damp(PEST.doorA, atDoor ? 1.3 : 0, 3, dt); PEST.door.rotation.y = -PEST.doorA;
   if (PEST.track > 0) {   // something caught his eye
     PEST.track -= dt; H.yaw = angDamp(H.yaw, Math.atan2(PEST.trackP.x - P.x, PEST.trackP.z - P.z), 2.2, dt); H.aimT.copy(PEST.trackP);
-    if (PEST.track <= 0 && (!PEST.said.lost || T - PEST.said.lost > 20)) { PEST.said.lost = T; sayW(PEST_NAME, '……睇錯？', PEST_COL, 2); }
+    if (PEST.track <= 0 && (!PEST.said.lost || T - PEST.said.lost > 20)) { PEST.said.lost = T; sayW(PEST_NAME, '……看錯了？', PEST_COL, 2); }
   } else if (PEST.wait > 0) {
     PEST.wait -= dt; const la = PEST.look; H.yaw = angDamp(H.yaw, Math.atan2(la.x - P.x, la.z - P.z), 2.5, dt); const sw = Math.sin(T * 1.1) * 30; H.aimT.set(la.x + Math.cos(H.yaw) * sw, la.y, la.z - Math.sin(H.yaw) * sw);
     if (PEST.wait <= 0) PEST.i++;
@@ -164,11 +164,11 @@ function pestArrive() {
   const H = PEST.H; PEST.st = 'in'; PEST.i = 0; PEST.wait = 0; PEST.track = 0; PEST.said = {};
   PEST.path = [...P_IN, ...(LIV.open ? P_KIT : []), ...P_OUT];
   H.pos.set(690, 0, -640); H.yaw = 0; H.root.visible = true; SND.creak && SND.creak();
-  if (leader && Math.hypot(leader.pos.x - 690, leader.pos.z + 600) < 500) toastW('後門開咗——滅蟲師傅入咗嚟！', 3);
+  if (leader && Math.hypot(leader.pos.x - 690, leader.pos.z + 600) < 500) toastW('後門開了——滅蟲師傅進來了！', 3);
 }
 function pestArrived(n) {
   if (n.line) sayW(PEST_NAME, PEST_LINES[n.line], PEST_COL, 3.4);
-  if (n.line === 'store' && leader && (inStore(leader.pos) || leader.pos.z < -480) && !PEST.said.storeWarn) { PEST.said.storeWarn = 1; PEST.q.push({ t: .6, fn: () => toast('師傅入咗儲物房——呢度而家唔安全！', 3) }); }
+  if (n.line === 'store' && leader && (inStore(leader.pos) || leader.pos.z < -480) && !PEST.said.storeWarn) { PEST.said.storeWarn = 1; PEST.q.push({ t: .6, fn: () => toast('師傅進了儲物房——這裡不安全了！', 3) }); }
   if (n.cage !== undefined) PEST.q.push({ t: 2, fn: () => { if (PEST.st === 'in') hxSet(HX.id['cage' + n.cage], true, 'pest'); } });
   if (n.steel) PEST.q.push({ t: 2.6, fn: () => { if (PEST.st !== 'in') return; for (const id in SEALS) { if (HX.id[id] && HX.id[id].on) hxSet(HX.id[id], false, 'pest'); steelPlug(id); } } });
   if (n.stop) { PEST.wait = n.stop; PEST.look.set(...n.look); } else PEST.i++;
@@ -176,7 +176,7 @@ function pestArrived(n) {
 function pestLeave() {
   PEST.st = 'off'; PEST.H.root.visible = false; PEST.H.pos.set(690, 0, -650); PEST.done++;
   HUM.bel = Math.min(HUM.bel, .2); HUM.v = Math.min(HUM.v, .6); HB.steelOut = {}; HB.sealBroke = {};
-  PEST.q.push({ t: 1.5, fn: () => brainSay('mom', '師傅搞掂咗……希望冇事啦。', 2.6) });
+  PEST.q.push({ t: 1.5, fn: () => brainSay('mom', '師傅弄好了……希望沒事吧。', 2.6) });
 }
 function pestPose(dt, moveD) {
   const H = PEST.H; if (!H.root.visible) { PEST.torch.intensity = 0; PEST.torch.userData.prio = false; return; }
@@ -192,7 +192,7 @@ function pestPose(dt, moveD) {
 }
 // his eyes, for the kitchen's detection (same rules as the family's)
 function pestSee() { return PEST.st === 'in' && PEST.H && PEST.H.root.visible ? eyeSee(PEST.H.head, .5, 420) : 0; }
-function pestSeen(tp) { PEST.track = 2.6; PEST.trackP.copy(tp); if (!PEST.said.sus || T - PEST.said.sus > 15) { PEST.said.sus = T; sayW(PEST_NAME, '嗯？……有嘢郁。', PEST_COL, 2.2); } humanSus(.2, '師傅好似見到嘢'); }
+function pestSeen(tp) { PEST.track = 2.6; PEST.trackP.copy(tp); if (!PEST.said.sus || T - PEST.said.sus > 15) { PEST.said.sus = T; sayW(PEST_NAME, '嗯？……有東西在動。', PEST_COL, 2.2); } humanSus(.2, '師傅好像看到了甚麼'); }
 function pestHear(p, loud) { if (PEST.st !== 'in' || loud < .3) return; const H = PEST.H; if (Math.hypot(p.x - H.pos.x, p.z - H.pos.z) > 360) return; PEST.track = 2; PEST.trackP.copy(p); }
 // online: where he is, for clients
 function pestNetOut(w) { const H = PEST.H; if (!H) return; w.pe = [PEST.st === 'in' ? 1 : 0, +H.pos.x.toFixed(1), +H.pos.z.toFixed(1), +H.yaw.toFixed(3), +H.aimT.x.toFixed(1), +H.aimT.y.toFixed(1), +H.aimT.z.toFixed(1), +PEST.doorA.toFixed(2)]; }

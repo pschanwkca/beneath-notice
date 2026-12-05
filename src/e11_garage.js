@@ -163,7 +163,7 @@ function buildGarage() {
   addBattery(1150, 121.4, -30); addBattery(946, 222, 205); addVial(1150, GY, 40); addCrumb(1010, GY, -120); addCrumb(1320, BT, -204);
   // frog: power strips
   addSwitch('工作枱的拖板', [1196, GY + 1.5, -194], [1300, 0, -210], 150, { list: 'garage' });
-  addSwitch('車房燈的插座', [930, GY + 1.5, -160], [1180, 0, 0], 300, { list: 'garage' });
+  addSwitch('車庫燈的插座', [930, GY + 1.5, -160], [1180, 0, 0], 300, { list: 'garage' });
   box(1190, 1204, GY, GY + 3, -197, -191, M.white); box(924, 936, GY, GY + 3, -164, -156, M.white);
   // the Origin Dynamics man
   const coverall = new THREE.MeshPhysicalMaterial({ color: 0x59636e, roughness: .85, sheen: .4, sheenColor: 0x9aa4b0 });
@@ -332,14 +332,14 @@ function updGarageWorld(dt) {
 function latchOpen(C) { if (GS.latch) return; GS.latch = true; SND.snap(); toastW(`${C ? C.S.name : ''}打開了狗門的門扣！`, 3); if (NET.on && quest === 6) setQuest(7); if (!NET.on && LEVEL === 'garage' && quest === 3) setQuest(4); }
 
 const GQ_SP = [
-  { t: '上到工作枱', s: '工作枱在車房最入面。小心 Origin Dynamics 的人和鐵架頂的監視鏡頭——躲到車底會比較安全' },
-  { t: '從舊收音機拆出線圈', s: '收音機的後蓋打開了，銅線圈就在後面' },
-  { t: '把線圈裝上機座', s: '工作枱另一邊是爸爸以前的縮小機機座' },
-  { t: '打開狗門的門扣', s: '側門下面有狗門，但門扣太高，一個人夠不到——疊羅漢、推木箱過去墊腳，或者用尺寸槍' },
+  { t: '上到工作枱', s: '工作枱在車庫最裡面。小心職員和鐵架頂的鏡頭——車底較安全' },
+  { t: '從舊收音機拆出線圈', s: '收音機後蓋開了，線圈就在裡面' },
+  { t: '把線圈裝上機座', s: '工作枱另一邊是爸爸的舊機座' },
+  { t: '打開狗門的門扣', s: '側門有狗門，但門扣太高——疊羅漢、推木箱墊腳，或用尺寸槍' },
   { t: '由狗門逃出後園', s: '快！那個人聽到聲音了' }
 ];
 LEVELS.garage = {
-  chapter: '第一章', title: '屋企', room: '車房', house: true, env: 'garage', envI: .95, fog: [0x10141a, .0009], expo: 1.3,
+  chapter: '第一章', title: '家', room: '車庫', house: true, env: 'garage', envI: .95, fog: [0x10141a, .0009], expo: 1.3,
   dust: { N: 2200, box: [930, 1450, GY, 260, -250, 300], beamFrac: .2, door: false },
   toys: true, npcNear: true, build: buildGarage,
   cps: [[978, GY, -196], [1000, GY, -150], [1172, GY + 80, -232], [1400, GY, 100]],
@@ -351,8 +351,8 @@ LEVELS.garage = {
   },
   enter(prev, again) {
     if (again) return;
-    if (!NET.on && prev === 'roof') toast('由鐵網跌咗落鐵架頂……監視鏡頭就喺隔籬，小心', 3.4);
-    if (!NET.on) { setTimeout(() => sayW('小彩', '有人在車房……灰色制服、帽上有標誌——是 Origin Dynamics 的人！', '#9fd86b', 3.6), 1200); setTimeout(() => say('爸爸', '工作枱上有我以前的機座。拿收音機的線圈裝上去，縮小機就可以重新啟動。', '#f5f0e6', 4.2), 5400); }
+    if (!NET.on && prev === 'roof') toast('從鐵網掉到鐵架頂……鏡頭就在旁邊，小心', 3.4);
+    if (!NET.on) { setTimeout(() => sayW('小彩', '車庫有人……灰色制服、帽上有標誌——是 Origin Dynamics！', '#9fd86b', 3.6), 1200); setTimeout(() => say('爸爸', '工作枱上是我的舊機座。裝上收音機的線圈，縮小機就能重啟。', '#f5f0e6', 4.2), 5400); }
   },
   npc(dt) { if (STATE === 'play' || STATE === 'fail' || STATE === 'frozen' || STATE === 'end') updAgent(dt); },
   detect: detectGarage, hear: garageHear, seen: garageSeen,
@@ -363,7 +363,7 @@ LEVELS.garage = {
     if (quest === 1 && !GS.coil && L.pos.distanceTo(GS.coilP) < 5) { GS.coil = true; GS.coilM.visible = false; SND.pick(); toast('拿到線圈！'); setQuest(2); }
     if (quest === 2 && L.pos.y > GS.benchY - 1 && L.pos.y < GS.benchY + 9 && L.pos.x > 1358 && L.pos.x < 1402 && L.pos.z > -250 && L.pos.z < -205) {
       GS.dock = true; setQuest(3); SND.zapUp && SND.zapUp(); noise(GS.dockP, 1, .3); toast('機座重新亮起來了！', 3);
-      say('爸爸', '機座修好了……但控制晶片不見了。陳伯以前替我保管過一塊後備晶片——他就住在隔籬。', '#f5f0e6', 4.6);
+      say('爸爸', '機座修好了……但控制晶片不見了。隔壁的陳伯有一塊後備晶片。', '#f5f0e6', 4.6);
       setTimeout(() => sayW('Origin Dynamics 職員', '那是什麼光？！', '#9fb3c8', 2.4), 4800);
     }
   },
@@ -373,7 +373,7 @@ LEVELS.garage = {
     if (quest === 0) return V3(1300, GS.benchY + 2, -205); if (quest === 1) return GS.coilP; if (quest === 2) return GS.dockP; if (quest === 3) return GS.latchP; return V3(1455, GY + 2, 105);
   },
   reset() { GS.mode = 'patrol'; AGB.act = null; },
-  eyeText: () => meter > .3 ? '他看到你了！躲起來' : (AGB.search > 0 || AGB.netSus >= 3) ? '他在搜車房！先躲好' : (AGB.sus >= 2 || AGB.netSus >= 2) ? '職員起了疑心——眼睛更利' : (GS.camBroken || !camPowered()) ? 'Origin Dynamics 的人在搜車房（鏡頭不在拍）' : 'Origin Dynamics 的人和監視鏡頭',
-  hint(L) { if (!GS.latch && Math.hypot(L.pos.x - GS.latchP.x, L.pos.z - GS.latchP.z) < 12) return '門扣在頭頂——疊羅漢夠上去，或者推木箱過來墊腳'; return ''; },
+  eyeText: () => meter > .3 ? '他看到你了！躲起來' : (AGB.search > 0 || AGB.netSus >= 3) ? '他在搜車庫！先躲好' : (AGB.sus >= 2 || AGB.netSus >= 2) ? '職員起了疑心——眼睛更利' : (GS.camBroken || !camPowered()) ? '職員在搜車庫（鏡頭沒在拍）' : '職員和監視鏡頭',
+  hint(L) { if (!GS.latch && Math.hypot(L.pos.x - GS.latchP.x, L.pos.z - GS.latchP.z) < 12) return '門扣太高——疊羅漢，或推木箱墊腳'; return ''; },
   onSwitch() { }
 };

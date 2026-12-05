@@ -173,7 +173,7 @@ function buildAttic(M) {
   // collar, a little lower than its bottom edge's far side: climb it from the near side, then up the collar's inside)
   const cbox = (x0, x1, y0, y1, z0, z1, lab) => { const m = box(x0, x1, y0, y1, z0, z1, M.card, { uv: 40 }); if (lab) { const L = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(30, (x1 - x0) * .7), Math.min(15, (y1 - y0) * .6)), new THREE.MeshStandardMaterial({ map: lab, roughness: .9 })); L.position.set((x0 + x1) / 2, (y0 + y1) / 2, z1 + .1); LV.add(L); } return m; };
   cbox(534, 594, F, F + 20, -178, -126, M.label('實驗筆記', '2019 – 2022')); cbox(549.8, 578.2, F + 20, F + 33, -158.2, -145, M.label('舊零件'));
-  cbox(470, 520, F, F + 26, -150, -100, M.label('聖誕裝飾')); cbox(640, 690, F, F + 22, -120, -72, M.label('BB衫', '留俾細佬妹')); cbox(650, 684, F + 22, F + 38, -112, -82);
+  cbox(470, 520, F, F + 26, -150, -100, M.label('聖誕裝飾')); cbox(640, 690, F, F + 22, -120, -72, M.label('BB衫', '留給弟弟妹妹')); cbox(650, 684, F + 22, F + 38, -112, -82);
   cbox(690, 740, F, F + 24, 132, 176, M.label('相簿')); cbox(380, 430, F, F + 30, 80, 130); cbox(390, 420, F + 30, F + 44, 90, 120, M.label('爸爸', '大學'));
   // an old blue suitcase lying flat, a rolled-up rug, a desk fan, a framed photo leaning on a box
   box(600, 664, F, F + 14, 80, 122, new THREE.MeshStandardMaterial({ color: 0x35558a, roughness: .55 }), { uv: 30 }); box(626, 638, F + 14, F + 16, 96, 106, M.dark);
@@ -252,7 +252,7 @@ function buildGarageAttic(M) {
     for (let i = 0; i < 2; i++) { const y0 = F + 40 + i * 10.25; cyl(968, 120, 7, y0, y0 + 10, tin, { col: false, seg: 24 }); cyl(968, 120, 7.08, y0 + 2.5, y0 + 7, new THREE.MeshStandardMaterial({ color: lab[i], roughness: .6 }), { col: false, seg: 24, open: true, cast: false }); } }
   // ---- the rest of the junk: boxes, an old suitcase, paint tins, a rolled-up rug ----
   card(1240, 1300, F, F + 26, -150, -100, M.label('露營用品')); card(1250, 1290, F + 26, F + 44, -146, -106);
-  card(1330, 1380, F, F + 22, 140, 186, M.label('車房雜物')); card(1020, 1070, F, F + 20, -60, -20, M.label('舊玩具', '細佬妹'));
+  card(1330, 1380, F, F + 22, 140, 186, M.label('車庫雜物')); card(1020, 1070, F, F + 20, -60, -20, M.label('舊玩具', '細佬妹'));
   box(1180, 1240, F, F + 12, -112, -72, new THREE.MeshStandardMaterial({ color: 0x6a4a3a, roughness: .6 }), { uv: 30 }); box(1205, 1215, F + 12, F + 14, -96, -88, M.dark);
   { const cols3 = [[1400, 104, 0x3a8a6a], [1414, 112, 0xd8b04a], [1402, 120, 0xb84a3a]];
     for (const [x, z, c] of cols3) { cyl(x, z, 6, F, F + 11, new THREE.MeshStandardMaterial({ color: 0xcfcbc2, metalness: .5, roughness: .45 }), { seg: 20 }); cyl(x, z, 6.06, F + 3, F + 8, new THREE.MeshStandardMaterial({ color: c, roughness: .6 }), { col: false, seg: 20, open: true, cast: false }); } }
@@ -437,7 +437,7 @@ function birdTick(dt) {
 function birdCall() { for (let i = 0; i < 4; i++) tone(1500 - i * 60, 1100, .05, .03, 'square', i * .09); }
 function birdGrab(C) {
   const B = RF.bird; B.held = C; B.state = 'carry'; B.st = 0; meter = 0; birdCall(); SND.swish(); cam.shake = .4;
-  toastW(`${C.S.name}俾喜鵲捉咗！`, 2.6); if (!B.said.grab) { B.said.grab = 1; const o = party.find(F => F !== C && !F.frozen); if (o) setTimeout(() => say(o.S.name, `${C.S.name}！……佢擔咗返佢個竇！`, o.S.col, 2.6), 700); }
+  toastW(`${C.S.name}被喜鵲抓走了！`, 2.6); if (!B.said.grab) { B.said.grab = 1; const o = party.find(F => F !== C && !F.frozen); if (o) setTimeout(() => say(o.S.name, `${C.S.name}！……牠把人叼回巢了！`, o.S.col, 2.6), 700); }
 }
 function birdDrop() {
   const B = RF.bird, C = B.held; B.held = null; B.state = 'perch'; B.st = 0; B.perchT = 3.5; B.cool = 9; B.vel.set(0, 0, 0); if (!C) return;
@@ -445,7 +445,7 @@ function birdDrop() {
   // the others hurry over to the foot of the chimney to wait
   const bx = -128, bz = -8; party.forEach((F, i) => { if (F === C || F.frozen) return; F.pos.set(bx + (i % 2) * 5, rfHip(bx, bz + i * 4) + .3, bz + i * 4); F.vel.set(0, 0, 0); F.climbing = false; F.mantle = null; F.queue = []; if (F.disp) F.disp.copy(F.pos); });
   trail = []; C.lastTrail.copy(C.pos); cp = 6; SND.land(.5);
-  if (!B.said.drop) { B.said.drop = 1; setTimeout(() => say(C.S.name, '佢個竇……全部都係閃閃嘅嘢。快啲爬出去！', C.S.col, 3.2), 900); setTimeout(() => toast('爬出鳥竇，跳落煙囱頂，再落返屋頂', 3.4), 4200); }
+  if (!B.said.drop) { B.said.drop = 1; setTimeout(() => say(C.S.name, '牠的巢……全是閃亮的東西。快爬出去！', C.S.col, 3.2), 900); setTimeout(() => toast('爬出鳥巢，跳到煙囱頂，再回到屋頂', 3.4), 4200); }
 }
 // can it see the leader? (looking ahead and down as it flies; all round from the nest)
 function birdSees() {
@@ -475,16 +475,16 @@ function roofTick(dt) {
 
 // ---------- chapter one, on top of the house ----------
 const RQ = [
-  { t: '穿過閣樓，去有光嘅地方', s: '屋頂通風口透入夕陽。爬上爸爸啲舊紙箱，就夠得着通風口嘅鐵框' },
-  { t: '由通風口爬出屋頂', s: '爬上鐵框頂，喺罩下面嘅空隙鑽出去' },
-  { t: '上屋脊', s: '沿住瓦面向上行。屋脊最高，望得最遠' },
-  { t: '避開喜鵲，去屋頂東邊', s: '喜鵲喺屋頂上空兜圈。俾佢見到太耐，佢會衝落嚟捉你返佢喺天線頂嘅竇。等佢飛遠或者返竇先郁；佢衝落嚟就躲入通風口個罩底' },
-  { t: '落去車房屋頂', s: '屋頂東邊下面就係車房屋頂。跳落去，或者沿長春藤架爬落去' },
-  { t: '由車房屋頂嘅通風口入車房', s: '爬上通風口嘅鐵框，跳入去。車房閣樓有條舊風槽，風槽底嘅鐵網通落車房' }
+  { t: '穿過閣樓，走向有光的地方', s: '夕陽從屋頂通風口照進來。爬上舊紙箱就夠得着鐵框' },
+  { t: '由通風口爬出屋頂', s: '爬上鐵框頂，從罩下的空隙鑽出去' },
+  { t: '上屋脊', s: '沿瓦面往上走。屋脊最高，看得最遠' },
+  { t: '避開喜鵲，到屋頂東邊', s: '喜鵲在屋頂上空盤旋。被牠盯太久，牠會俯衝把你叼回天線頂的巢。趁牠飛遠或回巢才移動；牠俯衝時就躲到通風口罩下' },
+  { t: '下到車庫屋頂', s: '屋頂東邊下面是車庫屋頂。跳下去，或沿長春藤架爬下去' },
+  { t: '從車庫屋頂的通風口進入車庫', s: '爬上通風口鐵框跳進去。車庫閣樓的舊風槽通往車庫' }
 ];
 const rfOut = (C) => { const t = rfTopAt(C.pos.x, C.pos.z); return t > -1e8 && C.pos.y >= t - .6 && !rfIn(C.pos.x, C.pos.z, RF_VENT, 7) && !rfIn(C.pos.x, C.pos.z, RF_GVENT, 7); };
 LEVELS.roof = {
-  chapter: '第一章', title: '屋企', room: '閣樓', house: true, env: 'dusk', envI: .85, fog: [0xc8805e, .00016], expo: .98, bloom: [.34, 1.7],
+  chapter: '第一章', title: '家', room: '閣樓', house: true, env: 'dusk', envI: .85, fog: [0xc8805e, .00016], expo: .98, bloom: [.34, 1.7],
   dust: { N: 900, box: [300, 900, 552, 660, -230, 230], beamFrac: .5, door: false },
   toys: true, npcNear: false, build: buildRoof,
   cps: [[820, 552, 30], [564, 585.5, -151], [560, 651, -60], [300, RFH.R + 3.5, 0], [880, 568, 0], [1100, 393, 60], [-128, 670, -8]],
@@ -500,23 +500,23 @@ LEVELS.roof = {
     rfHatch(true); if (again || NET.on) return;
     RF.bird.on = false; RF.bird.state = 'off'; RF.bird.held = null; RF.said = {}; RF.via = prev === 'garage' ? 'g' : '';
     // (up from the garage: the way out is the garage roof's vent; fall off, and you're back on the garage roof)
-    if (RF.via) { setQuest(1); cp = 5; setTimeout(() => { if (STATE === 'play' && LEVEL === 'roof') say('爸爸', '車房閣樓……通風口嗰度有光。爬上去就出到屋頂。', '#f5f0e6', 3.2); }, 500); }
+    if (RF.via) { setQuest(1); cp = 5; setTimeout(() => { if (STATE === 'play' && LEVEL === 'roof') say('爸爸', '車庫閣樓……通風口那邊有光。爬上去就能到屋頂。', '#f5f0e6', 3.2); }, 500); }
     if (prev === 'garden') cp = 2;   // (up the downpipe from the lean-to: already outside, on the roof)
-    if (prev === 'kitchen') { setTimeout(() => say('爸爸', '閣樓……我啲舊嘢都擺喺度。', '#f5f0e6', 3), 900); setTimeout(() => say('爸爸', '通風口嗰邊有光——由嗰度出得去屋頂。', '#f5f0e6', 3.4), 4400); }
+    if (prev === 'kitchen') { setTimeout(() => say('爸爸', '閣樓……我的舊東西都放在這裡。', '#f5f0e6', 3), 900); setTimeout(() => say('爸爸', '通風口那邊有光——從那裡能出到屋頂。', '#f5f0e6', 3.4), 4400); }
   },
   keep(id) { return id === 'yard' || id === 'road'; },   // falling off over the yard or the street doesn't start the next chapter: you're put back on the roof (off into the garden, you're in the garden: the downpipe from the lean-to climbs back up)
   detect: detectRoof,
   update(dt) {
     lvT += dt; const L = leader; if (NET.on || STATE !== 'play') return;
-    if (quest === 0 && L.grounded && L.pos.y > 580 && rfIn(L.pos.x, L.pos.z, RF_VENT, 10)) { setQuest(1); toast('爬上鐵框頂，喺罩下面鑽出去'); }
-    if (quest <= 1 && RF.via && L.grounded && rfOut(L) && L.pos.x > 925) { setQuest(2); roomBanner('屋頂'); setTimeout(() => say('爸爸', '出到嚟喇！沿長春藤架爬上大屋屋頂，上屋脊睇吓。', '#f5f0e6', 3.2), 600); }
-    if (quest <= 1 && L.grounded && rfOut(L) && L.pos.x < RFH.a1) { setQuest(2); roomBanner('屋頂'); setTimeout(() => say('老友', '嘩……好高！', '#d9a675', 2.2), 600); setTimeout(() => say('爸爸', '上屋脊睇吓。', '#f5f0e6', 2.4), 2900); }
+    if (quest === 0 && L.grounded && L.pos.y > 580 && rfIn(L.pos.x, L.pos.z, RF_VENT, 10)) { setQuest(1); toast('爬上鐵框頂，從罩下鑽出去'); }
+    if (quest <= 1 && RF.via && L.grounded && rfOut(L) && L.pos.x > 925) { setQuest(2); roomBanner('屋頂'); setTimeout(() => say('爸爸', '出來了！沿長春藤架爬上屋頂，到屋脊看看。', '#f5f0e6', 3.2), 600); }
+    if (quest <= 1 && L.grounded && rfOut(L) && L.pos.x < RFH.a1) { setQuest(2); roomBanner('屋頂'); setTimeout(() => say('老友', '嘩……好高！', '#d9a675', 2.2), 600); setTimeout(() => say('爸爸', '到屋脊看看。', '#f5f0e6', 2.4), 2900); }
     if (quest === 2 && L.grounded && L.pos.y > RFH.R - 1 && Math.abs(L.pos.z) < 7 && L.pos.x > RFH.r0 + 10 && L.pos.x < RFH.r1 - 10) filmPlay(FILM_RIDGE);
-    if (quest === 3 && L.grounded && L.pos.x > 780 && rfOut(L)) { setQuest(4); say('爸爸', '下面就係車房屋頂。跳落去！', '#f5f0e6', 2.6); }
-    if (quest <= 4 && quest >= 3 && L.grounded && L.pos.x > 925 && L.pos.y < 430 && rfOut(L)) { setQuest(5); say('爸爸', '車房屋頂都有個通風口——由嗰度入車房。', '#f5f0e6', 3.2); }
-    if (!RF.said.photo && RF.photo && L.pos.distanceTo(RF.photo) < 26) { RF.said.photo = 1; say('爸爸', '呢張相……佢五歲生日嗰日影嘅。', '#f5f0e6', 3.4); }
+    if (quest === 3 && L.grounded && L.pos.x > 780 && rfOut(L)) { setQuest(4); say('爸爸', '下面就是車庫屋頂。跳下去！', '#f5f0e6', 2.6); }
+    if (quest <= 4 && quest >= 3 && L.grounded && L.pos.x > 925 && L.pos.y < 430 && rfOut(L)) { setQuest(5); say('爸爸', '車庫屋頂也有通風口——從那裡進車庫。', '#f5f0e6', 3.2); }
+    if (!RF.said.photo && RF.photo && L.pos.distanceTo(RF.photo) < 26) { RF.said.photo = 1; say('爸爸', '這張相……是她五歲生日那天拍的。', '#f5f0e6', 3.4); }
     // fell off: back up to the last checkpoint (the yard and the street are another day)
-    if (L.pos.y < 240 && (L.grounded || L.pos.y < -10)) { rfPutBack(); toast('跌咗落去！……返上屋頂', 2.6); }
+    if (L.pos.y < 240 && (L.grounded || L.pos.y < -10)) { rfPutBack(); toast('掉下去了！……回到屋頂', 2.6); }
   },
   win() { },
   marker() {
@@ -527,8 +527,8 @@ LEVELS.roof = {
     return V3(968, RF_GVENT.top + 2, 120);
   },
   reset() { const B = RF.bird; if (B && B.on) { B.held = null; B.state = 'circle'; B.cool = 4; } },
-  eyeText: () => { const B = RF.bird; if (!B || !B.on) return ''; if (B.state === 'swoop') return '佢衝落嚟喇！躲入通風口個罩底！'; if (B.held) return '俾喜鵲擔走緊……'; return meter > .3 ? '喜鵲望緊你！快啲躲' : B.state === 'perch' ? '喜鵲喺佢個竇度四圍望' : '喜鵲喺上面兜圈——唔好俾佢見到'; },
-  hint(L) { if ((quest === 4 || quest === 2 && RF.via) && Math.abs(L.pos.x - 924) < 30 && Math.abs(L.pos.z - RFG.zm) < 50) return '長春藤架可以爬上爬落'; if (L.pos.z < -290 && L.pos.y > 520 && L.pos.y < 536 && L.pos.x < 724) return '喺坑渠度跳落去就係屋後嘅斜屋頂——條去水管可以爬返上嚟'; return ''; },
+  eyeText: () => { const B = RF.bird; if (!B || !B.on) return ''; if (B.state === 'swoop') return '牠俯衝下來了！躲到通風口罩下！'; if (B.held) return '正被喜鵲叼走……'; return meter > .3 ? '喜鵲在看你！快躲' : B.state === 'perch' ? '喜鵲在巢裡四處張望' : '喜鵲在上空盤旋——別被牠看見'; },
+  hint(L) { if ((quest === 4 || quest === 2 && RF.via) && Math.abs(L.pos.x - 924) < 30 && Math.abs(L.pos.z - RFG.zm) < 50) return '長春藤架可以爬上爬落'; if (L.pos.z < -290 && L.pos.y > 520 && L.pos.y < 536 && L.pos.x < 724) return '從坑渠跳下去是屋後的斜屋頂——可沿去水管爬回來'; return ''; },
   onSwitch() { }
 };
 function rfPutBack() {
@@ -543,7 +543,7 @@ function detectRoof(dt) {
   else { meter -= dt * .3; KS.watch = null; }
   meter = clamp(meter, 0, 1);
   // seen for long enough: it folds its wings and dives
-  if (meter >= 1 && B.state !== 'swoop') { B.state = 'swoop'; B.st = 0; birdCall(); toast('喜鵲衝落嚟喇！', 1.6); }
+  if (meter >= 1 && B.state !== 'swoop') { B.state = 'swoop'; B.st = 0; birdCall(); toast('喜鵲俯衝下來了！', 1.6); }
 }
 // the sunset on the ridge: everyone sits down for a moment, then a magpie comes in and lands on its nest on the aerial
 function rfSeat(x0) {
@@ -555,7 +555,7 @@ const FILM_RIDGE = { id: 'ridge', len: 17.5, mus: .55,
   end() {
     const B = RF.bird; party.forEach(C => { if (C.state === 'sit') C.state = 'idle'; C.grounded = true; C.queue = []; }); trail = []; leader.lastTrail.copy(leader.pos);
     B.on = true; B.state = 'perch'; B.st = 0; B.perchT = 4; B.cool = 4; B.pos.set(RF_NEST.x, RF_NEST.y + 9.5, RF_NEST.z); B.vel.set(0, 0, 0); setQuest(3); cp = 3;
-    setTimeout(() => { if (STATE === 'play') say('爸爸', '佢飛走或者返竇嗰陣先郁。俾佢見到，就躲入通風口個罩底！', '#f5f0e6', 3.8); }, 600);
+    setTimeout(() => { if (STATE === 'play') say('爸爸', '等牠飛走或回巢才移動。被看見就躲到通風口罩下！', '#f5f0e6', 3.8); }, 600);
   },
   shots: [
     // behind them, rising slowly: their backs on the ridge, the street, the park and the towers, the sun going down
@@ -568,8 +568,8 @@ const FILM_RIDGE = { id: 'ridge', len: 17.5, mus: .55,
         const p = k < .5 ? V3().lerpVectors(V3(RF.rx + 260, RFH.R + 160, 260), mid, k * 2) : V3().lerpVectors(mid, N, (k - .5) * 2); B.vel.subVectors(p, B.pos).divideScalar(Math.max(dt, 1e-3)); B.pos.copy(p); if (k >= 1) { B.state = 'perch'; B.vel.set(0, 0, 0); }
         const c = V3(RF.rx, RFH.R + 3.5, 0); return [V3(c.x + 10, c.y + 7, c.z + 26), V3().lerpVectors(B.pos, N, .3), c]; } }
   ],
-  ev: [[1, () => cineSay('爸爸', '……好耐冇咁樣睇過日落。', '#f5f0e6', 3)], [4.2, () => cineSay('助手', '教授，嗰邊就係市中心？', '#e8c9a8', 2.6)], [7, () => cineSay('爸爸', '嗯。Origin Dynamics 嘅大樓就喺嗰度。', '#f5f0e6', 2.8)],
-    [9.8, () => cineSay('老友', '咁我哋早晚都要去一轉。', '#d9a675', 2.4)], [12, () => { birdCall(); cineSay('小彩', '……上面！好大隻雀！', '#9fd86b', 2); }], [14.6, () => cineSay('爸爸', '喜鵲……佢最鍾意擔閃閃嘅嘢返竇。唔好俾佢見到！', '#f5f0e6', 3)]]
+  ev: [[1, () => cineSay('爸爸', '……很久沒這樣看日落了。', '#f5f0e6', 3)], [4.2, () => cineSay('助手', '教授，那邊就是市中心？', '#e8c9a8', 2.6)], [7, () => cineSay('爸爸', '嗯。Origin Dynamics 的大樓就在那裡。', '#f5f0e6', 2.8)],
+    [9.8, () => cineSay('老友', '那我們遲早要去一趟。', '#d9a675', 2.4)], [12, () => { birdCall(); cineSay('小彩', '……上面！好大隻雀！', '#9fd86b', 2); }], [14.6, () => cineSay('爸爸', '喜鵲……最愛把閃亮的東西叼回巢。別被牠看見！', '#f5f0e6', 3)]]
 };
 // little movements while they sit: heads turning, a kick of the legs, someone points
 function rfSitTick(t) {
@@ -577,4 +577,4 @@ function rfSitTick(t) {
   if (t > 12) party.forEach(C => { C.look = damp(C.look || 0, .5, 3, 1 / 60); });
   const D = chars.dad; if (D && party.includes(D)) D.wave = t > 7 && t < 9.5;
 }
-function startRoof() { return startChapter('roof', { chapter: '第一章', title: '屋企', after() { setTimeout(() => roomBanner('閣樓'), 900); } }); }
+function startRoof() { return startChapter('roof', { chapter: '第一章', title: '家', after() { setTimeout(() => roomBanner('閣樓'), 900); } }); }

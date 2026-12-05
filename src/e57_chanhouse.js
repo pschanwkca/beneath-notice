@@ -306,5 +306,5 @@ function chanTick(dt) {
 function chanSquawk() {
   const B = CH.bird; if (B) B.hop = .6; const v = clamp(1.15 - camera.position.distanceTo(B ? B.p : camera.position) / 520, .06, 1);
   for (let i = 0; i < 3; i++) setTimeout(() => { tone(2400 + i * 300, 1500, .07, .07 * v, 'square'); tone(3100, 2200, .05, .05 * v, 'triangle'); }, i * 110);
-  if (B && camera.position.distanceTo(B.p) < 260) sayW('雀仔', rnd() < .5 ? '吱吱！有人！' : '吱——！吱吱！', '#9ad86a', 1.4);
+  if (B && camera.position.distanceTo(B.p) < 260) sayW('小鳥', rnd() < .5 ? '吱吱！有人！' : '吱——！吱吱！', '#9ad86a', 1.4);
 }

@@ -223,7 +223,7 @@ function backDoorTick(dt) {
   const P = ZONES.basement.peek, has = P.includes(BK.peekBox);
   if (th > .05 && !has) P.push(BK.peekBox); else if (th <= .05 && has) P.splice(P.indexOf(BK.peekBox), 1);
   // a nudge, the second time she leaves it open
-  if (LEVEL === 'basement' && !NET.on && mom.active && mom.visits >= 2 && th > 1 && !BK.said.door && STATE === 'play') { BK.said.door = 1; toast('樓梯頂道門開住——趁太太喺下面，可以爬樓梯溜出去', 4.2); }
+  if (LEVEL === 'basement' && !NET.on && mom.active && mom.visits >= 2 && th > 1 && !BK.said.door && STATE === 'play') { BK.said.door = 1; toast('樓梯頂的門開着——趁太太在下面，爬樓梯溜出去', 4.2); }
 }
 
 // ---------- the clothesline ----------
@@ -236,7 +236,7 @@ function zipNear(L) {
 function zipInput(L) {
   if (!zipNear(L)) return false;
   L.line = { s: BK.s0, v: 10 }; L.climbing = false; L.mantle = null; L.grounded = false; L.vel.set(0, 0, 0); L.crouch = false; SND.swish(); tone(520, 760, .18, .05, 'triangle');
-  if (!BK.said.ride) { BK.said.ride = 1; toast(TOUCH ? '捉實衣架！按「跳」可以中途鬆手' : '捉實衣架！撳 Space 可以中途鬆手', 2.6); }
+  if (!BK.said.ride) { BK.said.ride = 1; toast(TOUCH ? '捉實衣架！按「跳」可以中途鬆手' : '抓緊衣架！按 Space 可中途鬆手', 2.6); }
   return true;
 }
 function lineOff(C, jumped) {
@@ -286,20 +286,20 @@ function backTick(dt) {
   for (const C of party) if (C.line && C !== leader) lineOff(C, false);   // switched away mid-ride: let go
   const L = leader; if (!L || STATE !== 'play') return;
   if (LEVEL === 'kitchen' && mine(L)) {
-    if (inStore(L.pos) && !BK.said.store) { BK.said.store = 1; toast('儲物房：呢度冇人望到你，整出聲都冇人聽到。架上啲嘢拎得，拎完過一陣會補返', 4.2); }
+    if (inStore(L.pos) && !BK.said.store) { BK.said.store = 1; toast('儲物房：這裡沒人看得到也聽不到你。架上的東西可以拿，之後會補回', 4.2); }
     // the living room reached round the back, before the door's open
     if (!LIV.open && playerChars().some(C => C.pos.x > 314 && C.pos.x < 900 && C.pos.z > -230 && C.pos.z < 232 && C.pos.y < 60)) {
       if (!KS.backLiv) { KS.backLiv = true; if (KS.mp) mpAdvance(); }
-      if (!KS.mp && KS.ch2 && QUESTS === SP_Q2 && quest === 0) { setQuest(1); say('爸爸', '由後面條走廊都入到客廳！遙控器應該喺沙發前面嘅咖啡枱。', '#f5f0e6', 3.4); }
+      if (!KS.mp && KS.ch2 && QUESTS === SP_Q2 && quest === 0) { setQuest(1); say('爸爸', '後面的走廊也通往客廳！遙控器應該在沙發前的咖啡枱上。', '#f5f0e6', 3.4); }
     }
   }
 }
 function backHint(L) {
-  if (L.line) return TOUCH ? '滑緊……按「跳」可以中途鬆手' : '滑緊……撳 Space 可以中途鬆手';
-  if (zipNear(L)) return TOUCH ? '按「用」捉住衣架，沿晾衫繩滑去走廊尾' : '撳 E 捉住衣架，沿晾衫繩滑去走廊尾';
-  if (!BK.used && !L.climbing && L.pos.y < 40 && L.pos.x > -70 && L.pos.x < 60 && L.pos.z < -540 && L.pos.z > -612) return '爬上報紙、鞋櫃同鞋盒，捉住頂嗰個衣架就可以滑過成條走廊';
-  if (inStore(L.pos) && L.pos.y < 9 && Math.hypot(L.pos.x + 30, L.pos.z + 238) < 18) return '牆腳個窿通去廚房櫃底——一出去就係太太腳邊，小心';
-  if (L.pos.y < 9 && L.pos.x > -40 && L.pos.x < -20 && L.pos.z > -232 && L.pos.z < -168) return '櫃底條窿通去後面嘅儲物房（嗰度冇人望到你）';
-  if (PEST.st === 'off' && L.pos.y < 30 && L.pos.x > 630 && L.pos.x < 750 && L.pos.z < -580 && L.pos.z > -612) return '後門底有個貓門——鑽出去就係屋外花園';
+  if (L.line) return TOUCH ? '滑緊……按「跳」可以中途鬆手' : '滑行中……按 Space 可中途鬆手';
+  if (zipNear(L)) return TOUCH ? '按「用」抓住衣架，沿晾衫繩滑到走廊尾' : '按 E 抓住衣架，沿晾衫繩滑到走廊尾';
+  if (!BK.used && !L.climbing && L.pos.y < 40 && L.pos.x > -70 && L.pos.x < 60 && L.pos.z < -540 && L.pos.z > -612) return '爬上報紙、鞋櫃和鞋盒，抓住頂端的衣架就能滑過走廊';
+  if (inStore(L.pos) && L.pos.y < 9 && Math.hypot(L.pos.x + 30, L.pos.z + 238) < 18) return '牆腳的洞通往廚房櫃底——出口就在太太腳邊，小心';
+  if (L.pos.y < 9 && L.pos.x > -40 && L.pos.x < -20 && L.pos.z > -232 && L.pos.z < -168) return '櫃底的洞通往後面的儲物房（那裡沒人看得到你）';
+  if (PEST.st === 'off' && L.pos.y < 30 && L.pos.x > 630 && L.pos.x < 750 && L.pos.z < -580 && L.pos.z > -612) return '後門底有貓門——鑽出去就是花園';
   return '';
 }

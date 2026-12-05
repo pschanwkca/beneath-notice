@@ -111,7 +111,7 @@ function resolveH(C, allowStep) {
       if (c.t === 'h') { if (slopePush(C, c, allowStep)) any = true; continue; }
       if (c.y1 <= C.pos.y + .001 || c.y0 >= C.pos.y + bodyH(C)) continue;   // a tower collides as tall as the whole tower
       // a gap a little lower than you are (under the fridge, a low shelf): duck down and squeeze in
-      if (!C.colH && !C.crouch && C.grounded && c.y0 >= C.pos.y + C.h * .8 && c.y0 - C.pos.y > 3.6 && xzHit(c, C.pos.x, C.pos.z, C.r, _h)) { C.crouch = true; C.autoCrouch = true; if (C === leader && !C.saidDuck) { C.saidDuck = 1; toast(`${C.S.name}縮低身鑽咗入去`); } continue; }
+      if (!C.colH && !C.crouch && C.grounded && c.y0 >= C.pos.y + C.h * .8 && c.y0 - C.pos.y > 3.6 && xzHit(c, C.pos.x, C.pos.z, C.r, _h)) { C.crouch = true; C.autoCrouch = true; if (C === leader && !C.saidDuck) { C.saidDuck = 1; toast(`${C.S.name}彎身鑽了進去`); } continue; }
       if (!xzHit(c, C.pos.x, C.pos.z, C.r, _h)) continue;
       const rise = c.y1 - C.pos.y;
       if (allowStep && rise <= STEP && C.grounded) { C.pos.y = c.y1; continue; }
@@ -201,7 +201,7 @@ function updLeader(C, dt) {
   const mv = ctl && !C.swingLock ? readMove() : { x: 0, y: 0, m: 0, run: false }; const inX = mv.x, inY = mv.y;   // (spinning someone round: the stick turns the spin — e52_swing)
   const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
   let wx = fx * inY + rx * inX, wz = fz * inY + rz * inX; const wl = Math.hypot(wx, wz); if (wl > 0) { wx /= wl; wz /= wl; }
-  if (ctl && pressed.KeyC) { if (C.crouch && ceilAt(C.pos.x, C.pos.z, C.pos.y + .1)[0] < C.pos.y + C.h) toast('上面太矮，企唔起身'); else { C.crouch = !C.crouch; C.autoCrouch = false; } }
+  if (ctl && pressed.KeyC) { if (C.crouch && ceilAt(C.pos.x, C.pos.z, C.pos.y + .1)[0] < C.pos.y + C.h) toast('太矮了，站不起來'); else { C.crouch = !C.crouch; C.autoCrouch = false; } }
   C.climbCD = Math.max(0, (C.climbCD || 0) - dt); if (C.rollT > 0) C.rollT -= dt; C.overhang = Math.max(0, (C.overhang || 0) - dt); C.pushing = false;
   if (C.tumble > 0) C.tumble -= dt;
   if (C.mantle) {
@@ -223,7 +223,7 @@ function updLeader(C, dt) {
   let dvx = tx - C.vel.x, dvz = tz - C.vel.z; const dl = Math.hypot(dvx, dvz); if (dl > acc && acc > 0) { dvx *= acc / dl; dvz *= acc / dl; }
   if (C.tumble > 0) { if (C.grounded) { C.vel.x *= 1 - 5 * dt; C.vel.z *= 1 - 5 * dt; } } else { C.vel.x += dvx; C.vel.z += dvz; }
   if (wl > 0 && !(C.tumble > 0)) C.yaw = angDamp(C.yaw, Math.atan2(wx, wz), 13, dt);
-  if (ctl && pressed.Space && C.grounded && base) { if (!C.noJumpT || T - C.noJumpT > 3) { C.noJumpT = T; toast('頭上有人，跳唔到——叫佢哋先落嚟'); } }
+  if (ctl && pressed.Space && C.grounded && base) { if (!C.noJumpT || T - C.noJumpT > 3) { C.noJumpT = T; toast('頭上有人，跳不了——先讓他們下來'); } }
   else if (ctl && pressed.Space && C.grounded && !C.drag) { C.vel.y = 47 * C.S.jmp; C.grounded = false; C.squash = -.55; C.crouch = false; SND.jump(); }
   else if (ctl && pressed.Space && C.id === 'bat' && !C.grounded && !base) batFlap(C);
   if (C.dashT > 0) hogDash(C, dt); chargeJump(C, dt, ctl);
@@ -251,8 +251,8 @@ function updLeader(C, dt) {
   const hs = Math.hypot(C.vel.x, C.vel.z); C.spd = hs;
   C.state = base && C.grounded ? (hs > .8 ? 'stackwalk' : 'stack') : C.dashT > 0 ? 'roll' : C.tumble > 0 ? 'tumble' : C.gliding ? 'glide' : !C.grounded ? 'air' : hs > .8 ? (C.crouch ? 'sneak' : 'walk') : (C.crouch ? 'crouch' : 'idle');
   // a broken number (NaN) is put back where this character last stood, not sent to the checkpoint
-  if (!Number.isFinite(C.pos.x + C.pos.y + C.pos.z)) { nlog('救返：' + C.S.name + ' 位置壞咗（NaN），放返上一個位置'); if (C.okPos) C.pos.copy(C.okPos); else C.pos.set(...CPS[cp]); C.vel.set(0, 0, 0); }
-  else if (C.pos.y < -400 || (WORLD && C.pos.y < -5 && !zoneAt(C.pos, 30))) { nlog('救返：' + C.S.name + ' 跌出地圖 ' + C.pos.toArray().map(v => v.toFixed(0)).join(',') + ' → 存檔點 ' + cp); C.pos.set(...CPS[cp]); C.vel.set(0, 0, 0); }
+  if (!Number.isFinite(C.pos.x + C.pos.y + C.pos.z)) { nlog('救回：' + C.S.name + ' 位置出錯（NaN），已放回上一個位置'); if (C.okPos) C.pos.copy(C.okPos); else C.pos.set(...CPS[cp]); C.vel.set(0, 0, 0); }
+  else if (C.pos.y < -400 || (WORLD && C.pos.y < -5 && !zoneAt(C.pos, 30))) { nlog('救回：' + C.S.name + ' 跌出地圖 ' + C.pos.toArray().map(v => v.toFixed(0)).join(',') + ' → 存檔點 ' + cp); C.pos.set(...CPS[cp]); C.vel.set(0, 0, 0); }
   else (C.okPos || (C.okPos = V3())).copy(C.pos);
 }
 function resolveClimb(C) {
@@ -277,7 +277,7 @@ function updClimb(C, dt, inX, inY, ctl, run) {
     if (inY < -.3) { C.leap = null; C.climbing = false; C.vel.set(n.x * 24, 40, n.z * 24); C.climbCD = .45; C.yaw = Math.atan2(n.x, n.z); SND.jump(); C.state = 'air'; return; }
     const cost = C.id === 'gecko' ? 2 : LEAP.cost;
     if (C.leap || C.leapCD > 0) { }
-    else if (C.stamina < cost + 2) { if (C === leader) toast('體力唔夠彈上去，慢慢爬或者搵位企穩先'); }
+    else if (C.stamina < cost + 2) { if (C === leader) toast('體力不足，先慢慢爬或找地方站穩'); }
     else { let lx = inX, ly = Math.max(0, inY); if (Math.hypot(lx, ly) < .3) { lx = 0; ly = 1; } const l = Math.hypot(lx, ly); C.leap = { x: lx / l, y: ly / l, t: 0, d: C.h * (ly / l > .5 ? LEAP.up : LEAP.side) }; C.stamina -= cost; SND.jump();
       for (let i = 0; i < 6; i++) emit(V3(C.pos.x + n.x * .6, C.pos.y + R(0, C.h * .5), C.pos.z + n.z * .6), V3(n.x * R(4, 10) + R(-3, 3), R(-4, 2), n.z * R(4, 10) + R(-3, 3)), new THREE.Color(.7, .64, .56), R(.12, .24), R(.3, .6), 60, .6); }
   }
@@ -467,9 +467,9 @@ function cdHUD() {
   const tu = $('touch'); if (tu && !tu.hidden) { const v = k.toFixed(3); if (tu.style.getPropertyValue('--cd') !== v) tu.style.setProperty('--cd', v); tu.classList.toggle('cdOn', on); }
 }
 function fireGun(grow) {
-  if (!leader || leader.id !== 'dad') return; if (looseHeld(leader)) { toast('手揸住嘢，開唔到槍——E 放低先'); return; }
-  if (!aimRes) { toast('瞄準可以改變大小的東西（會發光）再開槍'); return; }
-  if (cells < 1) { toast('尺寸槍能量不足，等一下會慢慢充回'); return; }
+  if (!leader || leader.id !== 'dad') return; if (looseHeld(leader)) { toast('手上拿着東西——按 E 放下才能開槍'); return; }
+  if (!aimRes) { toast('瞄準會發光的東西再開槍'); return; }
+  if (cells < 1) { toast('尺寸槍能量不足，稍後會回復'); return; }
   if (ACD.gun > T) return;
   const r = aimRes.r; const nt = clamp(r.target * (grow ? 2 : .5), r.min, r.max);
   if (Math.abs(nt - r.target) < 1e-3) { toast(grow ? `${r.name}已經放到最大了` : `${r.name}已經縮到最小了`); return; }
@@ -503,7 +503,7 @@ const MOM_PATH = [
   { x: -252, z: 86 }, { x: -252, z: -244, line: 'leave' }
 ].map(n => ({ ...n, x: n.x + BO.x, z: n.z + BO.z, look: n.look && [n.look[0] + BO.x, n.look[1] + BO.y, n.look[2] + BO.z] }));
 const MOM_LINES = [
-  { enter: '老公？你在下面嗎？', bench: '實驗室怎麼亂成這樣……機器還在冒火花。', shelf: 'Origin Dynamics 的人又打電話來找你了。', boxes: '你又躲起來做實驗了？', center: '……手機也沒帶走。', leave: '我報警了。你快點回來。' },
+  { enter: '老公？你在下面嗎？', bench: '實驗室亂成一團……機器還在冒火花。', shelf: 'Origin Dynamics 的人又打電話來找你了。', boxes: '你又躲起來做實驗了？', center: '……手機也沒帶走。', leave: '我報警了。你快點回來。' },
   { enter: '老公……？', bench: '女兒一直問爸爸去了哪裡。', shelf: '那些人說，不准我們碰你的東西。', boxes: '……', center: '求你了，快點回來。', leave: '……' }
 ];
 function momY(x, z) { x -= BO.x; z -= BO.z; return (x < -200 && z < 71 ? clamp((60 - z) * .909 + 10, 0, 260) : 0) + BO.y; }
@@ -638,9 +638,9 @@ function partyLayout() {
   R.style.setProperty('--eyeW', Math.round(Math.max(100, Math.min(280, 2 * Math.min(cx - qR, b.left - cx) - 16))) + 'px');
 }
 QUESTS = [
-  { t: '離開工作枱', s: '找路下到地面。你很輕，直接跳下去也不會受傷' },
+  { t: '離開工作枱', s: '下到地面。你很輕，直接跳下去也沒事' },
   { t: '找到牆腳的裂縫', s: '左邊牆腳，好像有人在等你' },
-  { t: '移開紙箱', s: '熊可以推開它，或者用爸爸的尺寸槍把它縮小' },
+  { t: '移開紙箱', s: '讓熊推開，或用爸爸的尺寸槍縮小它' },
   { t: '跟着前拍檔進入牆內', s: '穿過牆腳的洞，沿着隧道走' }
 ];
 const BASE_Q = QUESTS;
@@ -681,37 +681,37 @@ function updHUD(dt) {
   cdHUD();
   let h = '';
   const ph = L.id === 'bear' && !STK ? pushTarget(L) : null;
-  if (NET.on && L.frozen) h = L.toyAt === 'box' ? `你被收在${L.toyPlace || '某處'}裡——要隊友帶 Prototype 走過來救你` : L.toyAt === 'hand' ? '你正被拿走……' : (TOUCH ? '靈魂出竅：搖桿飄 · 「我喺度」叫隊友 · 撳上面頭像換鏡頭' : '靈魂出竅：WASD 飄 · Space／C 上落 · F 叫隊友 · 撳上面頭像或 Tab 換鏡頭');
+  if (NET.on && L.frozen) h = L.toyAt === 'box' ? `你被收進${L.toyPlace || '某處'}——等隊友帶 Prototype 來救` : L.toyAt === 'hand' ? '你正被拿走……' : (TOUCH ? '靈魂出竅：搖桿移動 · 「我在這」呼叫隊友 · 點頭像換鏡頭' : '靈魂出竅：WASD 移動 · Space／C 升降 · F 呼叫隊友 · Tab 換鏡頭');
   else if (NET.on && !mine(L)) h = '隊友正在帶着你行動……';
   else if (jarHint(L)) h = jarHint(L);
   else if (stackHintK && stackHintText()) h = stackHintText();
   else if (TOY.rescuing) h = `正在搖醒${TOY.rescuing.S.name}…… ${Math.min(99, Math.round(TOY.rescuing.rescueT / 1.4 * 100))}%`;
-  else if (pg.length && PROTO > 0 && !L.climbing) h = `${TOUCH ? '按「復活」' : '<kbd>R</kbd>'} 用 Prototype 救返${pg.length > 1 ? `呢度 ${pg.length} 個隊友` : pg[0].S.name}（體力上限 -20%）`;
-  else if (fz && !L.climbing && fz.toyAt === 'box') h = PROTO > 0 ? `${fz.S.name}被收在${fz.toyPlace || '某處'}裡——帶 Prototype 去${fz.toyPlace || '某處'}，一支救返晒入面嘅人` : `${fz.S.name}被收在${fz.toyPlace || '某處'}裡——要先找到 Prototype 藥水才救得回`;
+  else if (pg.length && PROTO > 0 && !L.climbing) h = `${TOUCH ? '按「復活」' : '<kbd>R</kbd>'} 用 Prototype 救回${pg.length > 1 ? `這裡的 ${pg.length} 個隊友` : pg[0].S.name}（體力上限 -20%）`;
+  else if (fz && !L.climbing && fz.toyAt === 'box') h = PROTO > 0 ? `${fz.S.name}被收進${fz.toyPlace || '某處'}——帶 Prototype 到${fz.toyPlace || '某處'}，一支救回所有人` : `${fz.S.name}被收進${fz.toyPlace || '某處'}——先找 Prototype 藥水`;
   else if (fz && !L.climbing && fz.toyAt === 'hand') h = `${fz.S.name}正被拿走！`;
-  else if (fz && !L.climbing && fz.toyAt === 'floor') h = `${fz.S.name}變成了玩具——趁還沒被收走，走到他旁邊就能搖醒他`;
-  else if (L.id === 'cham' && tongueAim && !L.climbing) h = tongueAim.item ? (TOUCH ? '按「舌」用舌頭拿過來' : '左鍵 用舌頭拿過來') : (TOUCH ? '按「舌」黐住那裡飛過去' : '左鍵 吐舌頭黐住那裡飛過去');
+  else if (fz && !L.climbing && fz.toyAt === 'floor') h = `${fz.S.name}變成玩具了——趁未被收走，走近搖醒他`;
+  else if (L.id === 'cham' && tongueAim && !L.climbing) h = tongueAim.item ? (TOUCH ? '按「舌」用舌頭拿過來' : '左鍵 用舌頭拿過來') : (TOUCH ? '按「舌」黏住那裡飛過去' : '左鍵 吐舌頭黏住那裡飛過去');
   else if (L.id === 'cham' && L.camo > .85) h = '變色中——停着不動很難被看見';
-  else if (L.id === 'sq' && L.carry) h = TOUCH ? `抱着${L.carry.S.name}——跳起按住「跳」一起滑翔 · 再按「抱」放下` : `抱着${L.carry.S.name}——跳起按住 <kbd>Space</kbd> 一起滑翔 · 左鍵放下`;
+  else if (L.id === 'sq' && L.carry) h = TOUCH ? `抱着${L.carry.S.name}——按住「跳」一起滑翔 · 「抱」放下` : `抱着${L.carry.S.name}——按住 <kbd>Space</kbd> 一起滑翔 · 左鍵放下`;
   else if (hxHint(L)) h = hxHint(L);
   else if (crewHint(L)) h = crewHint(L);
-  else if (L.drag) h = TOUCH ? `拉住「${L.drag.r.name}」——向後行拖住走 · 再按「拉」放手` : `拉住「${L.drag.r.name}」——向後行拖住走 · 放開右鍵放手`;
-  else if (ph) h = TOUCH ? `按「推」推動「${ph.name}」 · 按「拉」抓住拖走` : `左鍵 推「${ph.name}」 · 按住左鍵 推着走 · 按住右鍵 拉`;
+  else if (L.drag) h = TOUCH ? `拉着「${L.drag.r.name}」——後退拖動 · 「拉」放手` : `拉着「${L.drag.r.name}」——後退拖動 · 放開右鍵放手`;
+  else if (ph) h = TOUCH ? `「推」推動「${ph.name}」 · 「拉」拖走` : `左鍵推「${ph.name}」 · 按住左鍵持續推 · 按住右鍵拉`;
   else if (TOUCH) {
-    if (L.climbing) h = '推搖桿攀爬 · 按「跳」彈上去（用體力）· 向下拉再按「跳」跳開';
+    if (L.climbing) h = '推搖桿攀爬 · 「跳」向上彈（耗體力）· 向下拉＋「跳」離開';
     else if (L.id === 'sq' && !L.grounded) h = '按住「跳」滑翔';
     else if (aimRes) h = `按「放大」或「縮小」改變「${aimRes.r.name}」`;
-    else if (LEVEL === 'basement' && quest === 2 && L.id !== 'bear' && L.id !== 'dad') h = '點右上角頭像，換熊去推或換爸爸用尺寸槍';
+    else if (LEVEL === 'basement' && quest === 2 && L.id !== 'bear' && L.id !== 'dad') h = '點頭像：換熊推，或換爸爸用尺寸槍';
     else if (LVL.hint(L)) h = LVL.hint(L);
     else if (L.crouch) h = '潛行中，比較不容易被發現';
-    else if (playT < 14) h = NET.on ? '推搖桿撞向牆壁就會攀爬 · 按「表情」同隊友打招呼' : '推搖桿撞向牆壁就會攀爬 · 點頭像換角色';
-  } else if (L.climbing) h = '<kbd>W</kbd><kbd>S</kbd> 上下 · <kbd>A</kbd><kbd>D</kbd> 橫移 · <kbd>Space</kbd> 彈上去（用體力）· <kbd>S</kbd>+<kbd>Space</kbd> 跳開';
+    else if (playT < 14) h = NET.on ? '推向牆壁就能攀爬 · 「表情」向隊友打招呼' : '推向牆壁就能攀爬 · 點頭像換角色';
+  } else if (L.climbing) h = '<kbd>W</kbd><kbd>S</kbd> 上下 · <kbd>A</kbd><kbd>D</kbd> 橫移 · <kbd>Space</kbd> 向上彈 · <kbd>S</kbd>+<kbd>Space</kbd> 離開';
   else if (L.id === 'sq' && !L.grounded) h = '按住 <kbd>Space</kbd> 滑翔';
   else if (aimRes) h = `左鍵 放大 · 右鍵 縮小「${aimRes.r.name}」`;
-  else if (LEVEL === 'basement' && quest === 2 && L.id !== 'bear' && L.id !== 'dad') h = '<kbd>Tab</kbd> 換成熊去推，或換爸爸用尺寸槍';
+  else if (LEVEL === 'basement' && quest === 2 && L.id !== 'bear' && L.id !== 'dad') h = '<kbd>Tab</kbd> 換熊推，或換爸爸用尺寸槍';
   else if (LVL.hint(L)) h = LVL.hint(L);
-  else if (L.crouch) h = '潛行中，比較不容易被發現 · <kbd>C</kbd> 站起來';
-  else if (playT < 14) h = NET.on ? '走向牆壁按住 <kbd>W</kbd> 就會攀爬 · 按住 <kbd>T</kbd> 用表情' : '走向牆壁按住 <kbd>W</kbd> 就會攀爬 · <kbd>Tab</kbd> 換角色';
+  else if (L.crouch) h = '潛行中，較難被發現 · <kbd>C</kbd> 站起';
+  else if (playT < 14) h = NET.on ? '對着牆按住 <kbd>W</kbd> 攀爬 · 按住 <kbd>T</kbd> 表情' : '對着牆按住 <kbd>W</kbd> 攀爬 · <kbd>Tab</kbd> 換角色';
   hint(h);
 }
 
@@ -778,7 +778,7 @@ function startGame(ch = 0) {
   // the prologue starts inside the machine's field (the prep area); walking out drops you on the workbench
   $('start').hidden = true; playT = 0; quest = 0; cp = 0; meter = 0; fails = 0; requestLock(); loadLevel('portal');
 }
-const INTRO = [[.5, '爸爸', '……我、我真的變小了？', '#f5f0e6'], [2.5, '助手', '教授！我們全部都縮小了——還變成了動物？！', '#e8c9a8'], [4.6, '老友', '這張工作枱怎麼高得像懸崖一樣……', '#d9a675'], [6.6, '爸爸', '先下去。記住，千萬不能被任何人看見。一被看見，縮小態就會定型。', '#f5f0e6']];
+const INTRO = [[.5, '爸爸', '……我、我真的變小了？', '#f5f0e6'], [2.5, '助手', '教授！我們都縮小了——還變成了動物？！', '#e8c9a8'], [4.6, '老友', '這張工作枱怎麼高得像懸崖一樣……', '#d9a675'], [6.6, '爸爸', '先下去。記住：絕不能被人看見，否則縮小態會定型。', '#f5f0e6']];
 function updIntro(dt) {
   introT += dt; const t = introT;
   for (const L of INTRO) if (t - dt < L[0] && t >= L[0]) say(L[1], L[2], L[3], L[0] === 6.6 ? 4.6 : 2.1);
@@ -804,7 +804,7 @@ function winBasement() {
     if (!mom.said.lead) g.wave = !blocked && d < 120;
     // the way is open: she turns and leads everyone through the hole, along the tunnel and into the wall
     if (!blocked && d < 16 && leader.pos.y < BO.y + 3 && !mom.said.lead) {
-      mom.said.lead = 1; g.wave = false; setQuest(3); say('前拍檔', '三年了……我一直在等你。快進來，牆裡面比較安全。', '#b7d38a', 4.5);
+      mom.said.lead = 1; g.wave = false; setQuest(3); say('前拍檔', '三年了……我一直在等你。快進來，牆裡安全。', '#b7d38a', 4.5);
       npcWalk(g, [V3(-318, 0, 150).add(BO), V3(-345, 0, 150).add(BO), V3(70, 4, 15).add(HO), V3(30, 4, 8).add(HO), V3(-22, 4, -6).add(HO)], 13, () => { g.yaw = .9; });
     }
   }
@@ -863,7 +863,7 @@ function update(dt) {
     if (failT > 3.2) { STATE = 'play'; $('dead').classList.remove('on'); }
   } else if (STATE === 'end') {
     endT += dt; updCam(dt); if (STK) stkClear(); for (const F of party) if (F !== leader && !F.frozen) updFollower(F, leader, dt); hideOccluders();
-    if (endT > 3.6 && $('end').hidden) { const E = END_TXT || (NET.on ? ['第一章（多人）· 完', '零件與電池', '三個零件和電池都齊了。從通風口爬出去——下一站：車房的工作枱。'] : ['第一章 · 完', '找回核心', '核心找回來了，但它的光越來越弱。']); $('endA').textContent = E[0]; $('endB').textContent = E[1]; $('endC').textContent = E[2]; $('st3l').textContent = '鈕扣電池（總數）'; $('st3').textContent = gotBat;
+    if (endT > 3.6 && $('end').hidden) { const E = END_TXT || (NET.on ? ['第一章（多人）· 完', '零件與電池', '零件和電池都齊了。從通風口出去——下一站：車庫的工作枱。'] : ['第一章 · 完', '找回核心', '核心找回來了，但它的光越來越弱。']); $('endA').textContent = E[0]; $('endB').textContent = E[1]; $('endC').textContent = E[2]; $('st3l').textContent = '鈕扣電池（總數）'; $('st3').textContent = gotBat;
       $('end').hidden = false; $('hud').classList.add('off'); $('touch').hidden = true; if (document.pointerLockElement) document.exitPointerLock();
       const m = Math.floor(playT / 60), s = Math.floor(playT % 60); $('st1').textContent = `${m}:${String(s).padStart(2, '0')}`; $('st2').textContent = fails; $('st3').textContent = `${gotBat}/${batteries.length}`;
     }
@@ -1006,7 +1006,7 @@ async function init() {
   for (const id of ['hog', 'rab', 'coon', 'frog', 'bat', 'tort', 'mole']) { chars[id].root.visible = false; chars[id].pos.set(0, -900, 0); }
   party.push(chars.dad, chars.sq, chars.bear); buildMom();
   // the whole house is built now, once: walking from room to room never loads anything
-  const WL = { basement: [.42, '搭建地庫…'], wall: [.52, '搭建牆內…'], kitchen: [.58, '搭建廚房和客廳…'], garage: [.64, '搭建車房…'], yard: [.7, '搭建後園和陽光房…'] , road: [.72, '搭建馬路…'], park: [.75, '搭建公園…'], school: [.77, '搭建學校…'], portal: [.78, '打開縮小機的場域…'], roof: [.8, '搭建屋頂…'], garden: [.82, '搭建屋外花園…'] };
+  const WL = { basement: [.42, '搭建地庫…'], wall: [.52, '搭建牆內…'], kitchen: [.58, '搭建廚房和客廳…'], garage: [.64, '搭建車庫…'], yard: [.7, '搭建後園和陽光房…'] , road: [.72, '搭建馬路…'], park: [.75, '搭建公園…'], school: [.77, '搭建學校…'], portal: [.78, '打開縮小機的場域…'], roof: [.8, '搭建屋頂…'], garden: [.82, '搭建屋外花園…'] };
   await buildWorld(async id => { setLoad(...WL[id]); await tick(); });
   buildParticles(); enterZone('basement', true); scene.environment = ZONES.basement.envTex; placeStart();
   for (const id in chars) animChar(chars[id], .016);

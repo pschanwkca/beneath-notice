@@ -92,7 +92,7 @@ function ghostPingFx(id, own) {
   const C = chars[id]; if (!C) return; const V = GHOST.vis[id]; if (V) V.flare = 1;
   const d = camera.position.distanceTo(C.pos), v = own ? 1 : clamp(1 - d / 1600, .25, 1);
   tone(1320, 1760, .18, .045 * v, 'sine'); setTimeout(() => tone(1760, 2349, .22, .04 * v, 'sine'), 120); setTimeout(() => tone(2349, 2349, .35, .03 * v, 'triangle'), 240);
-  if (!own) toast(`${C.S.name}：我喺度！`, 2.2);
+  if (!own) toast(`${C.S.name}：我在這！`, 2.2);
   for (let i = 0; i < 22; i++) emit(V3(C.pos.x, C.pos.y + C.h * .6, C.pos.z), V3(R(-14, 14), R(10, 36), R(-14, 14)), new THREE.Color(.9, 1.9, 2), R(.2, .45), R(.5, 1.1), -10, 1);
 }
 function ghostRecv(d) { const C = chars[d.id]; if (!C || !d.p) return; GHOST.remote[d.id] = { p: V3(...d.p), t: performance.now() }; }

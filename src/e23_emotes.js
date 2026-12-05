@@ -9,7 +9,7 @@
 // =====================================================================
 const EMOTES = [
   { id: 'wave', name: '嗨！' }, { id: 'laugh', name: '哈哈' }, { id: 'love', name: '心心' }, { id: 'good', name: '讚' },
-  { id: 'huh', name: '咩話？' }, { id: 'shock', name: '嚇死' }, { id: 'cry', name: '喊' }, { id: 'angry', name: '嬲' }
+  { id: 'huh', name: '甚麼？' }, { id: 'shock', name: '嚇死' }, { id: 'cry', name: '哭' }, { id: 'angry', name: '嬲' }
 ];
 const STICK = {};   // STICK[charId][emoteId] = data URL
 const EMO = { open: false, sel: -1, dx: 0, dy: 0, bubbles: [], cd: 0, queue: [], kit: null, built: false };
@@ -133,7 +133,7 @@ function stickerFor(id, e, make) {
 // ---------- the wheel ----------
 function emoWheelFill() {
   const W = $('emoWheel'); if (!W) return; const id = leader ? leader.id : 'dad';
-  W.innerHTML = '<div class="ew-hub"><b>表情</b><small>' + (TOUCH ? '點一個' : '甩滑鼠揀 · 1–8') + '</small></div>' + EMOTES.map((E, i) => {
+  W.innerHTML = '<div class="ew-hub"><b>表情</b><small>' + (TOUCH ? '點一個' : '甩動滑鼠選擇 · 1–8') + '</small></div>' + EMOTES.map((E, i) => {
     const a = i / EMOTES.length * Math.PI * 2 - Math.PI / 2, src = stickerFor(id, E.id, EMO.open);
     return `<button class="ew-it${i === EMO.sel ? ' on' : ''}" data-i="${i}" style="--x:${(Math.cos(a) * 142).toFixed(1)}px;--y:${(Math.sin(a) * 142).toFixed(1)}px">${src ? `<img alt="" src="${src}">` : `<span class="ew-fb">${EMO_FALL[E.id]}</span>`}<em>${E.name}</em><kbd>${i + 1}</kbd></button>`;
   }).join('');

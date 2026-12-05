@@ -15,11 +15,11 @@
 // =====================================================================
 const GUIDE = { ch: -1, jT: 0, rT: 0, spots: [], spotT: 0, needK: '', told: {} };
 const MP_CH = [
-  { q: 0, n: '第一章', t: '屋企', s: '搵零件修好縮小機', g: '喺太太煮好晚飯之前，搵齊三件零件同遙控器電池，再由車房狗門走出後園' },
-  { q: 8, n: '第二章', t: '後園與鄰居家', s: '攞控制晶片', g: '潛入陳伯嘅陽光房，攞走書枱上嘅控制晶片' },
+  { q: 0, n: '第一章', t: '家', s: '找零件修好縮小機', g: '在太太煮好晚飯前，找齊三件零件和遙控器電池，再從車庫狗門出去' },
+  { q: 8, n: '第二章', t: '後園與鄰居家', s: '拿控制晶片', g: '潛入陳伯的陽光房，拿走書枱上的控制晶片' },
   { q: 12, n: '第三章', t: '馬路', s: '過馬路去公園', g: '按過路燈，全隊安全過馬路去公園' },
-  { q: 'park', n: '第四章', t: '公園', s: '幫晶片充電', g: '爬上滑梯塔頂，用陽光幫晶片充滿電' },
-  { q: 'school', n: '第五章', t: '學校', s: '搵備份密碼', g: '趁小息溜入課室，喺女兒儲物格搵備份密碼' }
+  { q: 'park', n: '第四章', t: '公園', s: '幫晶片充電', g: '爬上滑梯塔頂，讓晶片曬太陽充電' },
+  { q: 'school', n: '第五章', t: '學校', s: '找備份密碼', g: '趁小息溜進課室，在女兒的儲物格找備份密碼' }
 ];
 function mpChStart(c) { return c.q === 'park' ? MPQ_PARK : c.q === 'school' ? MPQ_SCHOOL : c.q; }
 function mpChOf(q) { let i = 0; for (let k = 0; k < MP_CH.length; k++) if (q >= mpChStart(MP_CH[k])) i = k; return i; }
@@ -38,9 +38,9 @@ function journeyHTML() {
 }
 function journeyCard(first) {
   const el = $('jcard'); if (!el) return;
-  el.innerHTML = `<div class="ic"><small class="k">${first ? '縮小機故障' : '還原清單'}</small><h2>${first ? '變返大要 5 樣嘢' : '仲差咩先變得返大'}</h2>
-    ${first ? '<p>部機還原失敗，大家仍然只有 4 厘米高。前拍檔喺牆腳等緊你哋——跟住佢上廚房。</p>' : ''}${journeyHTML()}
-    <p class="x">${first ? '暫停選單隨時睇返呢張清單 · ' : ''}${TOUCH ? '撳一下就收埋' : '撳一下或者等一陣就收埋'}</p></div>`;
+  el.innerHTML = `<div class="ic"><small class="k">${first ? '縮小機故障' : '還原清單'}</small><h2>${first ? '變回原狀需要 5 樣東西' : '還差甚麼才能變回原狀'}</h2>
+    ${first ? '<p>機器還原失敗，大家仍只有 4 厘米高。前拍檔在牆腳等你們——跟他上廚房。</p>' : ''}${journeyHTML()}
+    <p class="x">${first ? '可隨時在暫停選單查看這張清單 · ' : ''}${TOUCH ? '點一下關閉' : '點一下或稍等關閉'}</p></div>`;
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); GUIDE.jT = first ? 11 : 8;
 }
 function journeyOff() { const el = $('jcard'); if (el) el.classList.remove('on'); GUIDE.jT = 0; }
@@ -70,8 +70,8 @@ const FILM_MPKIT = { id: 'mpkit', len: 16.5, mus: .6,
   ],
   ev: [[.5, () => cineSay('縮小機', '警告：還原失敗。所有人仍然只有 4 厘米高。', '#9fd3ff', 3.4)],
     [4.2, () => cineSay('縮小機', '還原需要三件零件。', '#9fd3ff', 2)],
-    [6.4, () => cineSay('縮小機', '① 彈簧：爐頭旁邊。② 電容：洗手盆下面個櫃。③ 鏡片：廁所鏡櫃。', '#9fd3ff', 4.6)],
-    [11.6, () => cineSay('前拍檔', '太太煮緊晚飯……佢煮完之前搞掂。唔好俾任何人見到你哋。', '#b5d38a', 4.4)]]
+    [6.4, () => cineSay('縮小機', '① 彈簧：爐頭旁。② 電容：洗手盆下的櫃。③ 鏡片：廁所鏡櫃。', '#9fd3ff', 4.6)],
+    [11.6, () => cineSay('前拍檔', '太太在煮晚飯……要在她煮好前完成。別被任何人看見。', '#b5d38a', 4.4)]]
 };
 SC_FILMS.mpkit = FILM_MPKIT;   // (the host plays it for everyone — e41 'film')
 function guideKitchenFilm() {
@@ -90,22 +90,22 @@ function guideHeader() {
 }
 // ---------- 角色卡 ----------
 const ROLE = {
-  dad: ['放大或者縮細嘢——連隊友都得', '擋路嘅門擋、太細嘅窿、要墊腳嘅箱；射細隊友鑽窿，射大佢就易俾人見到'],
-  sq: ['由高處滑翔落去，仲可以抱住隊友一齊飛', '枱面、雪櫃頂、屋頂之間嘅大距離'],
-  bear: ['推得郁重嘢，揈人都揈得最遠', '門擋、木箱、監視鏡頭'],
-  cham: ['企定唔郁就會變色隱形；伸脷攞遠處嘅細嘢', '大人望過嚟嗰陣、攞唔到嘅零件'],
-  hog: ['縮成波衝出去，撞跌擋路嘅嘢', '架上嘅嘢、監視鏡頭、細件障礙物'],
-  rab: ['跳到好高；育兒袋袋住幾件道具', '高嘅掣、門扣；放彈簧墊幫隊友上去'],
-  coon: ['遠距離彈石仔整聲，引開大人', '大人望住你哋要經過嘅地方'],
-  frog: ['熄燈、關電器，大人會行過去睇', '客廳電視、燈掣、插蘇'],
-  bat: ['喺枱底倒吊匿埋；回聲睇到牆後面', '搵零件、睇大人喺邊'],
-  tort: ['縮殼就唔會俾人見到，隊友可以踩住你上高', '開揚嘅地方、墊腳'],
-  mole: ['喺草地同沙鑽落地底，冇人見到', '後園、公園、學校花槽']
+  dad: ['放大或縮小物件——隊友也可以', '擋路的門擋、太小的洞、墊腳的箱；縮小隊友可鑽洞，放大則容易被發現'],
+  sq: ['從高處滑翔，還能抱着隊友一起飛', '枱面、雪櫃頂、屋頂之間的大距離'],
+  bear: ['推得動重物，甩人也甩得最遠', '門擋、木箱、監視鏡頭'],
+  cham: ['站着不動就會變色隱形；伸舌頭拿遠處的小東西', '大人望過來時、拿不到的零件'],
+  hog: ['縮成球衝出去，撞倒擋路的東西', '架上的東西、監視鏡頭、小型障礙物'],
+  rab: ['跳到好高；育兒袋袋住幾件道具', '高處的開關、門扣；放彈簧墊幫隊友上去'],
+  coon: ['遠距離彈石子製造聲響，引開大人', '大人盯着你們要經過的地方'],
+  frog: ['關燈、關電器，大人會走過去查看', '客廳電視、燈掣、插蘇'],
+  bat: ['在枱底倒吊躲藏；回聲能看到牆後', '找零件、看大人在哪'],
+  tort: ['縮進殼就不會被看見，隊友可踩着你上高處', '開揚的地方、墊腳'],
+  mole: ['在草地和沙裡鑽進地底，沒人看得到', '後園、公園、學校花槽']
 };
 function roleCard(C) {
   const el = $('rcard'), R = C && ROLE[C.id]; if (!el || !R) return; const S = C.S;
-  el.innerHTML = `<div class="ic"><div class="rh">${PORTRAITS[C.id] ? `<img alt="" src="${PORTRAITS[C.id]}">` : ''}<div><small class="k">你嘅角色</small><h3>${S.name}<em>${S.role || ''}</em></h3></div></div>
-    <p class="only"><b>只有你：</b>${R[0]}</p><p><b>用喺：</b>${R[1]}</p><p class="how">${S.abil || ''}${TOUCH ? '' : ' · ' + (S.desc || '')}</p></div>`;
+  el.innerHTML = `<div class="ic"><div class="rh">${PORTRAITS[C.id] ? `<img alt="" src="${PORTRAITS[C.id]}">` : ''}<div><small class="k">你的角色</small><h3>${S.name}<em>${S.role || ''}</em></h3></div></div>
+    <p class="only"><b>只有你：</b>${R[0]}</p><p><b>用途：</b>${R[1]}</p><p class="how">${S.abil || ''}${TOUCH ? '' : ' · ' + (S.desc || '')}</p></div>`;
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); GUIDE.rT = 9;
 }
 function guidePrep() { howtoPrep(() => setTimeout(() => { if (leader && (STATE === 'play' || STATE === 'intro')) roleCard(leader); }, 500)); }
@@ -118,7 +118,7 @@ function guideNeed() {
   if (key === GUIDE.needK) return; GUIDE.needK = key;
   if (!ids.length) { el.hidden = true; el.innerHTML = ''; return; }
   el.hidden = false;
-  el.innerHTML = `<span class="l">用得着</span>${ids.map(id => { const here = chars[id] && party.includes(chars[id]), who = NET.on && NET.slots[id] ? nameOf(NET.slots[id]) : here ? '' : '冇人揀';
+  el.innerHTML = `<span class="l">用得着</span>${ids.map(id => { const here = chars[id] && party.includes(chars[id]), who = NET.on && NET.slots[id] ? nameOf(NET.slots[id]) : here ? '' : '沒人選';
     return `<span class="c${here ? '' : ' off'}">${PORTRAITS[id] ? `<img alt="" src="${PORTRAITS[id]}">` : ''}${SP[id].name}${who ? `<em>${who}</em>` : ''}</span>`; }).join('')}`;
 }
 // ---------- marks where your ability works ----------

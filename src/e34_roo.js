@@ -10,7 +10,7 @@
 //  · online: every use is sent to everyone (each machine moves its own players; the host does the noise)
 // =====================================================================
 const POUCH_ITEMS = [
-  { id: 'spring', name: '彈簧墊', n: 3, desc: '放喺腳邊，踩上去彈好高，隊友都用得',
+  { id: 'spring', name: '彈簧墊', n: 3, desc: '放在腳邊，踩上去彈得很高，隊友也能用',
     svg: '<rect x="8" y="31" width="24" height="4.5" rx="2"/><rect x="10" y="6" width="20" height="4" rx="2"/><path d="M12 28.5 28 25 12 21.5 28 18 12 14.5 28 11"/>' }
 ];
 const POUCH = { store: [], entries: [], open: false, sel: -1, last: 0, dx: 0, dy: 0, t0: 0, held: false, cnt: {}, slow: 1, springs: [], winds: [], clouds: [], pulls: [] };
@@ -95,9 +95,9 @@ function pouchMark() {
   W.querySelectorAll('.pw-seg').forEach(p => { const i = +p.dataset.i, it = ITEMS[i]; p.classList.toggle('on', i === s && !!it); p.classList.toggle('out', !cnt(it)); });
   W.querySelectorAll('.pw-it').forEach(b => { const i = +b.dataset.i, it = ITEMS[i], c = cnt(it); b.classList.toggle('on', i === s); b.classList.toggle('out', !c); b.querySelector('i').textContent = c; });
   const it = ITEMS[s >= 0 && ITEMS[s] ? s : 0];
-  W.querySelector('.pw-n').textContent = it.name; W.querySelector('.pw-d').textContent = it.kind === 'tool' ? it.desc : it.desc + '（拎出嚟揸喺手）';
-  const c = cnt(it); W.querySelector('.pw-c').textContent = c ? (it.kind === 'tool' ? `剩 ${c} 個` : `袋入面 ${c} 個`) : '用晒';
-  W.querySelector('.pw-k').textContent = s >= 0 ? (TOUCH ? '點一下' : '放手就揀') : (TOUCH ? '點一樣嘢' : `甩滑鼠揀 · 1–${ITEMS.length}`) + `（袋入面 ${POUCH.store.length}/6）`;
+  W.querySelector('.pw-n').textContent = it.name; W.querySelector('.pw-d').textContent = it.kind === 'tool' ? it.desc : it.desc + '（拿出來握在手上）';
+  const c = cnt(it); W.querySelector('.pw-c').textContent = c ? (it.kind === 'tool' ? `剩 ${c} 個` : `袋裡 ${c} 個`) : '用完了';
+  W.querySelector('.pw-k').textContent = s >= 0 ? (TOUCH ? '點一下' : '放手即選') : (TOUCH ? '點選一樣物品' : `甩動滑鼠選擇 · 1–${ITEMS.length}`) + `（袋裡 ${POUCH.store.length}/6）`;
 }
 function pouchOpen() {
   const L = leader; if (POUCH.open || !isRoo(L) || STATE !== 'play' || PAUSED || L.frozen || EMO.open) return;
@@ -128,11 +128,11 @@ addEventListener('keydown', e => { if (POUCH.open && /^Digit[1-7]$/.test(e.code)
 function pouchUse(id) {
   const L = leader; if (!isRoo(L) || STATE !== 'play' || L.frozen) return;
   const it = POUCH_ITEMS.find(q => q.id === id); const i = POUCH_ITEMS.indexOf(it);
-  if (!(POUCH.cnt[id] > 0)) { toast(`育兒袋入面冇${it.name}喇`); return; }
+  if (!(POUCH.cnt[id] > 0)) { toast(`育兒袋裡沒有${it.name}了`); return; }
   if (id === 'spring') { if ((POUCH.cd || 0) > T) { toast(`彈簧墊冷卻中（${Math.ceil(POUCH.cd - T)} 秒）`); return; } POUCH.cd = T + 2.5; }
-  if (id === 'umb' && L.umbT > T) { toast('雨傘已經開咗'); return; }
+  if (id === 'umb' && L.umbT > T) { toast('雨傘已經打開了'); return; }
   const fx = Math.sin(L.yaw), fz = Math.cos(L.yaw); let a = L.pos.clone(), b = null;
-  if (id === 'spring') { a.set(L.pos.x + fx * 3.2, 0, L.pos.z + fz * 3.2); const [sup] = supportAt(a.x, a.z, 1, L.pos.y + 3); if (sup < L.pos.y - 6) { toast('呢度放唔穩彈簧墊'); return; } a.y = sup; }
+  if (id === 'spring') { a.set(L.pos.x + fx * 3.2, 0, L.pos.z + fz * 3.2); const [sup] = supportAt(a.x, a.z, 1, L.pos.y + 3); if (sup < L.pos.y - 6) { toast('這裡放不穩彈簧墊'); return; } a.y = sup; }
   else if (id === 'flour') { ray.setFromCamera(_sc, camera); const o = ray.ray.origin.clone(), d = ray.ray.direction.clone(); const [t] = rayHit(o, d, 300); b = o.addScaledVector(d, Math.min(t, 300) - .5); a = V3(L.pos.x + fx * 1.2, L.pos.y + L.h * .8, L.pos.z + fz * 1.2); }
   else if (id === 'wind') a.set(L.pos.x + fx * 2.4, L.pos.y, L.pos.z + fz * 2.4);
   POUCH.cnt[id]--; POUCH.last = i; refreshPartyHUD && refreshPartyHUD();
@@ -202,7 +202,7 @@ function magnetPull(C, own) {
   for (const [arr, k] of [[batteries, 'bat'], [VIALS, 'vial'], [CRUMBS, 'crumb']]) arr.forEach((q, i) => { if (!q.got && Math.hypot(q.x - p.x, q.z - p.z) < R0 && Math.abs(q.y - p.y) < 90) list.push({ q, k, i }); });
   const ring = new THREE.Mesh(new THREE.RingGeometry(1, 1.5, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x9ad8ff).multiplyScalar(2), transparent: true, opacity: .8, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
   ring.rotation.x = -Math.PI / 2; ring.position.set(p.x, p.y + .4, p.z); ring.userData.t = 0; fxGroup.add(ring); POUCH.pulls.push({ ring, t: 0, C, list, own });
-  tone(220, 880, .35, .05, 'sawtooth'); if (own && !list.length) setTimeout(() => toast('附近冇嘢吸得到'), 500);
+  tone(220, 880, .35, .05, 'sawtooth'); if (own && !list.length) setTimeout(() => toast('附近沒有東西可吸'), 500);
 }
 
 // ---------- every frame ----------
@@ -269,15 +269,15 @@ function pouchHint(L) {
 //  · online: every pick-up, put-down, throw and bite is sent to everyone; each machine moves the things
 // =====================================================================
 const LOOSE_T = {
-  cap: { name: '樽蓋', desc: '掟出去：跌落地嗰度會響，引人過去', use: '掟', throw: true,
+  cap: { name: '樽蓋', desc: '丟出去：落地處會發出聲響，引人過去', use: '丟', throw: true,
     svg: '<ellipse cx="20" cy="17" rx="13" ry="5"/><path d="M7 17v6c0 2.8 5.8 5 13 5s13-2.2 13-5v-6"/><path d="M11 22v4M16 23.5v4M24 23.5v4M29 22v4"/>' },
-  button: { name: '鈕扣', desc: '掟出去：跌落地嗰度會響，引人過去', use: '掟', throw: true,
+  button: { name: '鈕扣', desc: '丟出去：落地處會發出聲響，引人過去', use: '丟', throw: true,
     svg: '<circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="9"/><circle cx="16.5" cy="16.5" r="1.6"/><circle cx="23.5" cy="16.5" r="1.6"/><circle cx="16.5" cy="23.5" r="1.6"/><circle cx="23.5" cy="23.5" r="1.6"/>' },
-  sugar: { name: '方糖', desc: '食咗：體力即刻滿返，上限都補返啲', use: '食', food: true,
+  sugar: { name: '方糖', desc: '吃掉：體力立即回滿，上限也會回復一些', use: '吃', food: true,
     svg: '<path d="M8 14l12-6 12 6v13l-12 6-12-6z"/><path d="M8 14l12 6 12-6M20 20v13"/>' },
-  raisin: { name: '提子乾', desc: '食咗：體力回返一半', use: '食', food: true, half: true,
+  raisin: { name: '提子乾', desc: '吃掉：回復一半體力', use: '吃', food: true, half: true,
     svg: '<ellipse cx="20" cy="20" rx="12" ry="9"/><path d="M11 18c3 2 6-2 9 0s6 2 9-1M12 23c3 1 6-1 9 1s5 1 7-1"/>' },
-  marble: { name: '波子', desc: '掟出去：落地之後會一路碌、一路響，引人行遠啲', use: '掟', throw: true, roll: true,
+  marble: { name: '波子', desc: '丟出去：落地後會一邊滾一邊響，把人引遠', use: '丟', throw: true, roll: true,
     svg: '<circle cx="20" cy="20" r="12"/><path d="M11 23c4-7 10 3 17-5M14 13c3 2 6 0 8 4"/>' }
 };
 const LOOSE = [];
@@ -323,10 +323,10 @@ function looseInput(L) {
   if (!L || STATE !== 'play' || L.frozen) return false;
   const h = looseHeld(L);
   if (h) { const f = V3(Math.sin(L.yaw), 0, Math.cos(L.yaw)), p = V3(L.pos.x + f.x * (L.r + 1.6), L.pos.y, L.pos.z + f.z * (L.r + 1.6)); const [sup] = supportAt(p.x, p.z, .5, L.pos.y + 2); p.y = Math.max(sup, L.pos.y - 3);
-    looseDo({ k: 'drop', i: h.i, c: L.id, p: p.toArray().map(v => +v.toFixed(2)) }, true); toast(`放低咗${LOOSE_T[h.type].name}`, 1.2); return true; }
+    looseDo({ k: 'drop', i: h.i, c: L.id, p: p.toArray().map(v => +v.toFixed(2)) }, true); toast(`放下了${LOOSE_T[h.type].name}`, 1.2); return true; }
   const o = looseNear(L); if (!o) return false;
-  if (isRoo(L) && POUCH.store.length < 6) { looseDo({ k: 'pouch', i: o.i, c: L.id }, true); toast(`${LOOSE_T[o.type].name}放咗入育兒袋（${POUCH.store.length}/6）`, 1.6); }
-  else { looseDo({ k: 'take', i: o.i, c: L.id }, true); toast(`揸住${LOOSE_T[o.type].name}——${TOUCH ? `按「${LOOSE_T[o.type].use}」` : '左鍵'}${LOOSE_T[o.type].use}，${TOUCH ? '「用」' : 'E'} 放低`, 2.4); }
+  if (isRoo(L) && POUCH.store.length < 6) { looseDo({ k: 'pouch', i: o.i, c: L.id }, true); toast(`${LOOSE_T[o.type].name}放進育兒袋（${POUCH.store.length}/6）`, 1.6); }
+  else { looseDo({ k: 'take', i: o.i, c: L.id }, true); toast(`拿着${LOOSE_T[o.type].name}——${TOUCH ? `按「${LOOSE_T[o.type].use}」` : '左鍵'}${LOOSE_T[o.type].use}，${TOUCH ? '「用」' : 'E'} 放下`, 2.4); }
   SND.swish(); return true;
 }
 // the kangaroo takes something out of the pouch into its paws (anything already held goes back in first)
@@ -334,12 +334,12 @@ function pouchTakeOut(type) {
   const L = leader; if (!isRoo(L) || STATE !== 'play' || L.frozen) return;
   const h = looseHeld(L); if (h) { if (h.type === type) return; looseDo({ k: 'pouch', i: h.i, c: L.id }, true); }
   const idx = POUCH.store.find(i => LOOSE[i] && LOOSE[i].type === type); if (idx === undefined) return;
-  looseDo({ k: 'out', i: idx, c: L.id }, true); SND.swish(); toast(`拎咗${LOOSE_T[type].name}出嚟——${TOUCH ? `按「${LOOSE_T[type].use}」` : '左鍵'}${LOOSE_T[type].use}，${TOUCH ? '「用」' : 'E'} 放低`, 2.4);
+  looseDo({ k: 'out', i: idx, c: L.id }, true); SND.swish(); toast(`拿出了${LOOSE_T[type].name}——${TOUCH ? `按「${LOOSE_T[type].use}」` : '左鍵'}${LOOSE_T[type].use}，${TOUCH ? '「用」' : 'E'} 放下`, 2.4);
 }
 // your ability button while your paws are full
 function useHeld(L) {
   const h = looseHeld(L); if (!h) return false; const T2 = LOOSE_T[h.type];
-  if (T2.food) { looseDo({ k: 'eat', i: h.i, c: L.id }, true); SND.pick && SND.pick(); toast(T2.half ? '食咗粒提子乾——體力回返一半' : '食咗粒方糖——體力滿返', 1.8); return true; }
+  if (T2.food) { looseDo({ k: 'eat', i: h.i, c: L.id }, true); SND.pick && SND.pick(); toast(T2.half ? '吃了提子乾——回復一半體力' : '吃了方糖——體力回滿', 1.8); return true; }
   if (T2.throw) { ray.setFromCamera(_sc, camera); const d = ray.ray.direction.clone(); d.y = Math.max(d.y, -.1) + .45; d.normalize();
     const p = V3(L.pos.x + Math.sin(L.yaw) * (L.r + 1), L.pos.y + L.h * .8, L.pos.z + Math.cos(L.yaw) * (L.r + 1));
     looseDo({ k: 'throw', i: h.i, c: L.id, p: p.toArray().map(v => +v.toFixed(2)), v: d.multiplyScalar(70).toArray().map(v => +v.toFixed(2)) }, true);
@@ -351,7 +351,7 @@ function looseTick(dt) {
   for (const o of LOOSE) {
     if (o.st === 'held') { const C = chars[o.by]; if (!C || C.frozen || !party.includes(C)) { o.st = 'ground'; o.by = null; if (C) { o.p.set(C.pos.x, C.pos.y, C.pos.z); o.g.position.copy(o.p); } continue; }
       o.g.position.set(C.pos.x + Math.sin(C.yaw) * (C.r + .7), C.pos.y + C.h * .42, C.pos.z + Math.cos(C.yaw) * (C.r + .7)); o.g.rotation.y = C.yaw;
-      if (isRoo(C) && C === leader && mine(C)) { o.idle += dt; if (o.idle > 12 && POUCH.store.length < 6) { looseDo({ k: 'pouch', i: o.i, c: C.id }, true); toast(`冇用到——${LOOSE_T[o.type].name}收返入育兒袋`, 1.8); } } }
+      if (isRoo(C) && C === leader && mine(C)) { o.idle += dt; if (o.idle > 12 && POUCH.store.length < 6) { looseDo({ k: 'pouch', i: o.i, c: C.id }, true); toast(`沒用上——${LOOSE_T[o.type].name}放回育兒袋`, 1.8); } } }
     else if (o.st === 'air') {
       o.v.y -= 160 * dt; const nx = o.p.x + o.v.x * dt, ny = o.p.y + o.v.y * dt, nz = o.p.z + o.v.z * dt;
       if (solidAt(nx, Math.max(ny, o.p.y) + .6, nz)) { o.v.x *= -.3; o.v.z *= -.3; }   // (walls only: touching down on the floor isn't a wall)

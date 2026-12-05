@@ -37,8 +37,8 @@ function buildGarageDuct(M) {
   box(938, 970, 150, 152, -262, -250, fb, { col: false });
   // radio glow (on when playing)
   GS.radioGlow = mesh(new THREE.PlaneGeometry(24, 12), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffb050, emissiveIntensity: 0 }), 1287, GS.benchY + 13, -227.2, { cast: false }); GS.radioGlow.rotation.y = 0;
-  hxAdd({ id: 'gpanel', lv: 'garage', name: '車房電箱', kind: 'light', p: V3(946, 123, -249), on: true, r: 10, verb: ['拉掣：車房熄燈', '推返個掣：車房開燈'] });
-  hxAdd({ id: 'gstrip', lv: 'garage', name: '監視鏡頭的拖板', kind: 'power', p: V3(947, 226, 139), on: true, r: 9, verb: ['關掉監視鏡頭的電', '開返監視鏡頭的電'] });
+  hxAdd({ id: 'gpanel', lv: 'garage', name: '車庫電箱', kind: 'light', p: V3(946, 123, -249), on: true, r: 10, verb: ['拉掣：車庫熄燈', '推回開關：車庫亮燈'] });
+  hxAdd({ id: 'gstrip', lv: 'garage', name: '監視鏡頭的拖板', kind: 'power', p: V3(947, 226, 139), on: true, r: 9, verb: ['關掉監視鏡頭的電', '恢復監視鏡頭電源'] });
   hxAdd({ id: 'radio', lv: 'garage', name: '舊收音機', kind: 'radio', p: V3(1306, GS.benchY + 11.5, -226), on: false, r: 10, verb: ['關收音機', '開收音機'] });
 }
 function camPowered() { const s = HX.id.gstrip; return !s || s.on; }

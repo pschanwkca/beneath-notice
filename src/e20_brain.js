@@ -94,7 +94,7 @@ const ACTS = {
     sit: { rate: 1 / 65, w: .95, ok: () => HB.k && HB.k.act === 'homework', steps: () => [{ go: 'mtable' }, { sit: 'mtable' }, { wait: R(9, 15), pose: 'table', line: 'table' }, { stand: 1 }] },
     bath: { rate: 1 / 170, w: 1.25, ok: () => !bathBusy(), steps: () => bathSteps('mom') },
     tidy: { rate: 1 / 80, w: .85, ok: () => LIV.open, steps: () => [{ go: 'llamp' }, { look: 3.5, at: [600, 70, 110] }, { go: 'lsofa' }, { sit: 'sofaM' }, { wait: R(6, 10), pose: 'sofa', at: [880, 96, 120] }, { stand: 1 }] },
-    checkKid: { rate: 1 / 95, w: .75, ok: () => HB.k && agentRoom(HB.k) !== 'b', steps: () => [{ near: 'kid' }, { say: pick(['功課做完沒有？', '囡囡，記得喝水。', '早點做完功課，早點睡。']) }, { wait: 2.6, lookKid: 1, reply: pick(['快做完了……', '知道了～', '嗯。']) }] },
+    checkKid: { rate: 1 / 95, w: .75, ok: () => HB.k && agentRoom(HB.k) !== 'b', steps: () => [{ near: 'kid' }, { say: pick(['功課做完沒有？', '寶貝，記得喝水。', '早點做完功課，早點睡。']) }, { wait: 2.6, lookKid: 1, reply: pick(['快做完了……', '知道了～', '嗯。']) }] },
     phone: { rate: 1 / 75, w: 1, steps: () => [{ go: 'counter' }, { wait: R(7, 11), km: ['act', 'phone'], at: [-30, 60, -150], phone: 1, say2: pick(['……還是打不通。', '研究所說他今天沒有上班……', '再等一下，他會回來的。', '那間公司又打電話來了……']) }] },
     window: { rate: 1 / 120, w: .9, steps: () => [{ go: 'sink' }, { wait: R(5, 8), km: ['act', 'idle'], at: [-100, 150, -300], say2: pick(['……你到底去了哪裡。', '下雨了……他有帶傘嗎？']) }] },
     wipe: { rate: 1 / 85, w: .85, steps: () => [{ go: 'mtable' }, { wait: R(5, 8), km: ['act', 'sink'], at: [-120, 76, 80] }] },
@@ -122,7 +122,7 @@ function brainIncident(id, o, on, by) {
   if (NET.client || !HB.m) return;
   const add = { klight: .55, tap: .55, hood: .35, blight: .35, flush: .8, tv: .3, lamp: .4, ulight: .3, udesk: .25, ustar: .3, umusic: .45 }[id] || .3;
   const rep = HB.inc.filter(i => i.id === id && T - i.t < 60).length;
-  const why = { klight: on ? '廚房燈自己開咗' : '廚房燈熄咗', tap: '水龍頭開咗', hood: '抽油煙機自己郁', blight: on ? '廁所燈開咗' : '廁所燈熄咗', flush: '冇人沖廁', tv: on ? '電視自己開咗' : '電視熄咗', lamp: '落地燈熄咗', fridge: '雪櫃門開咗', ulight: '女兒房燈郁咗', udesk: '枱燈郁咗', ustar: '星星燈郁咗', umusic: '音樂盒響' }[id] || (o.kind === 'win' ? '窗開咗' : '有嘢變咗');
+  const why = { klight: on ? '廚房燈自己亮了' : '廚房燈滅了', tap: '水龍頭開着', hood: '抽油煙機自己啟動', blight: on ? '廁所燈亮了' : '廁所燈滅了', flush: '沒人卻沖了廁所', tv: on ? '電視自己開了' : '電視關了', lamp: '落地燈滅了', fridge: '雪櫃門開着', ulight: '女兒房的燈變了', udesk: '枱燈變了', ustar: '星星燈變了', umusic: '音樂盒響' }[id] || (o.kind === 'win' ? '窗開了' : '有東西變了');
   brainSus(add * (1 + rep * .6), o.p, why);
   HB.inc.push({ id, t: T, p: o.p.clone() }); if (HB.inc.length > 20) HB.inc.shift();
   const M = HB.m, K = HB.k, mr = agentRoom(M), kr = K ? agentRoom(K) : '';
@@ -134,24 +134,24 @@ function brainIncident(id, o, on, by) {
   }
   if (id === 'klight' && !on) {
     react(M, 3, [{ say: pick(HB.sus > 1.5 ? ['又熄燈？誰在玩開關？', '這燈今天是怎麼了……'] : ['咦？燈怎麼熄了？', '跳掣了？']) }, { go: 'kswitch' }, { sw: 'klight', on: true }, ...look]);
-    if (K && kr === 'k') setTimeout(() => brainSay('kid', '媽！好黑呀！'), 900);
+    if (K && kr === 'k') setTimeout(() => brainSay('kid', '媽！好黑啊！'), 900);
   } else if (id === 'tap' && on) react(M, 3, [{ say: pick(['誰開了水龍頭？', '水龍頭怎麼開着……']) }, { go: 'sink' }, { sw: 'tap', on: false }, ...look]);
   else if (id === 'hood') {
     if (!on && M.act === 'cook') react(M, 3, [{ say: '抽油煙機怎麼停了？' }, { go: 'stove' }, { sw: 'hood', on: true }]);
     else if (on && M.act !== 'cook') later(M, [{ go: 'stove' }, { sw: 'hood', on: false }, { say: '咦？誰開了抽油煙機？' }]);
   } else if (id === 'blight') {
     const inside = bathOccupant();
-    if (!on && inside) { if (inside === K) { brainSay('kid', '媽！廁所的燈熄了！好黑呀！'); react(M, 3, [{ go: 'bswitch' }, { sw: 'blight', on: true }, { say: '……開關壞了嗎？' }]); } }
+    if (!on && inside) { if (inside === K) { brainSay('kid', '媽！廁所的燈熄了！好黑啊！'); react(M, 3, [{ go: 'bswitch' }, { sw: 'blight', on: true }, { say: '……開關壞了嗎？' }]); } }
     else if (on && !inside) later(M, [{ say: '廁所燈怎麼開着……' }, { go: 'bswitch' }, { sw: 'blight', on: false }, ...(HB.sus >= 1 ? [{ go: 'bathIn' }, { look: 3, at: [330, 40, -380] }] : [])]);
   } else if (id === 'flush' && !bathOccupant()) {
     react(M, 3, [{ say: pick(['誰在廁所？', '剛才誰沖廁所了？']) }, { go: 'bathIn' }, { look: 3 + HB.sus, at: [400, 30, -420], low: HB.sus >= 1.5 }, { say: '……沒有人？' }]);
-    if (K && K.act !== 'bath') setTimeout(() => brainSay('kid', '不是我呀！'), 1600);
+    if (K && K.act !== 'bath') setTimeout(() => brainSay('kid', '不是我！'), 1600);
   } else if (id === 'tv') {
     if (on && K && K.act === 'homework') { brainSay('kid', '咦？電視自己開了？'); if (mr !== 'l' && rnd() < .55) { setTimeout(() => brainSay('mom', '功課做完才看電視！'), 1400); later(M, [{ go: 'ltv' }, { sw: 'tv', on: false }]); } else react(K, 2, ACTS.kid.tv.steps().slice(1), 'tv'); }
     else if (on && (!K || K.act !== 'tv')) later(M, [{ go: 'ltv' }, { sw: 'tv', on: false }, { say: '誰開的電視……' }]);
-    else if (!on && K && K.act === 'tv') react(K, 3, [{ say: '怎麼熄了？我在看呀！' }, { stand: 1 }, { go: 'ltv' }, { sw: 'tv', on: true }, { go: 'lsofa' }, { sit: 'sofa' }, { wait: R(10, 18), pose: 'sofa', at: [888, 96, 120] }, { stand: 1 }], 'tv');
+    else if (!on && K && K.act === 'tv') react(K, 3, [{ say: '怎麼關了？我在看啊！' }, { stand: 1 }, { go: 'ltv' }, { sw: 'tv', on: true }, { go: 'lsofa' }, { sit: 'sofa' }, { wait: R(10, 18), pose: 'sofa', at: [888, 96, 120] }, { stand: 1 }], 'tv');
   } else if (id === 'fridge' && on) {
-    react(M, 3, [{ say: pick(['雪櫃門點解開咗？', '邊個打開咗雪櫃……冷氣都走晒。']) }, { go: 'fridge' }, { sw: 'fridge', on: false }, ...look]);
+    react(M, 3, [{ say: pick(['雪櫃門怎麼開了？', '誰打開了雪櫃……冷氣都跑光了。']) }, { go: 'fridge' }, { sw: 'fridge', on: false }, ...look]);
   } else if (id === 'lamp' && !on) {
     const who = K && kr === 'l' ? K : M, st = [{ say: who === K ? '盞燈怎麼熄了……' : '燈泡壞了？' }, { go: 'llamp' }, { sw: 'lamp', on: true }];
     if (who === M && mr !== 'l') later(M, st); else react(who, 2, st);
@@ -166,10 +166,10 @@ function brainHear(p, loud = 1) {
   react(M, 2, [{ say: pick(['什麼聲音？', '咦？', '誰？']) }, { go: n }, { look: 2.8 + HB.sus * .7, at: [p.x, Math.max(p.y, 10), p.z], low: HB.sus >= 1.5 }, { fn: () => brainSay('mom', CAT.pos && CAT.pos.distanceTo(p) < 90 ? '小橘，又是你？' : pick(['……奇怪。', '是我聽錯了嗎……'])) }]);
 }
 // they caught a glimpse of someone
-function brainGlimpse(p) { if (NET.client || !HB.m || T - HB.glT < 4) return; HB.glT = T; brainSus(.28, p, '好似見到嘢郁'); }
+function brainGlimpse(p) { if (NET.client || !HB.m || T - HB.glT < 4) return; HB.glT = T; brainSus(.28, p, '好像看到東西在動'); }
 function brainSus(v, p, why) {
   // done right beside the cat? they blame the cat — once in a while (not every time: that would be too easy)
-  if (p && CAT && CAT.pos && CAT.pos.distanceTo(p) < 90 && !(HB.catT && T - HB.catT < 25)) { HB.catT = T; v *= .3; why = '佢哋以為係小橘'; }
+  if (p && CAT && CAT.pos && CAT.pos.distanceTo(p) < 90 && !(HB.catT && T - HB.catT < 25)) { HB.catT = T; v *= .3; why = '她們以為是小橘'; }
   HB.sus = humanSus(v, why); HB.belief = HUM.bel; HB.quiet = 0; if (p) { HB.mem.push({ p: p.clone(), t: T }); if (HB.mem.length > 6) HB.mem.shift(); }
   const st = HB.sus >= 3 ? 3 : HB.sus >= 2 ? 2 : HB.sus >= 1 ? 1 : 0;
   if (st > HB.stage) {
@@ -192,7 +192,7 @@ function trapSteps() {
   const near = HB.mem.length ? HB.mem.slice(-4).map(m => m.p) : [V3(190, 0, -130)];
   const c = GLUE_SPOTS.map((q, i) => ({ i, d: Math.min(...near.map(p => Math.hypot(p.x - q[0], p.z - q[1]))) })).filter(c => !glueOn(c.i)).sort((a, b) => a.d - b.d)[0]; if (!c) return [];
   const [x, z] = GLUE_SPOTS[c.i], first = !GLUE_SPOTS.some((_, i) => glueOn(i));
-  return [{ say: first ? pick(['一定有老鼠……放幾塊黐鼠膠先。', '我去拿黐鼠膠。']) : pick(['再放一塊。', '呢度都放一塊。']) }, { go: navNearest(x, z, 0) }, { wait: 1.4, look: 1.4, at: [x, 2, z], low: true }, { fn: () => hxSet(HX.id['glue' + c.i], true, 'mom') }];
+  return [{ say: first ? pick(['一定有老鼠……先放幾塊黏鼠板。', '我去拿黏鼠板。']) : pick(['再放一塊。', '這裡也放一塊。']) }, { go: navNearest(x, z, 0) }, { wait: 1.4, look: 1.4, at: [x, 2, z], low: true }, { fn: () => hxSet(HX.id['glue' + c.i], true, 'mom') }];
 }
 // cardboard over a mouse hole: after a search that found nothing, or once she's very sure (and again, a while after one's been broken)
 function sealWant() {
@@ -206,12 +206,12 @@ function sealSteps() {
   const id = Object.keys(SEALS).filter(id => !HX.id[id].on && !steelIn(id)).sort((a, b) => (use[b] || 0) - (use[a] || 0))[0]; if (!id) return [];
   // cardboard first; once they've got through cardboard there, steel wool (which the bear can't barge)
   const steel = ((HB.sealBroke || {})[id] || 0) + ((HB.steelOut || {})[id] || 0) > 0, again = ((HB.steelOut || {})[id] || 0) > 0;
-  if (steel) return [{ say: again ? '鋼絲球都俾佢哋搞走咗？……再塞過，塞實啲。' : pick(['紙皮都撞得爛？……今次用鋼絲球塞實佢。', '買咗鋼絲球返嚟——老鼠咬唔穿嘅。']) }, { go: 'bathIn' }, { go: 'bmid' }, { wait: 2.4, look: 2.4, at: [SEALS[id].x, 4, -244], low: true }, { fn: () => { steelPlug(id); brainSay('mom', '……鋼絲球，睇你哋點入嚟。', 2.4); } }];
-  return [{ say: pick(['一定係老鼠窿……今日先用紙皮封住，聽日買鋼絲球。', '又俾佢哋撞爛咗？再封過。']) }, { go: 'bathIn' }, { go: 'bmid' }, { wait: 2, look: 2, at: [SEALS[id].x, 4, -244], low: true }, { fn: () => { hxSet(HX.id[id], true, 'mom'); brainSay('mom', '……咁就入唔到嚟喇。', 2.2); } }];
+  if (steel) return [{ say: again ? '鋼絲球也被弄走了？……再塞緊一點。' : pick(['紙皮也撞破了？……這次用鋼絲球塞好。', '買了鋼絲球——老鼠咬不穿。']) }, { go: 'bathIn' }, { go: 'bmid' }, { wait: 2.4, look: 2.4, at: [SEALS[id].x, 4, -244], low: true }, { fn: () => { steelPlug(id); brainSay('mom', '……鋼絲球，看你們怎麼進來。', 2.4); } }];
+  return [{ say: pick(['一定是老鼠洞……今天先用紙皮封住，明天買鋼絲球。', '又被撞破了？再封一次。']) }, { go: 'bathIn' }, { go: 'bmid' }, { wait: 2, look: 2, at: [SEALS[id].x, 4, -244], low: true }, { fn: () => { hxSet(HX.id[id], true, 'mom'); brainSay('mom', '……這樣就進不來了。', 2.2); } }];
 }
 function brainSearch() {
   HB.search = 38; const M = HB.m, K = HB.k;
-  setTimeout(() => brainSay('mom', '囡囡，過來幫媽媽找找——家裡好像有老鼠！', 3.2), 600);
+  setTimeout(() => brainSay('mom', '寶貝，過來幫媽媽找找——家裡好像有老鼠！', 3.2), 600);
   setTimeout(() => brainSay('kid', '老鼠？！好恐怖……', 2.4), 3600);
   const spots = () => { const s = HB.mem.slice(-4).map(m => m.p); for (const id of ['stove', 'fridge', 'kmid', 'bathK', 'lsofa']) if (s.length < 5) s.push(V3(NAVN[id].x, 20, NAVN[id].z)); return s.sort(() => rnd() - .5).slice(0, 4); };
   const steps = sp => sp.flatMap(p => { const n = navNearest(p.x, p.z, p.y); return n ? [{ go: n }, { look: 3.2, at: [p.x, (p.y > 200 ? UPS.y : 0) + 8, p.z], low: true }] : []; });
@@ -234,10 +234,10 @@ function brainChores(A) {
   if (A.who === 'kid') { if (r === 'l' && !H.lamp.on) return [{ go: 'llamp' }, { sw: 'lamp', on: true }]; if (r === 'u' && H.umusic.on) return [{ go: 'ushelf' }, { sw: 'umusic', on: false }]; return null; }
   const kidUp = K && agentRoom(K) === 'u';
   if (LIV.open && H.umusic && H.umusic.on && !kidUp) return [{ say: pick(['樓上的音樂盒怎麼響着……', '咦？音樂盒？']) }, { go: 'ushelf' }, { sw: 'umusic', on: false }];
-  if (r === 'u' && !kidUp) { if (H.udesk.on) return [{ go: 'udesk' }, { sw: 'udesk', on: false }]; if (H.ustar.on) return [{ say: '囡囡又忘了關星星燈。' }, { go: 'unight' }, { sw: 'ustar', on: false }]; if (H.ulight.on) return [{ go: 'uswitch' }, { sw: 'ulight', on: false }]; }
+  if (r === 'u' && !kidUp) { if (H.udesk.on) return [{ go: 'udesk' }, { sw: 'udesk', on: false }]; if (H.ustar.on) return [{ say: '寶貝又忘了關星星燈。' }, { go: 'unight' }, { sw: 'ustar', on: false }]; if (H.ulight.on) return [{ go: 'uswitch' }, { sw: 'ulight', on: false }]; }
   if (!H.klight.on && seesK) return [{ say: pick(['燈怎麼又熄了……', '咦？']) }, { go: 'kswitch' }, { sw: 'klight', on: true }];
   if (H.tap.on && r === 'k') return [{ say: '水龍頭怎麼還開着！' }, { go: 'sink' }, { sw: 'tap', on: false }];
-  if (H.blight.on && !bathOccupant() && r === 'k') { const kid = HB.kidForgot && T - HB.kidForgot < 90; HB.kidForgot = 0; return [{ say: kid ? '囡囡！廁所燈又沒關！' : '……誰沒關廁所燈？', reply: kid ? '對不起～' : undefined }, { go: 'bswitch' }, { sw: 'blight', on: false }]; }
+  if (H.blight.on && !bathOccupant() && r === 'k') { const kid = HB.kidForgot && T - HB.kidForgot < 90; HB.kidForgot = 0; return [{ say: kid ? '寶貝！廁所燈又沒關！' : '……誰沒關廁所燈？', reply: kid ? '對不起～' : undefined }, { go: 'bswitch' }, { sw: 'blight', on: false }]; }
   if (LIV.open && !H.lamp.on && (r === 'l' || rnd() < .3)) return [{ go: 'llamp' }, { sw: 'lamp', on: true }];
   if (LIV.open && H.tv.on && (!K || K.act !== 'tv') && (r === 'l' || rnd() < .35)) return [{ go: 'ltv' }, { sw: 'tv', on: false }, { say: '沒人看就關電視。' }];
   if (H.hood.on && r === 'k' && rnd() < .5) return [{ go: 'stove' }, { sw: 'hood', on: false }];
@@ -313,7 +313,7 @@ function brainStep(A, dt) {
     // the daughter asks to watch TV; Mom may say no
     const M = HB.m; if (M && agentRoom(M) === 'k' && M.react < 2 && rnd() < .5) { brainSay('kid', '媽，我可以看一會兒電視嗎？'); setTimeout(() => brainSay('mom', '功課做完才可以！'), 1500); A.q = [{ wait: 1.6, pose: A.seat ? 'homework' : 'stand' }]; A.need.tv = .2; A.act = 'homework'; } else brainSay('kid', pick(['我休息一下～', '看一會兒就好……']));
     done();
-  } else if (s.tvEnd) { if (rnd() < .6) hxSet(HX.id.tv, false, 'kid'); if (HB.m && agentRoom(HB.m) === 'k') { brainSay('mom', '囡囡，回來做功課！'); setTimeout(() => brainSay('kid', '知道了……'), 1400); } done(); }
+  } else if (s.tvEnd) { if (rnd() < .6) hxSet(HX.id.tv, false, 'kid'); if (HB.m && agentRoom(HB.m) === 'k') { brainSay('mom', '寶貝，回來做功課！'); setTimeout(() => brainSay('kid', '知道了……'), 1400); } done(); }
   else done();
   return moveD;
 }
@@ -363,7 +363,7 @@ function brainTick(dt) {
 }
 function bathOccupant() { for (const A of [HB.m, HB.k]) if (A && agentRoom(A) === 'b' && A.act === 'bath') return A; return null; }
 // what the "eye" panel says: where they are and how suspicious
-const ACT_LABEL = { room: '回房間', laundry: '執女兒房', chore: '執手尾', phone: '打電話', window: '望出窗', wipe: '抹枱', toys: '執玩具', askMom: '問媽媽', cook: '煮飯', wash: '洗碗', fridge: '開雪櫃', sit: '坐低', bath: '用廁所', tidy: '執屋', checkKid: '睇女', recheck: '四處查看', lightOff: '關燈', react: '查看', search: '搜屋', homework: '做功課', snack: '搵嘢食', cat: '逗貓', tv: '睇電視' };
+const ACT_LABEL = { room: '回房間', laundry: '收拾女兒房間', chore: '收拾殘局', phone: '打電話', window: '望出窗', wipe: '抹枱', toys: '收拾玩具', askMom: '問媽媽', cook: '煮飯', wash: '洗碗', fridge: '開雪櫃', sit: '坐低', bath: '用廁所', tidy: '收拾房子', checkKid: '照看女兒', recheck: '四處查看', lightOff: '關燈', react: '查看', search: '搜屋', homework: '做功課', snack: '找東西吃', cat: '逗貓', tv: '看電視' };
 function brainEyeText() {
   if (meter > .3) return '她們在看這邊！快躲進影子裡';
   if (HB.search > 0 || HB.netSearch) return '她們在搜屋！先躲好';

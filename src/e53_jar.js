@@ -10,7 +10,7 @@
 //  The host decides (only it knows who's who); jars aren't there in single player.
 // =====================================================================
 const JAR = { list: [], cd: 0, built: false };
-const JAR_SPOTS = [['kitchen', 120, 0, 40, '廚房'], ['kitchen', 760, 0, -170, '客廳'], ['garage', 1010, GY, -150, '車房'], ['park', 2060, GY, 2760, '公園'], ['school', 1800, GY, 4600, '操場']];
+const JAR_SPOTS = [['kitchen', 120, 0, 40, '廚房'], ['kitchen', 760, 0, -170, '客廳'], ['garage', 1010, GY, -150, '車庫'], ['park', 2060, GY, 2760, '公園'], ['school', 1800, GY, 4600, '操場']];
 const JAR_WRONG = 30, JAR_JAM = 90;
 function jarMats() {
   const glass = new THREE.MeshPhysicalMaterial({ color: 0xe4f2ee, roughness: .04, metalness: 0, transparent: true, opacity: .2, clearcoat: 1, clearcoatRoughness: .03, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.5 });
@@ -79,19 +79,19 @@ function jarOn() { return NET.on && JAR.built && (IMP.n > 0 || IMP.host.length >
 function jarInput(L) {
   if (!jarOn() || L.frozen || L.jail) return false; const J = jarNear(L.pos); if (!J) return false;
   const V = PRK.grab && chars[PRK.grab.id];
-  if (V && !J.occ && NET.slots[V.id]) { if (JAR.cd > T) { toast(`樽蓋卡住咗（${Math.ceil(JAR.cd - T)} 秒）`, 1.8); return true; }
+  if (V && !J.occ && NET.slots[V.id]) { if (JAR.cd > T) { toast(`樽蓋卡住了（${Math.ceil(JAR.cd - T)} 秒）`, 1.8); return true; }
     const d = { t: 'jail', j: JAR.list.indexOf(J), id: V.id, by: L.id }; prankRelease(L); if (NET.host) jarJail(d); else nsend(d, NET.hostId); return true; }
   if (J.occ && !J.imp) { const d = { t: 'unjail', j: JAR.list.indexOf(J), by: L.id }; if (NET.host) jarUnjail(d); else nsend(d, NET.hostId); return true; }
   return false;
 }
 function jarHint(L) {
   if (!jarOn()) return '';
-  if (L.jail) return L.jail.imp ? '你俾人捉到——你係內鬼！等呢局完' : `你被關咗入玻璃樽（冤枉！）——${Math.max(0, Math.ceil(L.jail.until - T))} 秒後放出嚟，或者等隊友開蓋`;
+  if (L.jail) return L.jail.imp ? '你被抓到了——你是內鬼！等本局結束' : `你被冤枉關進玻璃樽——${Math.max(0, Math.ceil(L.jail.until - T))} 秒後放出，或等隊友開蓋`;
   const J = jarNear(L.pos); if (!J || L.frozen) return '';
   const V = PRK.grab && chars[PRK.grab.id], key = TOUCH ? '按「用」' : '<kbd>E</kbd>';
-  if (V && !J.occ && NET.slots[V.id]) return JAR.cd > T ? `樽蓋卡住咗——${Math.ceil(JAR.cd - T)} 秒後先用得` : `${key} 閂蓋：將${prkWho(V)}關入玻璃樽，揭佢係咪內鬼`;
-  if (J.occ && !J.imp) return `${key} 打開樽蓋放${prkWho(chars[J.occ])}出嚟`;
-  if (!J.occ && !V) return `玻璃樽：${TOUCH ? '按住「捉人」' : '按住 <kbd>Z</kbd>'} 捉住你懷疑嘅人，拖到樽口再 ${key} 閂蓋`;
+  if (V && !J.occ && NET.slots[V.id]) return JAR.cd > T ? `樽蓋卡住了——${Math.ceil(JAR.cd - T)} 秒後才能用` : `${key} 蓋上：把${prkWho(V)}關進玻璃樽，看是不是內鬼`;
+  if (J.occ && !J.imp) return `${key} 打開樽蓋放${prkWho(chars[J.occ])}出來`;
+  if (!J.occ && !V) return `玻璃樽：${TOUCH ? '按住「捉人」' : '按住 <kbd>Z</kbd>'} 抓住可疑的人，拖到樽口再 ${key} 蓋上`;
   return '';
 }
 // ---------- the host decides ----------
@@ -108,13 +108,13 @@ function jarApply(r) {
   if (mine(C)) { C.jail = { j: r.j, imp: r.imp, until: J.until }; if (C.grabBy) grabApply(C, null); C.pos.copy(J.inside); C.vel.set(0, 0, 0); }
   if (PRK.grab && PRK.grab.id === r.id) prankRelease(leader);
   SND.clang(.6); tone(300, 520, .3, .06, 'triangle');
-  if (r.imp) { toastW(`捉到內鬼！${prkWho(C)}係內鬼`, 4); sayW(C.S.name, '……俾你哋發現咗。', '#ff6c77', 2.6); }
-  else toastW(`冤枉！${prkWho(C)}唔係內鬼——關佢 ${JAR_WRONG} 秒，所有樽蓋卡住 ${JAR_JAM} 秒`, 4.2);
+  if (r.imp) { toastW(`抓到內鬼！${prkWho(C)}是內鬼`, 4); sayW(C.S.name, '……被你們發現了。', '#ff6c77', 2.6); }
+  else toastW(`抓錯了！${prkWho(C)}不是內鬼——關 ${JAR_WRONG} 秒，所有樽蓋卡住 ${JAR_JAM} 秒`, 4.2);
 }
 function jarFreed(r) {
   const J = JAR.list[r.j]; if (!J || !J.occ) return; const C = chars[J.occ]; J.occ = null; J.imp = false; J.until = 0;
   if (C && mine(C) && C.jail) { C.jail = null; C.pos.copy(J.mouth); C.pos.y = J.pos.y + .5; C.vel.set(0, 18, 0); C.grounded = false; }
-  if (C && r.by) toast(`${prkWho(chars[r.by])}打開樽蓋，放咗${prkWho(C)}出嚟`, 2.2);
+  if (C && r.by) toast(`${prkWho(chars[r.by])}打開樽蓋，放了${prkWho(C)}出來`, 2.2);
   SND.tick && SND.tick();
 }
 function jarFreeAll() { for (let j = 0; j < JAR.list.length; j++) if (JAR.list[j].occ) jarFreed({ j }); for (const C of party) if (C.jail) C.jail = null; JAR.cd = 0; }

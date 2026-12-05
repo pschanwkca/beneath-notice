@@ -126,7 +126,7 @@ function mpInfoRender() {
   const id = LOBBY.hover && canPickMP(LOBBY.hover) ? LOBBY.hover : IDS.find(k => NET.slots[k] === NET.me);
   if (!id) { el.innerHTML = ''; return; }
   const S = SP[id], peer = NET.slots[id], bar = v => `${Math.round(clamp((v - .65) / .85, .08, 1) * 100)}%`;
-  const who = peer ? (peer === NET.me ? '你' : nameOf(peer) || '另一位玩家') : CORE.includes(id) ? '電腦控制中（揀佢就由你玩）' : '未有人揀';
+  const who = peer ? (peer === NET.me ? '你' : nameOf(peer) || '另一位玩家') : CORE.includes(id) ? '電腦控制（選它就由你操作）' : '未有人選';
   el.style.setProperty('--c', S.col);
   el.innerHTML = `<div class="ih"><div class="ip">${PORTRAITS[id] ? `<img alt="" src="${PORTRAITS[id]}">` : ''}</div><div class="in"><b>${S.name}</b><small>${S.role}</small></div></div>
     <div class="ia"><em>${S.abil}</em><p>${S.desc}</p></div>
@@ -138,7 +138,7 @@ function mpInfoRender() {
 function mpSaveLoad() { try { const S = JSON.parse(localStorage.getItem(MPS_KEY) || 'null'); return S && S.v === 1 ? S : null; } catch (e) { return null; } }
 function mpSaveWhere(S) {
   const Q = S.pro ? MP_PRO : MP_QUESTS, q = Q[S.q] || Q[0];
-  const z = { portal: '準備區', basement: '第一章 · 地庫', wall: '第一章 · 牆內', kitchen: '第一章 · 廚房', garage: '第一章 · 車房', yard: '第二章 · 後園', road: '第三章 · 馬路', park: '第四章 · 公園', school: '第五章 · 學校' }[S.zone] || '';
+  const z = { portal: '準備區', basement: '第一章 · 地庫', wall: '第一章 · 牆內', kitchen: '第一章 · 廚房', garage: '第一章 · 車庫', yard: '第二章 · 後園', road: '第三章 · 馬路', park: '第四章 · 公園', school: '第五章 · 學校' }[S.zone] || '';
   const ago = Math.max(1, Math.round((Date.now() - S.at) / 60000)), when = ago < 60 ? `${ago} 分鐘前` : ago < 1440 ? `${Math.round(ago / 60)} 小時前` : `${Math.round(ago / 1440)} 日前`;
   return `${z}${z ? '：' : ''}${q.t}（${when}）`;
 }

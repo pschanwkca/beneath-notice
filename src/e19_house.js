@@ -309,17 +309,17 @@ function steelTick() {
   if (NET.client) return;
   for (const id in SEALS) { const S = SEALS[id], r = S.steel; if (!r || !(r.y0 < 5 && Math.abs(r.cx - S.x) < 3) || r.s > .52) continue;
     r.cx = S.x + 9; r.cz = -251; r.y0 = 0; applyResize(r); HB.steelOut = HB.steelOut || {}; HB.steelOut[id] = (HB.steelOut[id] || 0) + 1;
-    toastW('鋼絲球縮細咗，跌咗出嚟——條老鼠窿又通返', 2.8); SND.snap && SND.snap(); for (let i = 0; i < 14; i++) emit(V3(S.x, 4, -244), V3(R(-10, 10), R(2, 10), R(-14, -2)), new THREE.Color(.62, .66, .7), R(.15, .3), R(.4, .8), 200, 1); }
+    toastW('鋼絲球縮小掉了出來——老鼠洞又通了', 2.8); SND.snap && SND.snap(); for (let i = 0; i < 14; i++) emit(V3(S.x, 4, -244), V3(R(-10, 10), R(2, 10), R(-14, -2)), new THREE.Color(.62, .66, .7), R(.15, .3), R(.4, .8), 200, 1); }
 }
 function hxPassageSwitches() {
   // the family's own counter-measures: not for players to switch (glue), or only the bear can undo (seals)
-  GLUE_SPOTS.forEach(([x, z], i) => hxAdd({ id: 'glue' + i, name: '黐鼠膠', kind: 'trap', noUse: true, quiet: true, p: V3(x, 1, z), r: 0, on: false, verb: ['', ''] }));
-  for (const id in SEALS) hxAdd({ id, name: '封住老鼠窿嘅紙皮', kind: 'seal', who: 'bear', seal: true, quiet: true, p: V3(SEALS[id].x, 5, -248), r: 9, on: false, verb: ['撞開紙皮', '撞開紙皮'] });
+  GLUE_SPOTS.forEach(([x, z], i) => hxAdd({ id: 'glue' + i, name: '黏鼠板', kind: 'trap', noUse: true, quiet: true, p: V3(x, 1, z), r: 0, on: false, verb: ['', ''] }));
+  for (const id in SEALS) hxAdd({ id, name: '封住老鼠洞的紙皮', kind: 'seal', who: 'bear', seal: true, quiet: true, p: V3(SEALS[id].x, 5, -248), r: 9, on: false, verb: ['撞開紙皮', '撞開紙皮'] });
   // the fridge: its seal is strong — only the bear can pull the door open (and the family will notice it's open)
-  hxAdd({ id: 'fridge', name: '雪櫃門', kind: 'door', who: 'bear', p: V3(152, 8, -142), r: 10, on: false, verb: ['閂雪櫃門', '用力拉開雪櫃門'] });
+  hxAdd({ id: 'fridge', name: '雪櫃門', kind: 'door', who: 'bear', p: V3(152, 8, -142), r: 10, on: false, verb: ['關雪櫃門', '用力拉開雪櫃門'] });
   hxAdd({ id: 'mhcover', name: '踢腳線蓋', kind: 'cover', p: V3(335, 4, -226), r: 7, once: true, quiet: true, verb: ['拆開踢腳線蓋', '拆開踢腳線蓋'] });
   pestSwitches();
-  hxAdd({ id: 'gvent', name: '通風口蓋（由呢邊推開）', kind: 'cover', lv: 'any', sp: true, p: V3(903, 12, -200), r: 8, once: true, quiet: true, verb: ['推開通風口蓋', '推開通風口蓋'] });
+  hxAdd({ id: 'gvent', name: '通風口蓋（從這邊推開）', kind: 'cover', lv: 'any', sp: true, p: V3(903, 12, -200), r: 8, once: true, quiet: true, verb: ['推開通風口蓋', '推開通風口蓋'] });
 }
 function glueTick(dt) {
   if (!HX.glue) return;
@@ -334,13 +334,13 @@ function glueTick(dt) {
       if (C.vel.y > 20) { C.vel.y = 0; G.k -= .22; C.stamina = Math.max(0, C.stamina - 7); SND.swish && SND.swish(); for (let i = 0; i < 4; i++) emit(V3(C.pos.x, .8, C.pos.z), V3(R(-6, 6), R(3, 8), R(-6, 6)), new THREE.Color(1.1, .9, .3), R(.12, .22), R(.3, .5), 120, 1); }   // a jump is a struggle
       if (C !== leader) G.k -= dt * .3;   // AI teammates wriggle free in time
       if (party.some(F => F !== C && !F.frozen && !F.glued && F.pos.distanceTo(C.pos) < 6)) G.k -= dt * .9;   // a teammate pulls you off
-      if (G.k <= 0) { C.glued = null; C.glueOff = T; C.pos.x += Math.sin(C.yaw + Math.PI) * 9; C.pos.z += Math.cos(C.yaw + Math.PI) * 9; if (C === leader) toast('甩開咗！', 1.2); }
+      if (G.k <= 0) { C.glued = null; C.glueOff = T; C.pos.x += Math.sin(C.yaw + Math.PI) * 9; C.pos.z += Math.cos(C.yaw + Math.PI) * 9; if (C === leader) toast('掙脫了！', 1.2); }
       continue;
     }
     if (C.pos.y > 1.2 || (C.glueOff && T - C.glueOff < 1.5)) continue;
     for (let i = 0; i < HX.glue.length; i++) { const o = HX.id['glue' + i], G = HX.glue[i]; if (!o || !o.on) continue;
       const dx = C.pos.x - G.x, dz = C.pos.z - G.z, a = -G.g.rotation.y, lx = dx * Math.cos(a) - dz * Math.sin(a), lz = dx * Math.sin(a) + dz * Math.cos(a);
-      if (Math.abs(lx) < 7.6 && Math.abs(lz) < 5 ) { C.glued = { x: C.pos.x, z: C.pos.z, k: 1 }; C.squash = .6; if (C === leader) toast('黐住咗！撳「跳」用力掙扎，或者等隊友過嚟拉你', 3); break; } }
+      if (Math.abs(lx) < 7.6 && Math.abs(lz) < 5 ) { C.glued = { x: C.pos.x, z: C.pos.z, k: 1 }; C.squash = .6; if (C === leader) toast('被黏住了！按「跳」掙扎，或等隊友來拉你', 3); break; } }
   }
 }
 // ---------- the fridge's cold ----------
@@ -353,7 +353,7 @@ function fridgeTick(dt) {
     if (C !== leader || !mine(C) || C.frozen) continue;
     if (inFridge(C) && STATE === 'play') {
       const shut = KS.doorA < .5; C.frost = Math.min(1, (C.frost || 0) + dt / (shut ? 16 : 32));
-      if (C.frost > .5 && !C.frostSaid) { C.frostSaid = 1; toast(shut ? '好凍……門閂咗！搵雪櫃底嘅排水口滑出去' : '好凍……再留落去會凍僵變玩具！快啲出去', 3); }
+      if (C.frost > .5 && !C.frostSaid) { C.frostSaid = 1; toast(shut ? '好冷……門關上了！從雪櫃底的排水口滑出去' : '好冷……再待下去會凍成玩具！快出去', 3); }
       if (C.frost >= 1) { C.frost = 0; C.frostSaid = 0; toyFreeze('fridge'); }
     } else { C.frost = Math.max(0, (C.frost || 0) - dt / 5); if (C.frost < .2) C.frostSaid = 0; }
   }
@@ -417,15 +417,15 @@ function hxApply(o, quiet) {
   if (o.id === 'lamp' && LIV.shade) LIV.shade.material.emissiveIntensity = o.on ? .6 : 0;
   if (o.id === 'hood' && HX.hoodLed) HX.hoodLed.emissiveIntensity = o.on ? 1.2 : 0;
   if (o.id === 'hood' && HX.hood) HX.hood.col.y0 = o.on ? HX.hood.y[0] : -999, HX.hood.col.y1 = o.on ? HX.hood.y[1] : -998;
-  if (o.id === 'gstrip' && !o.on && !quiet && !NET.client) toastW('監視鏡頭斷了電——它現在甚麼都看不到', 3);
+  if (o.id === 'gstrip' && !o.on && !quiet && !NET.client) toastW('監視鏡頭斷電了，甚麼都看不到', 3);
   if (o.id === 'blight' && HX.bfan) HX.bfan.col.y0 = o.on ? HX.bfan.y[0] : -999, HX.bfan.col.y1 = o.on ? HX.bfan.y[1] : -998;
-  if (o.id === 'mhcover' && HX.mhc) { const g = HX.mhc.g; if (o.on) { g.position.set(346, .4, -225); g.rotation.set(-Math.PI / 2, 0, .4); HX.mhc.col.y0 = -999; HX.mhc.col.y1 = -998; if (!quiet) toastW('踢腳線蓋拆開咗——後面個老鼠窿通去廁所', 2.6); } }
+  if (o.id === 'mhcover' && HX.mhc) { const g = HX.mhc.g; if (o.on) { g.position.set(346, .4, -225); g.rotation.set(-Math.PI / 2, 0, .4); HX.mhc.col.y0 = -999; HX.mhc.col.y1 = -998; if (!quiet) toastW('踢腳線蓋拆開了——後面的老鼠洞通往廁所', 2.6); } }
   if (o.kind === 'cage') cageApply(o);
   if (o.kind === 'mh2') mh2Apply(o, quiet);
   if (o.kind === 'win') winApply(o, quiet);
   if (o.kind === 'trap' && HX.glue) { const G = HX.glue[+o.id.slice(4)]; if (G) G.g.visible = o.on; }
-  if (o.seal && SEALS[o.id] && SEALS[o.id].g) { const S = SEALS[o.id]; S.g.visible = o.on; S.col.y0 = o.on ? 0 : -999; S.col.y1 = o.on ? 11.5 : -998; if (!o.on && !quiet) { if (!NET.client) { HB.sealBroke = HB.sealBroke || {}; HB.sealBroke[o.id] = (HB.sealBroke[o.id] || 0) + 1; } toastW('紙皮俾老友撞爛咗——條老鼠窿又通返', 2.4); for (let i = 0; i < 16; i++) emit(V3(S.x, 5, -245), V3(R(-12, 12), R(2, 14), R(-14, -2)), new THREE.Color(.7, .55, .36), R(.3, .6), R(.5, .9), 200, 1); } }
-  if (o.id === 'gvent' && o.on && !LIV.ventOpen) { ventOpen(); if (!quiet) toastW('通風口蓋推開咗——客廳同車房而家打通咗', 2.6); }
+  if (o.seal && SEALS[o.id] && SEALS[o.id].g) { const S = SEALS[o.id]; S.g.visible = o.on; S.col.y0 = o.on ? 0 : -999; S.col.y1 = o.on ? 11.5 : -998; if (!o.on && !quiet) { if (!NET.client) { HB.sealBroke = HB.sealBroke || {}; HB.sealBroke[o.id] = (HB.sealBroke[o.id] || 0) + 1; } toastW('老友撞破了紙皮——老鼠洞又通了', 2.4); for (let i = 0; i < 16; i++) emit(V3(S.x, 5, -245), V3(R(-12, 12), R(2, 14), R(-14, -2)), new THREE.Color(.7, .55, .36), R(.3, .6), R(.5, .9), 200, 1); } }
+  if (o.id === 'gvent' && o.on && !LIV.ventOpen) { ventOpen(); if (!quiet) toastW('通風口蓋推開了——客廳和車庫相通了', 2.6); }
   if (!quiet) { SND.snap && SND.snap(); if (o.kind === 'flush') hxFlushSnd(o.p); }
 }
 // someone pressed it: players ask the host; the family calls this directly on the host
@@ -503,16 +503,16 @@ function hxTick(dt) {
   if (HX.hood) HX.hood.g.rotation.y += dt * (hood.on ? 26 : 0);
   if (HX.bfan) HX.bfan.g.rotation.y += dt * (bl.on ? 22 : 0);
   // up the vent shaft over the fish tank: pull yourself over its lip into the duct
-  for (const C of party) if (C.climbing && !C.mantle && C.climbDir > 0 && C.pos.y > 257 && C.pos.y < 270 && C.pos.x > 648 && C.pos.x < 668 && C.pos.z > -246 && C.pos.z < -230) { C.climbing = false; C.leap = null; C.mantle = { from: C.pos.clone(), to: V3(658, 270.1, -225), t: 0, dur: .55 }; if (C === leader) toast('入咗天花風槽', 1.8); }
+  for (const C of party) if (C.climbing && !C.mantle && C.climbDir > 0 && C.pos.y > 257 && C.pos.y < 270 && C.pos.x > 648 && C.pos.x < 668 && C.pos.z > -246 && C.pos.z < -230) { C.climbing = false; C.leap = null; C.mantle = { from: C.pos.clone(), to: V3(658, 270.1, -225), t: 0, dur: .55 }; if (C === leader) toast('進入天花風槽', 1.8); }
   fridgeTick(dt); glueTick(dt); livedTick(dt);
   if (HX.heat) { HX.heat.material.map.offset.y -= dt * .55; HX.heat.material.map.offset.x = Math.sin(T * .7) * .04; }
   if (HX.bcord) for (const C of party) {
     if (!C.climbing || C.climbC !== HX.bcord) { C.bcordPull = false; continue; }
     // grabbing the cord pulls it: the bathroom light and its fan click off
-    if (!C.bcordPull) { C.bcordPull = true; if (bl.on && (C === leader || !NET.on)) { hxRequest(bl, C); if (C === leader) toast('拉咗一下——廁所燈同抽氣扇熄咗', 2.2); } }
+    if (!C.bcordPull) { C.bcordPull = true; if (bl.on && (C === leader || !NET.on)) { hxRequest(bl, C); if (C === leader) toast('拉了一下——廁所燈和抽氣扇關了', 2.2); } }
     if (C.pos.y > 241 && !C.mantle) {
-      if (bl.on) { C.pos.y = 241; if (C === leader && !HX.saidFan) { HX.saidFan = 1; toast('扇葉轉緊，上唔到——要熄咗廁所燈先', 2.4); setTimeout(() => HX.saidFan = 0, 4000); } }
-      else { C.climbing = false; C.mantle = { from: C.pos.clone(), to: V3(338, 270.1, -319), t: 0, dur: .6 }; C.yaw = Math.PI * 1.5; if (C === leader) toast('入咗天花風槽', 1.8); }
+      if (bl.on) { C.pos.y = 241; if (C === leader && !HX.saidFan) { HX.saidFan = 1; toast('扇葉在轉，上不去——先關廁所燈', 2.4); setTimeout(() => HX.saidFan = 0, 4000); } }
+      else { C.climbing = false; C.mantle = { from: C.pos.clone(), to: V3(338, 270.1, -319), t: 0, dur: .6 }; C.yaw = Math.PI * 1.5; if (C === leader) toast('進入天花風槽', 1.8); }
     }
   }
   HX.water = clamp(HX.water + dt * (tap.on ? 1 / 22 : -1 / 90), 0, 1);
@@ -531,7 +531,7 @@ function hxTick(dt) {
     const B = KS.basin; if (L.pos.x > B.x0 && L.pos.x < B.x1 && L.pos.z > B.z0 && L.pos.z < B.z1 && L.pos.y < wy - .8 && L.pos.y > 60) { L.pos.y = Math.min(wy - .8, L.pos.y + dt * 30); L.vel.y = Math.max(L.vel.y, 0); L.grounded = true; L.swim = true; } else L.swim = false;
     // spinning fans knock you back
     const H = HX.hood; if (hood.on && L.pos.x > 16 && L.pos.x < 60 && L.pos.z > -218 && L.pos.z < -198 && L.pos.y > 176 && L.pos.y < 196) { knock(L, V3(38, 195, -208), '抽油煙機的風扇在轉！先把它關掉'); L.vel.y = -30; }
-    if (bl.on && L.pos.x > 344 && L.pos.x < 374 && L.pos.z > -332 && L.pos.z < -306 && L.pos.y > 262 && L.pos.y < 272 && Math.abs(L.vel.y) < 60) { if (!HX.saidFan || T - HX.saidFan > 4) { HX.saidFan = T; toast('抽氣扇在轉，下不去——要有人關廁所燈（連抽氣扇）', 3); } }
+    if (bl.on && L.pos.x > 344 && L.pos.x < 374 && L.pos.z > -332 && L.pos.z < -306 && L.pos.y > 262 && L.pos.y < 272 && Math.abs(L.vel.y) < 60) { if (!HX.saidFan || T - HX.saidFan > 4) { HX.saidFan = T; toast('抽氣扇在轉，下不去——要有人關廁所燈', 3); } }
   }
   hxUI();
 }

@@ -296,7 +296,7 @@ function buildRoad() {
 
 // ---------- traffic ----------
 const carGreen = () => ST.phase === 'go' || ST.phase === 'wait';
-function setPhase(p) { ST.phase = p; ST.pt = 0; if (p === 'walk') { ST.req = false; if (LEVEL === 'road' && !ST.said.walk) { ST.said.walk = 1; toast('綠色公仔燈亮了——快過！（中間的安全島可以停）', 3.2); } } }
+function setPhase(p) { ST.phase = p; ST.pt = 0; if (p === 'walk') { ST.req = false; if (LEVEL === 'road' && !ST.said.walk) { ST.said.walk = 1; toast('綠燈亮了——快過！（可在安全島停）', 3.2); } } }
 function updSignals(dt) {
   ST.pt += dt; const P = ST.phase, t = ST.pt;
   if (P === 'go') { if (ST.req && t > 4) setPhase('wait'); }
@@ -319,7 +319,7 @@ function signalLooks() {
 function pressButton(C) {
   if (ST.req || ST.phase !== 'go' && ST.phase !== 'clear') return;
   ST.req = true; ST.pressed = true; tone(1200, 1200, .06, .08, 'square'); tone(1600, 1600, .06, .06, 'square', .08);
-  if (C) toastW(`${C.S.name}按了過路掣！等綠色公仔燈`, 2.8);
+  if (C) toastW(`${C.S.name}按了過路按鈕！等綠燈`, 2.8);
   if (NET.client) nsend({ t: 'xbtn' });
 }
 function updCars(dt) {
@@ -364,7 +364,7 @@ function carHits(dt) {
 function roadCrush(C) {
   SND.thud(1); tone(220, 60, .5, .14, 'sawtooth'); nz(.5, 300, .8, .3); cam.shake = 1.4;
   if (NET.on) { const p = CPS[cp] || CPS[0]; C.pos.set(p[0] + IDS.indexOf(C.id) * 3, p[1], p[2]); C.vel.set(0, 0, 0); C.climbing = false; C.mantle = null; C.roost = null; trail = []; C.lastTrail.copy(C.pos); toast('差點被車輪輾到！回到存檔點', 3); return; }
-  toast('差點被車輪輾到！回到存檔點——車身底可以過，車輪不可以', 3.6); respawn();
+  toast('差點被輾到！回到存檔點——可以走車底，別碰車輪', 3.6); respawn();
 }
 function roadSounds(dt) {
   const L = leader; if (!L || LEVEL !== 'road') return;
@@ -393,11 +393,11 @@ function crossLeft() { return ST.phase === 'walk' ? 26 - ST.pt + 9 : ST.phase ==
 
 // ---------- single player: quests ----------
 const RQ_SP = [
-  { t: '去斑馬線，爬上燈柱按「過路」掣', s: '黃色的掣在燈柱半腰。被車輪輾到會回到存檔點——車身底下反而沒事' },
-  { t: '等綠色公仔燈，過馬路', s: '車會停下來。走不完就在中間的安全島等，島上的柱也有掣' },
+  { t: '去斑馬線，爬上燈柱按「過路」掣', s: '黃色按鈕在燈柱中間。被車輪輾到會回到存檔點，車底下沒事' },
+  { t: '等綠燈過馬路', s: '車會停下。來不及就在安全島等，島上也有按鈕' },
   { t: '去對面的公園門口', s: '公園的鐵閘開着。小心路邊遛狗的人' }
 ];
-const YQ_SP2 = [{ t: '從前園的閘底鑽出去', s: '陳伯的前閘下面有條縫，鑽過去就是馬路。小心他的狗' }];
+const YQ_SP2 = [{ t: '從前園的閘底鑽出去', s: '前閘底下有條縫，鑽過去就是馬路。小心狗' }];
 LEVELS.road = {
   chapter: '第三章', title: '馬路', env: 'road', envI: DAY ? 1 : .55, fog: DAY ? [0xbcd0e2, .00014] : [0x0d1420, .00036], expo: DAY ? .95 : 1.35, bloom: DAY ? [.3, 2.4] : null,
   dust: { N: 900, box: [1400, 2900, GY, 400, 660, 1640], beamFrac: .0, door: false },
@@ -420,7 +420,7 @@ LEVELS.road = {
   eyeText: () => meter > .3 ? '被看見了！' : '遛狗的人',
   hint(L) {
     const left = crossLeft(); if (left > 0 && L.pos.z > 780 && L.pos.z < 1520) return ST.phase === 'walk' ? `綠燈：還有 ${Math.ceil(left)} 秒` : `燈快轉了！還有 ${Math.ceil(left)} 秒`;
-    if (ST.req && carGreen()) return '已經按了掣——等綠色公仔燈';
+    if (ST.req && carGreen()) return '已按下按鈕——等綠燈';
     if (L.pos.y < RY + 18 && L.pos.z > 800 && L.pos.z < 1500 && carGreen()) return '小心車！車輪會輾人';
     return '';
   },

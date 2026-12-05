@@ -73,7 +73,7 @@ function lfRoute(a, b, depth = 0) {
 }
 function lfStart(J) {
   const G = SC.grd, P = G.H.pos; G.f = { J, st: 'stand', t: 0, sit: 1, wps: [] }; G.mode = 'fetch'; G.paper.visible = false;
-  if (!SC.said.lf || T - SC.said.lf > 25) { SC.said.lf = T; sayW(G.name, '……邊個細路跌低玩具？', G.col, 2.4); }
+  if (!SC.said.lf || T - SC.said.lf > 25) { SC.said.lf = T; sayW(G.name, '……誰家孩子掉了玩具？', G.col, 2.4); }
   P.y = GY;
 }
 function lfGo(G, wps, sp, dt) {   // walks the waypoints; true when there
@@ -95,7 +95,7 @@ function lfTick(G, dt) {
     else { H.yaw = angDamp(H.yaw, Math.atan2(F.from.x - P.x, F.from.z - P.z), 6, dt); H.aimT.copy(F.from); armK = 1;
       const k = clamp((F.t - .55) / .45, 0, 1); if (k > 0) { if (C.toyAt !== 'hand') { C.toyAt = 'hand'; refreshPartyHUD(); } C.pos.lerpVectors(F.from, handW(H, 0).add(V3(0, -C.h * .45, 0)), easeIO(k)); }
       bend = sstep(.05, .55, F.t) * (1 - sstep(.95, 1.35, F.t));
-      if (F.t > 1.35) { F.st = 'carry'; F.wps = [...lfRoute([P.x, P.z], LF.door[1]), LF.door[0].slice(), [2298, 4410]]; if (!SC.said.lf2 || T - SC.said.lf2 > 25) { SC.said.lf2 = T; sayW(G.name, '……放失物認領先，等佢自己嚟攞。', G.col, 2.6); } } } }
+      if (F.t > 1.35) { F.st = 'carry'; F.wps = [...lfRoute([P.x, P.z], LF.door[1]), LF.door[0].slice(), [2298, 4410]]; if (!SC.said.lf2 || T - SC.said.lf2 > 25) { SC.said.lf2 = T; sayW(G.name, '……先放到失物認領處，等他自己來拿。', G.col, 2.6); } } } }
   else if (F.st === 'carry') { const [ok, d] = lfGo(G, F.wps, 64, dt); moveD = d; armK = 1; takeHold(C, handW(H, 0)); H.aimT.set(P.x + Math.sin(H.yaw) * 100, GY + 30, P.z + Math.cos(H.yaw) * 100); if (ok) { F.st = 'drop'; F.t = 0; } }
   else if (F.st === 'drop') { const bx = (LF.box.x0 + LF.box.x1) / 2, bz = (LF.box.z0 + LF.box.z1) / 2; H.yaw = angDamp(H.yaw, Math.atan2(bx - P.x, bz - P.z), 6, dt); H.aimT.set(bx, GY, bz); armK = 1;
     bend = sstep(0, .45, F.t) * (1 - sstep(.8, 1.1, F.t)) * .7;

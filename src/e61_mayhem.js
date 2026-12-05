@@ -92,7 +92,7 @@ function mhFanTick(dt, L) {
   L.tumble = Math.max(L.tumble || 0, .14); L.climbing = false; L.mantle = null;
   const want = 60 + 150 * s, hv = Math.hypot(L.vel.x, L.vel.z); L.vel.x += dx * 900 * s * dt; L.vel.z += dz * 900 * s * dt;
   const nv = Math.hypot(L.vel.x, L.vel.z); if (nv > want && nv > hv) { L.vel.x *= want / nv; L.vel.z *= want / nv; }
-  if (L.grounded) { L.mhz = { y0: L.pos.y, why: 'fan', t: 0, air: false, soft: true }; if (mhNow() - (L.mhFanT || 0) > 5) { SND.swish(); toast('風扇吹到你企唔穩！', 1.6); } L.mhFanT = mhNow(); }
+  if (L.grounded) { L.mhz = { y0: L.pos.y, why: 'fan', t: 0, air: false, soft: true }; if (mhNow() - (L.mhFanT || 0) > 5) { SND.swish(); toast('風扇吹得你站不穩！', 1.6); } L.mhFanT = mhNow(); }
 }
 
 // ---------- mousetraps ----------
@@ -199,7 +199,7 @@ function mhToastTick(dt, L) {
   if (MH.toastCd > 0 || !L || STATE !== 'play') return;
   if (on(L)) { MH.toastOn += dt; if (MH.toastOn > .45) { MH.toastOn = 0; mhToastStart(true); } } else MH.toastOn = 0;
 }
-function mhToastStart(local) { if (MH.toastT > 0 || MH.toastCd > 0) return; MH.toastT = 1.3; tone(180, 120, .08, .2, 'square'); if (local && NET.on) nsend({ t: 'mh', k: 'toast' }); if (local) toast('多士爐開咗！快啲落嚟！', 1.4); }
+function mhToastStart(local) { if (MH.toastT > 0 || MH.toastCd > 0) return; MH.toastT = 1.3; tone(180, 120, .08, .2, 'square'); if (local && NET.on) nsend({ t: 'mh', k: 'toast' }); if (local) toast('多士爐開了！快下來！', 1.4); }
 function mhToastPop(L) {
   const r = MH.toastR; MH.toastCd = 5; const c = r.c, x = (c.x0 + c.x1) / 2, z = (c.z0 + c.z1) / 2, v = clamp(1.2 - camera.position.distanceTo(V3(x, c.y1, z)) / 400, .1, 1);
   tone(2093, 2093, .5, .22 * v, 'sine'); tone(2637, 2637, .45, .12 * v, 'sine', .02); tone(140, 420, .12, .3 * v, 'square');
@@ -265,9 +265,9 @@ function mhEffect(C, e, local) {
   if (e === 'pop') { for (let k = 0; k < 14; k++) nz(.02, 5000 + R(-800, 800), 4, .1 * v, 'highpass', k * .07 + R(0, .05)); for (let i = 0; i < 20; i++) emit(V3(p.x, p.y + C.h * .6, p.z), V3(R(-25, 25), R(10, 40), R(-25, 25)), new THREE.Color(2, 1.4, 1.9), R(.15, .3), R(.3, .6), 200, 1);
     if (local) { mhThrow(C, V3(R(-45, 45), 125, R(-45, 45)), 'pop'); C.mhPop = 2; } }
   if (e === 'chili') { C.mhFire = 2.6; C.mhHit = {}; nz(.4, 900, .8, .2 * v, 'lowpass'); if (local) say(C.S.name, '好辣好辣好辣——！', '#ff8a5a', 2); }
-  if (e === 'burp') { C.mhBurp = 1.1; if (local) say(C.S.name, '……（肚入面咕嚕咕嚕）', '#9ec4e8', 1.4); }
+  if (e === 'burp') { C.mhBurp = 1.1; if (local) say(C.S.name, '……（肚子咕嚕咕嚕）', '#9ec4e8', 1.4); }
   if (e === 'coffee') { C.mhJit = 9; if (local) { C.sugarT = T + 9; C.stamina = C.stamMax || 100; say(C.S.name, '我好精神！！我好精神！！', '#c8a080', 2); } }
-  if (e === 'choc') { for (let i = 0; i < 10; i++) emit(V3(p.x, p.y + C.h, p.z), V3(R(-8, 8), R(8, 18), R(-8, 8)), new THREE.Color(2, .8, 1.1), R(.3, .45), R(.6, 1), -10, 1.5); if (local) { C.stamina = C.stamMax || 100; if (C.stamCap !== undefined) C.stamCap = Math.min(1, (C.stamCap || 0) + .2); say(C.S.name, '嗯～好食！', '#e8a060', 1.6); } }
+  if (e === 'choc') { for (let i = 0; i < 10; i++) emit(V3(p.x, p.y + C.h, p.z), V3(R(-8, 8), R(8, 18), R(-8, 8)), new THREE.Color(2, .8, 1.1), R(.3, .45), R(.6, 1), -10, 1.5); if (local) { C.stamina = C.stamMax || 100; if (C.stamCap !== undefined) C.stamCap = Math.min(1, (C.stamCap || 0) + .2); say(C.S.name, '嗯～好吃！', '#e8a060', 1.6); } }
 }
 // what the sweets do over the next few seconds, to anyone who ate one (seen on every screen)
 function mhFxTick(dt) {
@@ -329,28 +329,28 @@ function mhNetIn(w) {
 function mhWhy(why, by) {
   const n = by && chars[by] ? chars[by].S.name : '';
   switch (why) {
-    case 'toaster': return '俾多士爐彈咗上天';
-    case 'fan': return '俾風扇吹咗落地';
+    case 'toaster': return '被多士爐彈上天';
+    case 'fan': return '被風扇吹到地上';
     case 'trap': return '踩中老鼠夾';
-    case 'vac': return '俾掃地機械人吸咗入去';
-    case 'pop': return '食咗跳跳糖，彈到飛起';
-    case 'chili': return n ? `俾${n}噴火燒飛咗` : '俾辣椒火燒飛咗';
-    case 'burp': return n ? `俾${n}個嗝震咗落地` : '俾個嗝震咗落地';
-    case 'fridge': return '喺雪櫃入面凍僵咗';
-    case 'wash': return n ? `俾${n}放咗入洗衣機洗咗一轉` : '喺洗衣機入面洗咗一轉';
-    case 'shake': return n ? `企喺洗衣機頂，俾${n}開機震咗落地` : '企喺洗衣機頂，俾佢震咗落地';
-    case 'slinky': return n ? `俾${n}推落樓梯嘅彩虹圈撞咗落樓` : '俾彩虹圈撞咗落樓梯';
-    case 'train': return n ? `俾${n}開嘅玩具火車撞飛咗` : '俾玩具火車撞飛咗';
-    case 'soap': return '踩中番梘，滑咗落地';
-    case 'spray': return n ? `俾${n}開咗水喉，畀灑水器射飛咗` : '俾灑水器射飛咗';
-    case 'zap': return '掂到捕蚊燈，電到焦晒';
-    case 'drain': return '跌咗落坑渠';
-    case 'ball': return '俾隻狗嘅網球擲中，飛咗出去';
-    case 'swing': return '俾盪鞦韆嘅小朋友一腳踢飛';
-    case 'football': return '俾小息踢波嘅波轟飛咗';
-    case 'plane': return '俾紙飛機撞咗落枱';
+    case 'vac': return '被掃地機械人吸走';
+    case 'pop': return '吃了跳跳糖，彈飛了';
+    case 'chili': return n ? `被${n}噴火燒飛` : '被辣椒火燒飛';
+    case 'burp': return n ? `被${n}的嗝震到地上` : '被一個嗝震到地上';
+    case 'fridge': return '在雪櫃裡凍僵了';
+    case 'wash': return n ? `被${n}丟進洗衣機` : '被捲進洗衣機';
+    case 'shake': return n ? `站在洗衣機頂，被${n}開機震下來` : '站在洗衣機頂被震下來';
+    case 'slinky': return n ? `被${n}推下樓梯的彩虹圈撞下樓` : '被彩虹圈撞下樓梯';
+    case 'train': return n ? `被${n}開動的玩具火車撞飛` : '被玩具火車撞飛';
+    case 'soap': return '踩中肥皂滑倒了';
+    case 'spray': return n ? `${n}開了水喉，被灑水器射飛` : '被灑水器射飛';
+    case 'zap': return '碰到捕蚊燈，被電焦了';
+    case 'drain': return '掉進了坑渠';
+    case 'ball': return '被狗的網球擊飛';
+    case 'swing': return '被盪鞦韆的小朋友一腳踢飛';
+    case 'football': return '被小息時的足球轟飛';
+    case 'plane': return '被紙飛機撞下枱';
   }
-  const w = toyWho(why)[0]; return `俾${w}見到`;
+  const w = toyWho(why)[0]; return `被${w}看見`;
 }
 function mhOnFreeze(C, who) { const by = C.mhBy || null; C.mhBy = null; mhDeath(C, who, by, false); }
 function mhDeath(C, why, by, remote) {
@@ -429,8 +429,8 @@ function mhAward(k) {
   mhUI(); const a = document.getElementById('mhAw');
   a.querySelector('.k').textContent = '最搞笑死法'; const aim = a.querySelector('img'), af = typeof PORTRAITS !== 'undefined' && PORTRAITS[best.id]; aim.src = best.img || af || ''; aim.classList.toggle('face', !best.img); aim.style.display = (best.img || af) ? '' : 'none';
   const c = a.querySelector('.c'); c.innerHTML = '<b></b> '; c.querySelector('b').textContent = best.name; c.appendChild(document.createTextNode(mhWhy(best.why, best.by)));
-  a.querySelector('.s').textContent = mhChapName(k) + ' · ' + `成章死咗 ${L.length} 次` + (most && most[1] > 1 ? ' · ' + `死得最多：${most[0]}（${most[1]} 次）` : '');
-  a.querySelector('.x').textContent = '撳一下關閉';
+  a.querySelector('.s').textContent = mhChapName(k) + ' · ' + `本章死了 ${L.length} 次` + (most && most[1] > 1 ? ' · ' + `死得最多：${most[0]}（${most[1]} 次）` : '');
+  a.querySelector('.x').textContent = '點一下關閉';
   a.classList.add('on'); clearTimeout(MH.awT); MH.awT = setTimeout(mhAwardHide, 9000); tone(660, 990, .25, .12, 'triangle'); tone(990, 1320, .3, .1, 'triangle', .12);
 }
 function mhAwardHide() { const a = document.getElementById('mhAw'); if (a) a.classList.remove('on'); }
@@ -443,7 +443,7 @@ function mhVoiceTick(dt) {
   if (MH.loudT < .4 || mhNow() - (MH.loudAt || 0) < 3) return;
   MH.loudAt = mhNow(); MH.loudT = 0; const p = leader.pos, v = .75 + .25 * l;
   if (NET.host) noise(V3(p.x, p.y, p.z), v); else nsend({ t: 'mh', k: 'noise', p: [+p.x.toFixed(1), +p.y.toFixed(1), +p.z.toFixed(1)], v: +v.toFixed(2), c: 0 }, NET.hostId);
-  if (mhNow() - (MH.loudSaid || 0) > 12) { MH.loudSaid = mhNow(); toast('太大聲喇！大人聽到你把聲……', 2.4); }
+  if (mhNow() - (MH.loudSaid || 0) > 12) { MH.loudSaid = mhNow(); toast('太大聲了！大人聽到你的聲音……', 2.4); }
 }
 // ---------- per frame ----------
 function mhTick(dt) {

@@ -21,7 +21,7 @@ const WARPS = [
   ['第一章', '客廳門口', () => V3(300, 0, -10), -Math.PI / 2],
   ['第一章', '遙控器旁', () => V3(LIV.remote.cx - 30, 0, LIV.remote.cz + 20), 0],
   ['第一章', '通風口', () => V3(880, 0, -200), -Math.PI / 2],
-  ['第一章', '車房・風管出口', () => V3(978, GY, -196), -Math.PI / 2],
+  ['第一章', '車庫・風管出口', () => V3(978, GY, -196), -Math.PI / 2],
   ['第一章', '工作枱上', () => V3(1300, GS.benchY, -205), Math.PI],
   ['第一章', '狗門', () => V3(1430, GY, 105), -Math.PI / 2],
   ['第二章', '後園', () => V3(1480, GY, 105), -Math.PI / 2],
@@ -62,7 +62,7 @@ function testAll() {
     if (id === 'bat') NC.batT = 99; if (id === 'tort') NC.tortT = 99;
     crewJoin(id, true);
   }
-  toast(n ? `測試：${n} 隻角色加入隊伍（按數字鍵或點頭像切換）` : '全部角色已經在隊伍裡', 3);
+  toast(n ? `測試：${n} 個角色加入（數字鍵或點頭像切換）` : '全部角色已經在隊伍裡', 3);
 }
 function testTick() {
   const chip = TEST.on && !NET.on && STATE !== 'title'; if ($('testChip').hidden === chip) $('testChip').hidden = !chip;

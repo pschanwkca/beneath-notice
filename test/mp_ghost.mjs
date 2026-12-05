@@ -59,9 +59,9 @@ log('cord', await ev(B, () => { const b = window.__bn, G = b.GHOST, C = b.leader
 await shot(B, 'gh_' + tag + '_far');
 // the soul reaches A's screen
 log('A sees soul', await until(A, () => { const r = window.__bn.GHOST.remote.bear; return !!r && performance.now() - r.t < 2000; }, 6000));
-// 我喺度！
+// 我在這！
 await ev(B, () => { window.__bn.GHOST.pingCd = 0; window.__bn.ghostPing(); });
-log('A hears ping', await until(A, () => /我喺度/.test(document.getElementById('toast').textContent), 6000));
+log('A hears ping', await until(A, () => /我在這/.test(document.getElementById('toast').textContent), 6000));
 await ev(A, () => { const b = window.__bn, C = b.chars.bear; b.cam.yaw = Math.atan2(b.leader.pos.x - C.pos.x, b.leader.pos.z - C.pos.z); });
 await shot(A, 'gh_' + tag + '_seen');
 // watching a teammate, then back

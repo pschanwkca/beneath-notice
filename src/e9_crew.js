@@ -8,9 +8,9 @@
 //                       for a while — the whole team is much harder to see in the dark
 // =====================================================================
 SP.hog = { name: '阿刺', role: '搬運工', k: .9, r: 1.2, h: 4.5, fur: 0xc9a582, belly: 0xf1e2c8, len: .12, den: 40, ear: 'nub', paw: 0x4a3a30, nose: 0x1d1512, tail: 'stub', outfit: 'vest', spines: 0x4b3424, spd: 1.04, jmp: .95, clb: .9, abil: '滾動衝撞', desc: '左鍵縮成一團衝出去，撞跌擋路的東西', col: '#f0a35e' };
-SP.rab = { name: '跳跳', role: '技術員', k: .96, r: 1.2, h: 5.2, fur: 0xc4854e, belly: 0xf2dcbc, len: .12, den: 42, ear: 'roo', paw: 0x4a3426, nose: 0x2a1c14, tail: 'roo', outfit: 'headset', roo: true, spd: 1.08, jmp: 1.18, clb: .95, abil: '超級跳＋育兒袋', desc: '按住左鍵蓄力跳 · 按住右鍵打開育兒袋揀道具（彈簧墊、發條老鼠、麵粉彈……）', col: '#e8a86a' };
-SP.coon = { name: '阿浣', role: '保安', k: 1.06, r: 1.35, h: 5.4, fur: 0x8f8a84, belly: 0xd9d3cb, len: .2, den: 30, ear: 'pointy', paw: 0x2a2624, nose: 0x161210, tail: 'ringed', outfit: 'guard', mask: true, spd: 1, jmp: 1, clb: 1.05, abil: '彈石仔', desc: '左鍵把小石子彈到準星位置，聲音會引開別人', col: '#a9b8cc' };
-SP.frog = { name: '阿蛙', role: '工程師', k: .92, r: 1.25, h: 4.5, skin: true, frog: true, skinCol: 0x58a85c, bellyCol: 0xe6e2b4, paw: 0x4f9a52, nose: 0x2b4a22, tail: 'none', outfit: 'hardhat', spd: .98, jmp: 1.08, clb: .9, abil: '蓄力跳＋搞電器', desc: '按住左鍵蓄力遠跳 · E 關掉附近的燈', col: '#7fd4b0' };
+SP.rab = { name: '跳跳', role: '技術員', k: .96, r: 1.2, h: 5.2, fur: 0xc4854e, belly: 0xf2dcbc, len: .12, den: 42, ear: 'roo', paw: 0x4a3426, nose: 0x2a1c14, tail: 'roo', outfit: 'headset', roo: true, spd: 1.08, jmp: 1.18, clb: .95, abil: '超級跳＋育兒袋', desc: '按住左鍵蓄力跳 · 按住右鍵打開育兒袋選道具', col: '#e8a86a' };
+SP.coon = { name: '阿浣', role: '保安', k: 1.06, r: 1.35, h: 5.4, fur: 0x8f8a84, belly: 0xd9d3cb, len: .2, den: 30, ear: 'pointy', paw: 0x2a2624, nose: 0x161210, tail: 'ringed', outfit: 'guard', mask: true, spd: 1, jmp: 1, clb: 1.05, abil: '彈石子', desc: '左鍵把小石子彈到準星位置，聲音會引開別人', col: '#a9b8cc' };
+SP.frog = { name: '阿蛙', role: '工程師', k: .92, r: 1.25, h: 4.5, skin: true, frog: true, skinCol: 0x58a85c, bellyCol: 0xe6e2b4, paw: 0x4f9a52, nose: 0x2b4a22, tail: 'none', outfit: 'hardhat', spd: .98, jmp: 1.08, clb: .9, abil: '蓄力跳＋干擾電器', desc: '按住左鍵蓄力遠跳 · E 關掉附近的燈', col: '#7fd4b0' };
 const CORE = ['dad', 'sq', 'bear', 'cham'];
 IDS.push('hog', 'rab', 'coon', 'frog');
 
@@ -133,7 +133,7 @@ function crewExtras(C, S, head, body, k, part, plain) {
 const CREW = { peb: [], pebCD: 0, sw: [] };
 function hogRoll() {
   const C = leader; if (!C || C.id !== 'hog' || STATE !== 'play' || C.climbing || C.dashT > 0 || (C.dashCD || 0) > T || !C.grounded) return;
-  if (isBase(C)) { toast('頭上有人，滾唔到'); return; }
+  if (isBase(C)) { toast('頭上有人，無法滾動'); return; }
   if (C.stamina < 12) { toast('體力不夠，先休息一下'); return; }
   C.dashT = .62; C.dashCD = T + 1.1; C.dashHit = new Set(); C.stamina -= 12; C.crouch = false; SND.swish(); SND.jump();
 }
@@ -210,13 +210,13 @@ function frogSwitch() {
 function hostSwitch(i, id) {
   const s = CREW.sw[i]; if (!s || s.until > T || s.cd > T) return; const C = chars[id];
   swOn(i, 20); if (NET.on) nsend({ t: 'swo', i, d: 20 });
-  sayW(C ? C.S.name : '阿蛙', '搞定！燈熄了——趁黑行動！', C ? C.S.col : '#7fd4b0', 2.4);
+  sayW(C ? C.S.name : '阿蛙', '成功！燈熄了——趁黑行動！', C ? C.S.col : '#7fd4b0', 2.4);
 }
 function swOn(i, d) {
   const s = CREW.sw[i]; swResolve(s); s.until = T + d; s.cd = T + d + 25; s.on = true;
   for (const q of s.specs) q.on = false; if (s.tv) LIV.tvOff = true; if (s.lamp && LIV.shade) LIV.shade.material.emissiveIntensity = 0;
   SND.snap(); for (let k = 0; k < 18; k++) emit(s.p.clone().add(V3(0, 2, 0)), V3(R(-10, 10), R(4, 16), R(-10, 10)), new THREE.Color(2.4, 2, .8), R(.1, .22), R(.2, .5), 120, 1);
-  toast(`${s.name}：附近的燈熄了 ${d} 秒，全隊在黑暗裡更難被看見`, 3.4);
+  toast(`${s.name}：附近熄燈 ${d} 秒，全隊更難被看見`, 3.4);
 }
 // keep switched-off lights dark; put them back afterwards (runs just before the light pool copies them)
 function swTick() {
@@ -249,7 +249,7 @@ function crewInput(L, ctl) {
 }
 function crewHint(L) {
   if (!L) return ''; const nh = ncHint(L); if (nh) return nh;
-  if (L.id === 'frog') { const s = swNear(L); if (s) return s.until > T ? `${s.name}：已經熄了` : s.cd > T ? `${s.name}：電路冷卻中` : `${TOUCH ? '按「電」' : '<kbd>E</kbd>'} 搞電器：${s.name}（附近熄燈 20 秒）`; }
+  if (L.id === 'frog') { const s = swNear(L); if (s) return s.until > T ? `${s.name}：已經熄了` : s.cd > T ? `${s.name}：電路冷卻中` : `${TOUCH ? '按「電」' : '<kbd>E</kbd>'} 干擾電器：${s.name}（附近熄燈 20 秒）`; }
   if ((L.id === 'rab' || L.id === 'frog') && L.charge > 0) return `蓄力 ${Math.round(L.charge * 100)}%……放手${L.id === 'rab' ? '起跳' : '跳出去'}`;
   return pouchHint(L);
 }
