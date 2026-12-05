@@ -4214,13 +4214,15 @@ const RS = { w: 0, h: 0 };
 function viewSize() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; return [Math.max(1, w), Math.max(1, h)]; }
 function onResize() {
   if (canvas.style.width || canvas.style.height) canvas.style.width = canvas.style.height = '';
-  POW.dirty = true; const [w, h] = viewSize(); RS.w = w; RS.h = h; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+  POW.dirty = true; const [w, h] = viewSize(); RS.w = w; RS.h = h;
+  if (typeof QUAL !== 'undefined' && QUAL) { const pr = qDpr(QUAL); if (Math.abs(pr - renderer.getPixelRatio()) > .01) { renderer.setPixelRatio(pr); composer.setPixelRatio(pr); } }   // (the pixel budget follows the window: e65_mem)
+  renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
   grade.uniforms.uRes.value.set(w * renderer.getPixelRatio(), h * renderer.getPixelRatio()); fxaa.material.uniforms.resolution.value.set(1 / (w * renderer.getPixelRatio()), 1 / (h * renderer.getPixelRatio()));
   const sc = h * renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)); onResizeDust(sc); if (parts) parts.material.uniforms.uScale.value = sc;
 }
 addEventListener('resize', () => { onResize(); partyLayout(); }); addEventListener('orientationchange', () => { onResize(); setTimeout(onResize, 250); setTimeout(() => { onResize(); partyLayout(); }, 700); }); if (window.visualViewport) visualViewport.addEventListener('resize', onResize);
 function applyQ(q) {
-  QUAL = q; POW.dirty = true; const P = { high: [Math.min(devicePixelRatio, 1.5), true, true, 16], med: [Math.min(devicePixelRatio, 1.1), true, false, 12], low: [TOUCH ? Math.min(devicePixelRatio, 1.25) * DYN.k : .85, false, false, TOUCH ? 5 : 8] }[q];
+  QUAL = q; POW.dirty = true; const P = { high: [qDpr('high'), true, true, 16], med: [qDpr('med'), true, false, 12], low: [qDpr('low'), false, false, TOUCH ? 5 : 8] }[q];
   BLOOM_K = q === 'low' ? .5 : 1; fxaa.enabled = TOUCH || q === 'low'; grade.uniforms.uGrain.value = TOUCH ? .014 : .035;
   renderer.setPixelRatio(P[0]); composer.setPixelRatio(P[0]); onResize(); gtao.enabled = P[1]; bokeh.enabled = P[2]; setShells(P[3]); transmissionQ(q === 'low');
   document.querySelectorAll('.sel button[data-q]').forEach(b => b.classList.toggle('on', b.dataset.q === q));
@@ -4320,7 +4322,7 @@ async function init() {
   for (const id in chars) animChar(chars[id], .016);
   setLoad(.82, TR('拍攝頭像…')); await tick(); makePortraits(); setTimeout(emoBuildAll, 2500);
   setLoad(.92, TR('編譯著色器…')); await tick();
-  applyQ(TOUCH ? 'low' : 'high'); onResize(); if (TOUCH) setupTouch();
+  applyQ(TOUCH ? 'low' : LOWMEM ? 'med' : 'high'); onResize(); if (TOUCH) setupTouch();
   for (const Z of ZL) Z.lv.visible = Z.fx.visible = true; const kv = [KID.root.visible, CAT.root.visible]; KID.root.visible = CAT.root.visible = true;
   mom.root.visible = true; renderer.compile(scene, camera); mom.root.visible = false; KID.root.visible = kv[0]; CAT.root.visible = kv[1];
   setShadowLive(upLight, false); setShadowLive(flashLight, false);
@@ -12082,7 +12084,7 @@ function portalResumeLand(S) {
 // who joined or dropped, how good each link is, frame rate, rescues and errors. One tap copies it as
 // plain text that a player can paste into a chat and send in.
 const NLOG = { t0: performance.now(), lines: [], fps: 0, sumT: 0, mode: '', lv: '', peer: {} };
-const NLOG_BUILD = '20261205-1811';
+const NLOG_BUILD = '20261205-1905';
 function nlog(s) {
   const d = new Date(), p2 = n => String(n).padStart(2, '0');   // the clock time, so "it broke around 9:30" can be matched
   NLOG.lines.push(`${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}  ${s}`); if (NLOG.lines.length > 500) NLOG.lines.splice(0, NLOG.lines.length - 500);
@@ -20157,9 +20159,76 @@ function transmissionQ(off) {
   }
 }
 
+// =====================================================================
+//  Memory.  Browsers close a tab that holds too much (phones, and laptops whose graphics share the
+//  system memory, sooner than most).  Two big costs, kept down here:
+//   1) every drawn texture lived twice: the canvas it was painted on, and its copy on the GPU.  Once
+//      the GPU has it and nothing has painted it again for a while, the texture lets go of the
+//      canvas.  Code that still paints on its canvas keeps it alive, and gets it back the moment it
+//      asks for an update (WeakRef), so screens, clocks and labels carry on as before.
+//   2) the render size is held to a pixel budget (qDpr, used by applyQ and onResize), so a large or
+//      very sharp screen can't balloon the post-processing buffers.
+//  If the GPU drops the page anyway, say so and reload rather than leave a frozen picture.
+// =====================================================================
+const MEM = { q: [], freed: 0, freedMB: 0, gone: 0, goneMB: 0, back: 0, stub: 0, live: new WeakSet(), on: !window.__KEEPCANVAS };
+const MEM_STUB = (() => { const c = document.createElement('canvas'); c.width = c.height = 1; return c; })();
+const MEM_FIN = typeof FinalizationRegistry !== 'undefined' ? new FinalizationRegistry(b => { MEM.gone++; MEM.goneMB += b / 1048576; }) : null;
+(() => {
+  if (typeof WeakRef === 'undefined') { MEM.on = false; return; }
+  // a fresh paint on a released texture: take the canvas back first (it is alive if anyone paints on it)
+  const SP = THREE.Source.prototype, sd = Object.getOwnPropertyDescriptor(SP, 'needsUpdate');
+  Object.defineProperty(SP, 'needsUpdate', { configurable: true, set(v) {
+    if (v === true && this.__wr) { const c = this.__wr.deref(); this.__wr = null; if (c) { this.data = c; MEM.back++; } else { this.data = MEM_STUB; MEM.stub++; return; } }
+    sd.set.call(this, v);
+  } });
+  // three needs the picture again (a new GL texture for changed settings, or a lost context): same
+  const TP = THREE.Texture.prototype, td = Object.getOwnPropertyDescriptor(TP, 'image');
+  Object.defineProperty(TP, 'image', { configurable: true, get() { const s = this.source; if (s.__wr) { const c = s.__wr.deref(); s.__wr = null; s.data = c || MEM_STUB; if (c) MEM.back++; else MEM.stub++; } return s.data; }, set: td.set });
+  // (three sets onUpdate on each new texture, so the hook sits behind an accessor: its own callback still runs)
+  Object.defineProperty(TP, 'onUpdate', { configurable: true, get() { return this.__memUpd || (this.__memUpd = t => { memQueue(t); if (this.__onUpd) this.__onUpd(t); }); }, set(v) { this.__onUpd = v; } });
+})();
+function memQueue(t) {
+  if (!MEM.on) return; const s = t.source, d = s && s.data;
+  if (!d || !(d instanceof HTMLCanvasElement) || d === MEM_STUB || d.width * d.height < 256 * 128) return;
+  if (s.__seen) { MEM.live.add(s); return; }   // painted again after its first upload: a live one, leave it
+  s.__seen = true; MEM.q.push({ t, s, at: performance.now(), v: s.version });
+}
+// sources shared by more than one texture are left alone (another of them may still need the picture)
+function memShared() { const n = new Map(); scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) for (const k in m) { const v = m[k]; if (v && v.isTexture && v.source) { const S = n.get(v.source) || new Set(); S.add(v); n.set(v.source, S); } } }); return n; }
+function memTick() {
+  if (!MEM.on || !MEM.q.length) return; const now = performance.now(); let shared = null;
+  for (let i = MEM.q.length - 1; i >= 0; i--) {
+    const J = MEM.q[i]; if (now - J.at < 12000) continue; MEM.q.splice(i, 1);
+    const s = J.s, d = s.data; if (MEM.live.has(s) || s.version !== J.v || !(d instanceof HTMLCanvasElement) || d === MEM_STUB) continue;
+    shared = shared || memShared(); const S = shared.get(s); if (S && S.size > 1) continue;
+    const b = d.width * d.height * 4; if (MEM_FIN) MEM_FIN.register(d, b);
+    s.__wr = new WeakRef(d); s.data = { width: d.width, height: d.height };
+    MEM.freed++; MEM.freedMB += b / 1048576;
+  }
+}
+setInterval(memTick, 3000);
+// the render budget: about this many pixels drawn per frame, whatever the screen
+function qDpr(q) {
+  const [w, h] = viewSize(), px = w * h;
+  const cap = q === 'high' ? Math.min(devicePixelRatio, 1.5) : q === 'med' ? Math.min(devicePixelRatio, 1.1) : (TOUCH ? Math.min(devicePixelRatio, 1.25) * DYN.k : .85);
+  const budget = (q === 'high' ? 2.4 : q === 'med' ? 1.7 : 1.1) * 1e6;
+  return Math.max(.6, Math.min(cap, Math.sqrt(budget / px)));
+}
+// the GPU gave up on the page (out of memory): tell the player and start again cleanly
+canvas.addEventListener('webglcontextlost', e => {
+  e.preventDefault(); if (window.__NORELOAD) return;
+  const m = document.createElement('div'); m.className = 'memlost'; m.textContent = TR('顯示記憶體不足，正在重新載入……');
+  m.style.cssText = 'position:fixed;inset:0;display:grid;place-items:center;background:#06080b;color:#f4f0e8;font:600 16px/1.5 "Noto Sans TC",system-ui,sans-serif;z-index:999';
+  document.body.appendChild(m); setTimeout(() => location.reload(), 1800);
+});
+// little memory to spare: phones and iPads (an iPad with a keyboard says it's a Mac), and machines that
+// report 4 GB or less.  They start on 中 (e_game boot) and get no drawn texture over 1024 on the GPU
+const LOWMEM = (navigator.deviceMemory && navigator.deviceMemory <= 4) || /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (TOUCH || LOWMEM) renderer.capabilities.maxTextureSize = Math.min(renderer.capabilities.maxTextureSize, 1024);
+
 requestAnimationFrame(frame);
 init().catch(e => { console.error(e); $('err').textContent = TR('載入失敗：') + (e && e.stack || e); });
-if (location.hash === '#dev') window.__VC = () => VC; if (location.hash === '#dev') window.__bn = { mhDeath, MH, MH2, MH3, CULL, cullTick, mh3PlaneLaunch, mh3PlaneThrow, mh2SlkStart, mh2Kick, toyRevive, hxRequest, mhThrow, mhEat, mhAward, mhSnapRender, LEVELS, TOWN, supportAt, solidAt, get camO() { return cam; }, get leaderC() { return leader; }, get WC() { return WC; }, get STsky() { return ST.sky; }, RF_ON, THREE, CLUT, CLUT_ITEMS, clutMats, POW, powSkip, powCap, powStatic, furLod, furMeshes, SET, get SHELLS() { return SHELLS; }, toyLook, fireGun, get aimRes() { return aimRes; }, impEnd, PRO, setQuest, GUIDE, MP_CH, mpChOf, journeyCard, roleCard, guideKitchenFilm, FILM_MPKIT, abSpotsFind, JAR, jarInput, jarJail, jarHint, swingGrab, swingRelease, swingTarget, grabberTick, swingVel, swingInput, SW, prankRelease, impNote, THREE, knock, PRK, IMP, impDeal, impPress, impCard, impCrewDown, LF, lfRoute, lfEligible, protoAll, protoGroup, protoTry, protoReach, TT, teamCallFx, ttPlace, OUT, outLean, WIN, winApply, supportAt, solidAt, PEST, CAGES, pestArrive, pestLeave, cageOpen, BK, zipInput, zipNear, inStore, linePt, get bDoor() { return door; }, ACD, abilCD, LOOSE, looseHeld, useHeld, primaryDown, pouchTakeOut, POUCH, looseInput, get T() { return T; }, CINE, cineStart, cineAt, cineSay, SC, scBell, filmPlay, filmEnd, FILM_RECESS, FILM_ESSAY, FILM_END, MPQ_SCHOOL, MPQ_PARK, scFilm, mpSchoolMarker, say, toast, chapterBanner, emoShow, GHOST, ghostPing, watchCycle, keys, grade, RL, REAL, ST, MAT, HUMANS, humanBody, humanAnim, humanGait, buildHuman, SOLID, POUCH, pouchUse, pouchOpen, pouchClose, PROPS, get party() { return party; }, get cols() { return cols; }, ZONES, ZL, STATIC, get LV() { return LV; }, dayCloudTex, camera, MOLE, moleDig, softAt, switchTo, LP, WARPS, PK, SLIDE, parkLit, moonShade, NLOG, netLogText, nlog, LOBBY, mpSaveLoad, mpApplySave, setMyName, hostFreeze, toyUnfreezeAll, UNSTK, unstuck, unInside, PORT, PRO, PO, portalOut, proSkip, prC, prPad, MP_PRO, WATCH, watchCycle, watchTarget, STICK, EMO, EMOTES, renderSticker, emoKit, emoKitDone, emoBuildAll, TTL, titleSetup, titleEnd, RoomEnvironment, livingGet, RF, RFH, RFG, rfHatch, rfTopAt, rfHip, rfGab, FILM_RIDGE, startRoof, birdSees, birdGrab, RF_NEST, get CPS() { return CPS; }, emoDo, emoShow, emoOpen, emoClose, UPS, humanFloor, roomOf, navNearest, ACTS, roomSteps, brainIncident, react, agentRoom, OLDB, YS, AGB, GS, camPowered, doorOpen, mpChecklist, HB, HX, hxSet, hxNear, navPath, NAVN, KM, KID, LIV, scene, THREE, MUS, ARR, BANK, AU, SET, toyFreeze, useProto, TAKE, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, ST, pressButton, LANES, pause, garageHear, TEST, testWarp, WARPS, testAll, startChapter2, NC, batPing, tortShell, crewJoin, hideK, startGame, startChapter, openChapters, step: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); return window.__bn.info(); }, press: c => { pressed[c] = true; }, respawn, batteries, applyQ, chars, party, cam, mom, startMomVisit, switchTo, setQuest, resizables, renderer, keys, get crackBox() { return crackBox; }, get leader() { return leader; }, get STK() { return STK; }, NET, mpConnect, mpPick, mpStartGame, get world() { return { quest, cp, PROTO, LEVEL }; }, TOY, toyFreeze, chamTongue, sqCarry, sqScout, get tongueAim() { return tongueAim; }, SCOUT, joinCham, IDS, roomFor, sizeNotice, useProto, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, VIALS, CRUMBS, stackPress, stackSolve, isBase, bearShove, pushTarget, loadLevel, get LEVEL() { return LEVEL; }, KS, KM, CAT, KID, joinGecko, get cp() { return cp; }, get state() { return STATE; }, set state(v) { STATE = v; }, get meter() { return meter; }, set meter(v) { meter = v; }, get quest() { return quest; }, pauseNow: () => pause(), UNL, unlockKey, openRoster, isUnlocked, buildPartyHUD, hogRoll, coonThrow, frogSwitch, inDark, pebN: () => CREW.peb.length, CREW, get W() { return { ZONES, ZL, BO, HO, LIV, LP, WC, NPCW, enterZone, zoneAt, applyResize, LEVELS, colsNear, cols, crackBox, END_TXT, GS, YS, DECK, GY, WC, ventOpen, latchOpen, mpMarker, zoneFloor, KS }; }, info: () => ({ fps: $('fps').textContent, state: STATE, lv: LEVEL, pos: leader && leader.pos.toArray().map(v => +v.toFixed(2)), st: leader && leader.state, climbing: leader && !!leader.climbing, mom: mom.mode, meter: +meter.toFixed(2), quest, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
+if (location.hash === '#dev') window.__VC = () => VC; if (location.hash === '#dev') window.__bn = { MEM, qDpr, memTick, mhDeath, MH, MH2, MH3, CULL, cullTick, mh3PlaneLaunch, mh3PlaneThrow, mh2SlkStart, mh2Kick, toyRevive, hxRequest, mhThrow, mhEat, mhAward, mhSnapRender, LEVELS, TOWN, supportAt, solidAt, get camO() { return cam; }, get leaderC() { return leader; }, get WC() { return WC; }, get STsky() { return ST.sky; }, RF_ON, THREE, CLUT, CLUT_ITEMS, clutMats, POW, powSkip, powCap, powStatic, furLod, furMeshes, SET, get SHELLS() { return SHELLS; }, toyLook, fireGun, get aimRes() { return aimRes; }, impEnd, PRO, setQuest, GUIDE, MP_CH, mpChOf, journeyCard, roleCard, guideKitchenFilm, FILM_MPKIT, abSpotsFind, JAR, jarInput, jarJail, jarHint, swingGrab, swingRelease, swingTarget, grabberTick, swingVel, swingInput, SW, prankRelease, impNote, THREE, knock, PRK, IMP, impDeal, impPress, impCard, impCrewDown, LF, lfRoute, lfEligible, protoAll, protoGroup, protoTry, protoReach, TT, teamCallFx, ttPlace, OUT, outLean, WIN, winApply, supportAt, solidAt, PEST, CAGES, pestArrive, pestLeave, cageOpen, BK, zipInput, zipNear, inStore, linePt, get bDoor() { return door; }, ACD, abilCD, LOOSE, looseHeld, useHeld, primaryDown, pouchTakeOut, POUCH, looseInput, get T() { return T; }, CINE, cineStart, cineAt, cineSay, SC, scBell, filmPlay, filmEnd, FILM_RECESS, FILM_ESSAY, FILM_END, MPQ_SCHOOL, MPQ_PARK, scFilm, mpSchoolMarker, say, toast, chapterBanner, emoShow, GHOST, ghostPing, watchCycle, keys, grade, RL, REAL, ST, MAT, HUMANS, humanBody, humanAnim, humanGait, buildHuman, SOLID, POUCH, pouchUse, pouchOpen, pouchClose, PROPS, get party() { return party; }, get cols() { return cols; }, ZONES, ZL, STATIC, get LV() { return LV; }, dayCloudTex, camera, MOLE, moleDig, softAt, switchTo, LP, WARPS, PK, SLIDE, parkLit, moonShade, NLOG, netLogText, nlog, LOBBY, mpSaveLoad, mpApplySave, setMyName, hostFreeze, toyUnfreezeAll, UNSTK, unstuck, unInside, PORT, PRO, PO, portalOut, proSkip, prC, prPad, MP_PRO, WATCH, watchCycle, watchTarget, STICK, EMO, EMOTES, renderSticker, emoKit, emoKitDone, emoBuildAll, TTL, titleSetup, titleEnd, RoomEnvironment, livingGet, RF, RFH, RFG, rfHatch, rfTopAt, rfHip, rfGab, FILM_RIDGE, startRoof, birdSees, birdGrab, RF_NEST, get CPS() { return CPS; }, emoDo, emoShow, emoOpen, emoClose, UPS, humanFloor, roomOf, navNearest, ACTS, roomSteps, brainIncident, react, agentRoom, OLDB, YS, AGB, GS, camPowered, doorOpen, mpChecklist, HB, HX, hxSet, hxNear, navPath, NAVN, KM, KID, LIV, scene, THREE, MUS, ARR, BANK, AU, SET, toyFreeze, useProto, TAKE, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, ST, pressButton, LANES, pause, garageHear, TEST, testWarp, WARPS, testAll, startChapter2, NC, batPing, tortShell, crewJoin, hideK, startGame, startChapter, openChapters, step: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); return window.__bn.info(); }, press: c => { pressed[c] = true; }, respawn, batteries, applyQ, chars, party, cam, mom, startMomVisit, switchTo, setQuest, resizables, renderer, keys, get crackBox() { return crackBox; }, get leader() { return leader; }, get STK() { return STK; }, NET, mpConnect, mpPick, mpStartGame, get world() { return { quest, cp, PROTO, LEVEL }; }, TOY, toyFreeze, chamTongue, sqCarry, sqScout, get tongueAim() { return tongueAim; }, SCOUT, joinCham, IDS, roomFor, sizeNotice, useProto, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, VIALS, CRUMBS, stackPress, stackSolve, isBase, bearShove, pushTarget, loadLevel, get LEVEL() { return LEVEL; }, KS, KM, CAT, KID, joinGecko, get cp() { return cp; }, get state() { return STATE; }, set state(v) { STATE = v; }, get meter() { return meter; }, set meter(v) { meter = v; }, get quest() { return quest; }, pauseNow: () => pause(), UNL, unlockKey, openRoster, isUnlocked, buildPartyHUD, hogRoll, coonThrow, frogSwitch, inDark, pebN: () => CREW.peb.length, CREW, get W() { return { ZONES, ZL, BO, HO, LIV, LP, WC, NPCW, enterZone, zoneAt, applyResize, LEVELS, colsNear, cols, crackBox, END_TXT, GS, YS, DECK, GY, WC, ventOpen, latchOpen, mpMarker, zoneFloor, KS }; }, info: () => ({ fps: $('fps').textContent, state: STATE, lv: LEVEL, pos: leader && leader.pos.toArray().map(v => +v.toFixed(2)), st: leader && leader.state, climbing: leader && !!leader.climbing, mom: mom.mode, meter: +meter.toFixed(2), quest, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
 
 </script>
 </body>

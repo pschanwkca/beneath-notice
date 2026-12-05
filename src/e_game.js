@@ -906,13 +906,15 @@ const RS = { w: 0, h: 0 };
 function viewSize() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; return [Math.max(1, w), Math.max(1, h)]; }
 function onResize() {
   if (canvas.style.width || canvas.style.height) canvas.style.width = canvas.style.height = '';
-  POW.dirty = true; const [w, h] = viewSize(); RS.w = w; RS.h = h; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+  POW.dirty = true; const [w, h] = viewSize(); RS.w = w; RS.h = h;
+  if (typeof QUAL !== 'undefined' && QUAL) { const pr = qDpr(QUAL); if (Math.abs(pr - renderer.getPixelRatio()) > .01) { renderer.setPixelRatio(pr); composer.setPixelRatio(pr); } }   // (the pixel budget follows the window: e65_mem)
+  renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
   grade.uniforms.uRes.value.set(w * renderer.getPixelRatio(), h * renderer.getPixelRatio()); fxaa.material.uniforms.resolution.value.set(1 / (w * renderer.getPixelRatio()), 1 / (h * renderer.getPixelRatio()));
   const sc = h * renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)); onResizeDust(sc); if (parts) parts.material.uniforms.uScale.value = sc;
 }
 addEventListener('resize', () => { onResize(); partyLayout(); }); addEventListener('orientationchange', () => { onResize(); setTimeout(onResize, 250); setTimeout(() => { onResize(); partyLayout(); }, 700); }); if (window.visualViewport) visualViewport.addEventListener('resize', onResize);
 function applyQ(q) {
-  QUAL = q; POW.dirty = true; const P = { high: [Math.min(devicePixelRatio, 1.5), true, true, 16], med: [Math.min(devicePixelRatio, 1.1), true, false, 12], low: [TOUCH ? Math.min(devicePixelRatio, 1.25) * DYN.k : .85, false, false, TOUCH ? 5 : 8] }[q];
+  QUAL = q; POW.dirty = true; const P = { high: [qDpr('high'), true, true, 16], med: [qDpr('med'), true, false, 12], low: [qDpr('low'), false, false, TOUCH ? 5 : 8] }[q];
   BLOOM_K = q === 'low' ? .5 : 1; fxaa.enabled = TOUCH || q === 'low'; grade.uniforms.uGrain.value = TOUCH ? .014 : .035;
   renderer.setPixelRatio(P[0]); composer.setPixelRatio(P[0]); onResize(); gtao.enabled = P[1]; bokeh.enabled = P[2]; setShells(P[3]); transmissionQ(q === 'low');
   document.querySelectorAll('.sel button[data-q]').forEach(b => b.classList.toggle('on', b.dataset.q === q));
@@ -1012,7 +1014,7 @@ async function init() {
   for (const id in chars) animChar(chars[id], .016);
   setLoad(.82, '拍攝頭像…'); await tick(); makePortraits(); setTimeout(emoBuildAll, 2500);
   setLoad(.92, '編譯著色器…'); await tick();
-  applyQ(TOUCH ? 'low' : 'high'); onResize(); if (TOUCH) setupTouch();
+  applyQ(TOUCH ? 'low' : LOWMEM ? 'med' : 'high'); onResize(); if (TOUCH) setupTouch();
   for (const Z of ZL) Z.lv.visible = Z.fx.visible = true; const kv = [KID.root.visible, CAT.root.visible]; KID.root.visible = CAT.root.visible = true;
   mom.root.visible = true; renderer.compile(scene, camera); mom.root.visible = false; KID.root.visible = kv[0]; CAT.root.visible = kv[1];
   setShadowLive(upLight, false); setShadowLive(flashLight, false);
