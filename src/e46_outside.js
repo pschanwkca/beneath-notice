@@ -50,7 +50,7 @@ function outMats() {
   return {
     sid: new THREE.MeshStandardMaterial({ ...genSiding(0xb7c4c8, 532), roughness: .85 }), sidN: new THREE.MeshStandardMaterial({ ...genSiding(0xc8c2b0, 531), roughness: .85 }), sidW: new THREE.MeshStandardMaterial({ ...genSiding(0xd8cfc4, 533), roughness: .85 }),
     trim: new THREE.MeshStandardMaterial({ color: 0xf2f0ea, roughness: .6 }), plinth: new THREE.MeshStandardMaterial({ color: 0x86827a, roughness: .95 }), conc: new THREE.MeshStandardMaterial({ color: 0x8c8880, roughness: .95 }),
-    shM: new THREE.MeshStandardMaterial({ ...genShingles(943), roughness: .92, side: THREE.DoubleSide, normalScale: new THREE.Vector2(.9, .9) }), shR: new THREE.MeshStandardMaterial({ ...genShingles(947), color: 0x9a7a6a, roughness: .92, side: THREE.DoubleSide }),
+    shM: soffitize(new THREE.MeshStandardMaterial({ ...genShingles(943), roughness: .92, side: THREE.DoubleSide, normalScale: new THREE.Vector2(.9, .9) })), shR: soffitize(new THREE.MeshStandardMaterial({ ...genShingles(947), color: 0x9a7a6a, roughness: .92, side: THREE.DoubleSide })),
     felt: new THREE.MeshStandardMaterial({ map: felt, roughness: .95 }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0x7e94a8, roughness: .04, metalness: .15, clearcoat: 1, transparent: true, opacity: .32, depthWrite: false }),
     glassD: new THREE.MeshPhysicalMaterial({ color: 0x4e6274, roughness: .05, metalness: .25, clearcoat: 1 }),

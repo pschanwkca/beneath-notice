@@ -411,11 +411,15 @@ function switchTo(N) {
 }
 
 // ---------- camera ----------
+let camLookT = 0;
 function updCam(dt) {
+  if (mouseDX || mouseDY) camLookT = performance.now();
   if (EMO.open) { EMO.dx += mouseDX; EMO.dy += mouseDY; mouseDX = mouseDY = 0; }
   if (POUCH.open) { POUCH.dx += mouseDX; POUCH.dy += mouseDY; mouseDX = mouseDY = 0; }
   if (STATE === 'play' && !PAUSED) { cam.yaw -= mouseDX * .0024 * SET.sens; cam.pitch = clamp(cam.pitch + mouseDY * .0022 * SET.sens * (SET.inv ? -1 : 1), -1.4, 1.35); }
   mouseDX = mouseDY = 0; swingCam(dt);   // (held by someone: you look at them)
+  // phones: walk without touching the view for a moment and the tilt drifts back to level (it is easy to swipe it to the ceiling)
+  if (TOUCH && STATE === 'play' && joy.on && Math.hypot(joy.x, joy.y) > .35 && !camTouch && !leader.climbing && performance.now() - camLookT > 1200) cam.pitch = damp(cam.pitch, .22, 1.4, dt);
   const L = watchTarget() || ghostCamTarget() || leader; const ty = L.pos.y + L.h * (L.crouch ? .62 : .8);
   cam.tgt.x = damp(cam.tgt.x, L.pos.x, 16, dt); cam.tgt.y = damp(cam.tgt.y, ty, 10, dt); cam.tgt.z = damp(cam.tgt.z, L.pos.z, 16, dt);
   const d = cam.dist * (L.climbing ? 1.18 : 1) * (L.on || isBase(L) ? 1.3 : 1) * (L.id === '_ghost' ? 1.5 : 1);
@@ -434,6 +438,15 @@ function updCam(dt) {
   bokeh.uniforms.focus.value = cam.curD;
 }
 
+// squeezed against a wall, the camera can end up inside the one you're playing (a head or a hard hat filling
+// the screen): they aren't drawn for that frame
+let camHid = false;
+function camInLeader() {
+  const L = leader; if (!L || !L.root || !L.root.visible || STATE !== 'play') return (camHid = false, null);
+  const dx = camera.position.x - L.pos.x, dy = camera.position.y - (L.pos.y + L.h * .78), dz = camera.position.z - L.pos.z;
+  const d = Math.sqrt(dx * dx + dy * dy + dz * dz) / L.h;   // (in body heights; a little slack so it doesn't flicker at the edge)
+  camHid = camHid ? d < .66 : d < .58; return camHid ? L.root : null;
+}
 // ---------- size gun ----------
 const ray = new THREE.Raycaster(); let aimRes = null; const _sc = new THREE.Vector2(0, 0);
 const gunBeam = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 1, 8, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x82ece6).multiplyScalar(6), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); gunBeam.geometry.translate(0, .5, 0); gunBeam.geometry.rotateX(Math.PI / 2); fxGroup.add(gunBeam);
@@ -891,7 +904,7 @@ function frame(now) {
   if (!PAUSED || NET.on) update(dt * POUCH.slow);   // (the kangaroo's pouch slows time while it's open)
   if (window.__CAMO) { camera.position.set(...window.__CAMO.p); camera.lookAt(...window.__CAMO.t); if (ST.sky) ST.sky.position.set(camera.position.x - 2100, 0, camera.position.z - 800); }   // dev: a fixed camera for screenshots
   mhSnapRender();   // (a death's snapshot, drawn just before the real frame goes over it — e61_mayhem)
-  if (!window.__NR && powDraw()) { furLod(); cullTick(); composer.render(); }
+  if (!window.__NR && powDraw()) { furLod(); cullTick(); const hid = camInLeader(); if (hid) hid.visible = false; composer.render(); if (hid) hid.visible = true; }
   fpsAcc += dt; fpsN++;
   if (fpsAcc > 2) {
     const fps = fpsN / fpsAcc; NLOG.fps = fps; $('fps').textContent = Math.round(fps) + ' fps · ' + ({ high: '高', med: '中', low: '低' })[QUAL]; fpsAcc = 0; fpsN = 0;
@@ -941,7 +954,11 @@ const TB_MIC = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.6 11
 document.addEventListener('click', e => { if (TOUCH && e.target.closest('.ov button, .ov .ch')) goFull(); }, true);
 function setupTouch() {
   const T = $('touch'); const base = $('joyBase'), knob = $('joyKnob'); const RAD = 54;
-  const drawJoy = () => { base.style.left = joy.ox + 'px'; base.style.top = joy.oy + 'px'; knob.style.transform = `translate(${joy.x * RAD}px,${-joy.y * RAD}px)`; };
+  // the ring is drawn inside the lower-left zone (clear of the objective panel, the emote button and the notch);
+  // the stick itself still works from wherever the thumb went down
+  const sp = document.createElement('div'); sp.style.cssText = 'position:fixed;left:env(safe-area-inset-left,0px);top:0;width:0;height:0;visibility:hidden'; document.body.appendChild(sp);
+  const zone = () => { const sl = parseFloat(getComputedStyle(sp).left) || 0; return [RAD + 24 + sl, Math.max(RAD + 24 + sl, innerWidth * .42), Math.max(innerHeight * .5, 200), innerHeight - RAD - 18]; };
+  const drawJoy = () => { const [x0, x1, y0, y1] = zone(); base.style.left = clamp(joy.ox, x0, x1) + 'px'; base.style.top = clamp(joy.oy, y0, Math.max(y0, y1)) + 'px'; knob.style.transform = `translate(${joy.x * RAD}px,${-joy.y * RAD}px)`; };
   T.addEventListener('pointerdown', e => {
     if (e.target.closest('.tb')) return; e.preventDefault();
     if (STATE !== 'play' || PAUSED) return;

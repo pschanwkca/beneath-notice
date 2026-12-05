@@ -82,7 +82,7 @@ function buildChanHouse(X1, Z0, Z1, sidingN, fenceM, grassM) {
   const terrazzo = new THREE.MeshStandardMaterial({ map: genChTerrazzo(583), color: 0xe4ded2, roughness: .6 });
   const rose = new THREE.MeshStandardMaterial({ ...genWood([96, 42, 30], [52, 20, 16], 584), roughness: .38 });   // rosewood
   const ceil = new THREE.MeshBasicMaterial({ color: 0xcdc6b8 });   // (unlit: the sky light's green ground colour turned lit ceilings olive)
-  const shingle = new THREE.MeshStandardMaterial({ ...genShingles(587), color: 0x9a6a58, roughness: .9 });   // (real shingles, courses running along the ridge)
+  const shingle = soffitize(new THREE.MeshStandardMaterial({ ...genShingles(587), color: 0x9a6a58, roughness: .9 }));   // (real shingles, courses running along the ridge)
   const red = new THREE.MeshStandardMaterial({ color: 0xb02a24, roughness: .45 });
   const cream = new THREE.MeshStandardMaterial({ color: 0xf2ead8, roughness: .7 });
   const XW0 = 2752, XW1 = 2768, XE0 = 3216, XE1 = 3232, ZN0 = -300, ZN1 = -284, ZS0 = 584, ZS1 = 600, XA0 = 2992, XA1 = 3000;

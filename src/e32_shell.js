@@ -14,6 +14,18 @@ function genBrick() {
     const k = .8 + hashI(r * 31 + b * 7) * .35, s = mort ? 1 : k * (.9 + n[i] * .2); o[0] = mort ? 168 : 128 * s; o[1] = mort ? 160 : 62 * s; o[2] = mort ? 150 : 46 * s; h[i] = mort ? 0 : 1; });
   return { map: tex(c), normalMap: normalTex(h, W, W, 1.5) };
 }
+// a shingled roof seen from underneath (the eave from the garden, a door canopy from the step, the attic) is
+// board, not shingles: faces that look downward take a painted-board colour instead of the shingle picture
+function soffitize(m, col = [.62, .6, .56]) {
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWNy;')
+      .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvWNy = (vec4(transformedNormal, 0.) * viewMatrix).y;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWNy;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+      { float up = gl_FrontFacing ? vWNy : -vWNy; float k = smoothstep(-.12, -.32, up); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${col.join(',')}) * (.9 + .2 * diffuseColor.g), k); }`);
+  };
+  m.customProgramCacheKey = () => 'soffit' + col.join(); return m;
+}
 function genShingles(sd) {
   const W = 512, n = noiseField(W, W, 3, 16, sd), h = new Float32Array(W * W);
   const c = fromFn(W, W, (x, y, i, o) => {
@@ -59,7 +71,7 @@ function genCapTex() {
 function buildHouseShell() {
   if (SHELL.g) return; const P = new THREE.Group(); P.name = 'houseShell'; scene.add(P); SHELL.g = P;
   const pitch = Math.tan(26 * Math.PI / 180);
-  const shM = new THREE.MeshStandardMaterial({ ...genShingles(941), roughness: .92, side: THREE.DoubleSide, normalScale: new THREE.Vector2(.9, .9) });
+  const shM = soffitize(new THREE.MeshStandardMaterial({ ...genShingles(941), roughness: .92, side: THREE.DoubleSide, normalScale: new THREE.Vector2(.9, .9) }));
   const sidingU = new THREE.MeshStandardMaterial({ ...genSiding(0xb7c4c8, 532), roughness: .85 });
   const trim = new THREE.MeshStandardMaterial({ color: 0xf2f0ea, roughness: .6 }), soffit = new THREE.MeshStandardMaterial({ color: 0xe4e2dc, roughness: .8 });
   const gutM = new THREE.MeshStandardMaterial({ color: 0xe8e8e4, roughness: .45, metalness: .1 });
