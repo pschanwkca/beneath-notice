@@ -106,11 +106,7 @@ function buildBackHall(K) {
   box(472, 646, 0, 9, -611.9, -610.4, W, nc); box(734, 736, 0, 9, -611.9, -610.4, W, nc);
   pointL(0xfff0dc, 1300, 600, 238, -430);
   mesh(new THREE.CylinderGeometry(14, 14, 3, 28), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff0dc, emissiveIntensity: 1 }), 600, 258.5, -430, { cast: false });
-  { const en = new THREE.MeshPhysicalMaterial({ color: 0xf4f4f0, roughness: .3, clearcoat: .8 });   // washing machine
-    box(474, 546, 0, 84, -474, -404, en); box(474, 546, 84, 86, -474, -404, new THREE.MeshStandardMaterial({ color: 0xd8d8d2, roughness: .4 }));
-    const dr = mesh(new THREE.TorusGeometry(15, 2.6, 10, 32), MAT.steel, 546.5, 40, -439); dr.rotation.y = Math.PI / 2; dr.userData.noSolid = true;
-    const gl = mesh(new THREE.CircleGeometry(13, 32), new THREE.MeshPhysicalMaterial({ color: 0x2e3e4a, roughness: .05, metalness: .2, clearcoat: 1 }), 546.3, 40, -439); gl.rotation.y = Math.PI / 2;
-    box(546, 547, 70, 78, -470, -446, MAT.black, nc); cyl(530, -416, 4.5, 86, 104, new THREE.MeshPhysicalMaterial({ color: 0x3a8ad8, roughness: .3, clearcoat: .6 })); }
+  mh2BuildWasher();   // the washing machine: a real drum behind a door that opens (e62)
   { const bm = new THREE.MeshPhysicalMaterial({ color: 0x6fb0d8, roughness: .45, clearcoat: .3 });   // laundry basket
     box(556, 608, 0, 28, -612, -609, bm); box(556, 608, 0, 28, -581, -578, bm); box(556, 559, 0, 28, -609, -581, bm); box(605, 608, 0, 28, -609, -581, bm);
     for (let x = 562; x < 604; x += 7) box(x, x + 3, 6, 22, -578.2, -577.8, MAT.black, ncs);

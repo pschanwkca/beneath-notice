@@ -18,7 +18,7 @@ const MH = { fan: null, traps: [], vac: null, toastR: null, toastT: 0, toastOn: 
 const MH_COL = [['紅', 0xe8463c], ['綠', 0x3aa856], ['黃', 0xf2c23a], ['紫', 0x8a4ad8], ['藍', 0x2f6fd8]];
 const MH_EFF = ['pop', 'chili', 'burp', 'coffee', 'choc'];
 const MH_EFF_NAME = { pop: '跳跳糖', chili: '辣椒糖', burp: '汽水糖', coffee: '咖啡糖', choc: '朱古力' };
-const MH_FUN = { vac: 7, toaster: 7, chili: 8, pop: 7, burp: 7, trap: 6, fan: 6, fridge: 4 };
+const MH_FUN = { vac: 7, toaster: 7, chili: 8, pop: 7, burp: 7, trap: 6, fan: 6, fridge: 4, wash: 9, slinky: 8, train: 7, soap: 7, shake: 6 };
 const mhRng = sd => { let a = sd >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const mhNow = () => performance.now() / 1000;
 const MH_LATER = [];
@@ -38,6 +38,7 @@ function mhZone(id) {
     mhBuildVac({ x0: 330, x1: 890, z0: -225, z1: 235 });
     mhCandies([{ x0: -290, x1: 230, z0: -232, z1: -168, y: 90, n: 3 }, { x0: -300, x1: 296, z0: -236, z1: 236, y: 0, n: 3 }, { x0: 316, x1: 900, z0: -236, z1: 240, y: 0, n: 3 }, { x0: 316, x1: 900, z0: -240, z1: 240, y: 300, n: 2, any: true }], 61);
   }
+  if (id === 'kitchen') mh2Zone(id);   // (the washer, the slinky, the train, the soap — e62)
   if (id === 'garage') { mhTrapsIn({ x0: 924, x1: 1448, z0: -258, z1: 300, y: -20 }, 2, 53); mhCandies([{ x0: 924, x1: 1448, z0: -258, z1: 300, y: -20, n: 1 }], 62); }
 }
 // a clear patch of floor (nothing standing in it, the floor flat under it), near a wall or furniture if asked
@@ -98,7 +99,7 @@ function mhTrapsIn(R, n, sd) {
   const rn = mhRng(sd);
   for (let i = 0; i < n; i++) { const p = mhSpot(R, rn, 15, true, mhAvoid()); if (p) mhBuildTrap(p[0], p[1], p[2], rn() * 6.283); }
 }
-let _mhWood = null;
+let _mhWood = null, _mhPleat = null;
 function mhBuildTrap(x, y, z, rot) {
   if (!_mhWood) _mhWood = new THREE.MeshStandardMaterial({ ...genWood([214, 178, 128], [168, 128, 84], 717, 1), roughness: .7 });
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rot; g.userData.noSolid = true; LV.add(g);
@@ -149,6 +150,10 @@ function mhBuildVac(R) {
   const top = new THREE.Mesh(new THREE.CylinderGeometry(12.5, 12.5, .6, 40), lite); top.position.y = 8.2; g.add(top);
   const btn = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, .5, 20), new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: .4 })); btn.position.set(0, 8.6, 6); g.add(btn);
   const led = new THREE.Mesh(new THREE.SphereGeometry(.6, 10, 8), new THREE.MeshStandardMaterial({ color: 0x40ff80, emissive: 0x40ff80, emissiveIntensity: 2 })); led.position.set(0, 8.7, 9.5); g.add(led);
+  { const band = new THREE.Mesh(new THREE.TorusGeometry(16.9, .35, 6, 64), new THREE.MeshStandardMaterial({ color: 0xc8ccd2, metalness: .85, roughness: .25 })); band.rotation.x = Math.PI / 2; band.position.y = 7.9; g.add(band);
+    const tur = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.6, 2.2, 28), new THREE.MeshPhysicalMaterial({ color: 0x1c1e22, roughness: .25, clearcoat: 1 })); tur.position.set(0, 9.4, -6.5); g.add(tur);
+    const tt = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.5, .4, 28), new THREE.MeshStandardMaterial({ color: 0x6a7078, metalness: .7, roughness: .3 })); tt.position.set(0, 10.6, -6.5); g.add(tt);
+    const win = new THREE.Mesh(new THREE.CylinderGeometry(17.5, 17.5, 2.2, 40, 1, true, -.5, 1), new THREE.MeshPhysicalMaterial({ color: 0x0a0c10, roughness: .05, clearcoat: 1, side: THREE.DoubleSide })); win.position.y = 5.2; g.add(win); }
   const brushes = []; for (const s of [-1, 1]) { const b = new THREE.Group(); b.position.set(s * 11, .5, 11); g.add(b); for (let i = 0; i < 3; i++) { const br = new THREE.Mesh(new THREE.BoxGeometry(.4, .3, 7), dark); br.position.z = 3.5; const p = new THREE.Group(); p.rotation.y = i * 2.094; p.add(br); b.add(p); } brushes.push(b); }
   g.traverse(q => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; q.userData.noSolid = true; } });
   MH.vac = { g, brushes, led, path, i: 0, x: path[0][0], z: path[0][1], yaw: 0, pause: 0, net: null, hum: 0 };
@@ -234,9 +239,10 @@ function mhCandies(rooms, sd) {
 function mhBuildCandy(x, y, z, col, rot) {
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rot; g.userData.noSolid = true; LV.add(g);
   const C0 = new THREE.Color(MH_COL[col][1]), m = new THREE.MeshPhysicalMaterial({ color: C0, roughness: .15, clearcoat: 1, clearcoatRoughness: .05, sheen: .3 });
-  const end = new THREE.MeshPhysicalMaterial({ color: C0.clone().lerp(new THREE.Color(1, 1, 1), .35), roughness: .3, clearcoat: .8, transparent: true, opacity: .9, side: THREE.DoubleSide });
+  if (!_mhPleat) { const [c, x] = cnv(64, 8); for (let i = 0; i < 16; i++) { x.fillStyle = i % 2 ? '#ffffff' : '#c8c8c8'; x.fillRect(i * 4, 0, 4, 8); } _mhPleat = tex(c); }   // (the paper's pleats)
+  const end = new THREE.MeshPhysicalMaterial({ color: C0.clone().lerp(new THREE.Color(1, 1, 1), .3), map: _mhPleat, roughness: .25, clearcoat: .9, transparent: true, opacity: .88, side: THREE.DoubleSide });
   const b = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), m); b.scale.set(2.3, 1.7, 1.7); b.position.y = 1.7; g.add(b);
-  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.ConeGeometry(1.5, 2.4, 10, 1, true), end); e.rotation.z = s * Math.PI / 2; e.position.set(s * 3.2, 1.7, 0); g.add(e); }
+  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.ConeGeometry(1.9, 2.2, 16, 1, true), end); e.rotation.z = s * Math.PI / 2; e.scale.x = .32; e.position.set(s * 3.3, 1.7, 0); g.add(e); }   // (twisted ends fanned out flat, like a real wrapper)
   for (const s of [-1, 1]) { const tw = new THREE.Mesh(new THREE.TorusGeometry(.62, .26, 6, 14), end); tw.rotation.y = Math.PI / 2; tw.position.set(s * 2.25, 1.7, 0); g.add(tw); }   // (the twists of the wrapper)
   g.traverse(q => { if (q.isMesh) { q.castShadow = true; q.userData.noSolid = true; } });
   MH.candy.push({ g, x, y, z, col, got: false, t: 0 });
@@ -307,12 +313,14 @@ function mhNet(d) {
   if (d.k === 'hit' && C === leader && chars[d.by]) mhThrow(leader, V3(d.d[0] * 90 * (d.w === 'burp' ? .6 : 1), d.w === 'burp' ? 62 : 90, d.d[1] * 90 * (d.w === 'burp' ? .6 : 1)), d.w, d.by);
   if (d.k === 'noise' && NET.host && d.p) noise(V3(...d.p), d.v || 1, d.c === undefined ? 1.4 : d.c);
   if (d.k === 'dth' && C) mhDeath(C, d.why, d.by, true);
+  if (d.k === 'slk' || d.k === 'soap') mh2Net(d);
 }
-function mhNetOut(w) { const V = MH.vac; w.mh = [V ? +V.x.toFixed(1) : 0, V ? +V.z.toFixed(1) : 0, V ? +V.yaw.toFixed(3) : 0, MH.seed, MH.candy.map(c => c.got ? 1 : 0).join('')]; }
+function mhNetOut(w) { const V = MH.vac; w.mh = [V ? +V.x.toFixed(1) : 0, V ? +V.z.toFixed(1) : 0, V ? +V.yaw.toFixed(3) : 0, MH.seed, MH.candy.map(c => c.got ? 1 : 0).join('')]; mh2NetOut(w); }
 function mhNetIn(w) {
   const m = w.mh; if (!m) return; if (MH.vac) MH.vac.net = [m[0], m[1], m[2]];
   if (m[3] && m[3] !== MH.seed) { MH.seed = m[3]; mhMap(); }
   [...(m[4] || '')].forEach((b, i) => { const c = MH.candy[i]; if (!c) return; const g = b === '1'; if (g !== c.got) { c.got = g; c.g.visible = !g; } });
+  mh2NetIn(w);
 }
 
 // ---------- every toy, announced: who, how, and a snapshot of the moment ----------
@@ -327,6 +335,11 @@ function mhWhy(why, by) {
     case 'chili': return n ? `俾${n}噴火燒飛咗` : '俾辣椒火燒飛咗';
     case 'burp': return n ? `俾${n}個嗝震咗落地` : '俾個嗝震咗落地';
     case 'fridge': return '喺雪櫃入面凍僵咗';
+    case 'wash': return n ? `俾${n}放咗入洗衣機洗咗一轉` : '喺洗衣機入面洗咗一轉';
+    case 'shake': return n ? `企喺洗衣機頂，俾${n}開機震咗落地` : '企喺洗衣機頂，俾佢震咗落地';
+    case 'slinky': return n ? `俾${n}推落樓梯嘅彩虹圈撞咗落樓` : '俾彩虹圈撞咗落樓梯';
+    case 'train': return n ? `俾${n}開嘅玩具火車撞飛咗` : '俾玩具火車撞飛咗';
+    case 'soap': return '踩中番梘，滑咗落地';
   }
   const w = toyWho(why)[0]; return `俾${w}見到`;
 }
@@ -422,6 +435,6 @@ function mhTick(dt) {
   if (window.__NOMAYHEM) return;
   for (let i = MH_LATER.length - 1; i >= 0; i--) { const J = MH_LATER[i]; J.t -= dt; if (J.t <= 0) { MH_LATER.splice(i, 1); J.fn(); } }
   const L = leader && STATE === 'play' && !PAUSED ? leader : null;
-  mhFanTick(dt, L); mhTrapTick(dt, L); mhVacTick(dt, L); mhToastTick(dt, L); mhSlices(dt); mhCandyTick(dt, L); mhFxTick(dt); if (L) mhLandTick(dt, L); mhVoiceTick(dt);
+  mhFanTick(dt, L); mhTrapTick(dt, L); mhVacTick(dt, L); mhToastTick(dt, L); mhSlices(dt); mhCandyTick(dt, L); mh2Tick(dt, L); mhFxTick(dt); if (L) mhLandTick(dt, L); mhVoiceTick(dt);
   const k = mhChap(); if (k !== MH.chap) { if (MH.chap && STATE === 'play') mhAward(MH.chap); MH.chap = k; }
 }

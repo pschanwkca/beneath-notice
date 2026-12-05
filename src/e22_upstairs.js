@@ -29,7 +29,19 @@ function flushDecoLater() { for (const G of DECO_LATER) { mergeZoneStatic(G, new
 function upMats(K) {
   const C2 = (w, h, f) => { const [c, x] = cnv(w, h); f(x, w, h); return tex(c); };
   const duvet = C2(256, 256, (x) => { x.fillStyle = '#e7a6b6'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 46; i++) { const px = R(0, 256), py = R(0, 256), r = R(3, 7); x.fillStyle = rnd() < .5 ? '#fff4d6' : '#ffe08a'; x.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, rr = k % 2 ? r * .45 : r; x.lineTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr); } x.fill(); } });
-  const runner = C2(64, 256, (x) => { x.fillStyle = '#6e2430'; x.fillRect(0, 0, 64, 256); x.fillStyle = '#c9a050'; x.fillRect(5, 0, 3, 256); x.fillRect(56, 0, 3, 256); x.fillStyle = '#8a3440'; for (let y = 8; y < 256; y += 32) { x.beginPath(); x.moveTo(32, y); x.lineTo(42, y + 12); x.lineTo(32, y + 24); x.lineTo(22, y + 12); x.fill(); } });
+  // the stair runner: one tread's worth, mapped edge to edge across the step (a gold line down each side, a diamond in the middle)
+  const runner = C2(256, 64, (x, w, h) => {
+    x.fillStyle = '#6a2230'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2600; i++) { x.fillStyle = rnd() < .5 ? 'rgba(255,220,220,.05)' : 'rgba(30,0,10,.09)'; x.fillRect(R(0, w), R(0, h), R(1, 2.4), R(1, 2.4)); }   // (wool)
+    x.fillStyle = '#7e2c3a'; x.fillRect(26, 0, w - 52, h);
+    for (const xx of [14, w - 18]) { x.fillStyle = '#d2aa58'; x.fillRect(xx, 0, 4, h); x.fillStyle = 'rgba(70,20,20,.5)'; x.fillRect(xx + 4, 0, 1.5, h); }
+    for (const xx of [24, w - 26]) { x.fillStyle = 'rgba(210,170,88,.55)'; x.fillRect(xx, 0, 2, h); }
+    const cx = w / 2, cy = h / 2; x.fillStyle = '#9a3a48'; x.beginPath(); x.moveTo(cx, cy - 20); x.lineTo(cx + 30, cy); x.lineTo(cx, cy + 20); x.lineTo(cx - 30, cy); x.fill();
+    x.strokeStyle = '#d2aa58'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx, cy - 13); x.lineTo(cx + 19, cy); x.lineTo(cx, cy + 13); x.lineTo(cx - 19, cy); x.closePath(); x.stroke();
+    x.fillStyle = '#d2aa58'; x.beginPath(); x.arc(cx, cy, 3, 0, 7); x.fill();
+    for (const s of [-1, 1]) { x.fillStyle = '#5a1c28'; x.beginPath(); x.arc(cx + s * 60, cy, 5, 0, 7); x.fill(); x.fillStyle = 'rgba(210,170,88,.7)'; x.beginPath(); x.arc(cx + s * 60, cy, 1.6, 0, 7); x.fill(); }
+  });
+  runner.wrapS = runner.wrapT = THREE.ClampToEdgeWrapping; runner.anisotropy = 8;
   const paper = (draw) => new THREE.MeshStandardMaterial({ map: C2(256, 192, (x) => { x.fillStyle = '#fbf8f0'; x.fillRect(0, 0, 256, 192); draw(x); }), roughness: .95 });
   const crayon = (x, col, w = 5) => { x.strokeStyle = col; x.lineWidth = w; x.lineCap = 'round'; x.lineJoin = 'round'; };
   const person = (x, cx, s, col, hair, glasses) => { crayon(x, col); x.beginPath(); x.arc(cx, 70, 16 * s, 0, 7); x.stroke(); x.beginPath(); x.moveTo(cx, 70 + 16 * s); x.lineTo(cx, 130); x.moveTo(cx - 22 * s, 100); x.lineTo(cx + 22 * s, 100); x.moveTo(cx, 130); x.lineTo(cx - 14, 165); x.moveTo(cx, 130); x.lineTo(cx + 14, 165); x.stroke(); if (hair) { crayon(x, hair, 4); x.beginPath(); x.arc(cx, 66, 18 * s, Math.PI, 0); x.stroke(); } if (glasses) { crayon(x, '#222', 2.5); x.strokeRect(cx - 11 * s, 64, 9 * s, 7); x.strokeRect(cx + 2 * s, 64, 9 * s, 7); } };

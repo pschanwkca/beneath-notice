@@ -71,6 +71,11 @@ function toyWho(who) {
   if (w === 'pop') return ['跳跳糖', '噼噼啪啪……', '#e8a0c0'];
   if (w === 'chili') return ['辣椒糖', '好辣好辣好辣——！', '#ff8a5a'];
   if (w === 'burp') return ['汽水糖', '呃————！', '#9ec4e8'];
+  if (w === 'wash') return ['洗衣機', '嘀、嘀、嘀——（洗好喇）', '#9ec4e8'];
+  if (w === 'shake') return ['洗衣機', '轟隆轟隆轟隆……', '#c8ccd0'];
+  if (w === 'slinky') return ['彩虹圈', '噠……噠……噠……', '#e8a0c0'];
+  if (w === 'train') return ['玩具火車', '嗚嗚——！', '#e8463c'];
+  if (w === 'soap') return ['番梘', '吱————', '#f2c8d8'];
   return ['太太', '咦？……哪來的玩具？', '#f4bb72'];
 }
 function toySay(who, fn) { const [n, t, c] = toyWho(who); fn(n, t, c, 2.6); TOY.lastWho = who; }

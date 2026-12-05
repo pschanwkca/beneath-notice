@@ -130,12 +130,16 @@ function buildBathroom(K) {
     box(382, 418, 38, 76, z0, -452, P); box(380, 420, 76, 79, z0 - .5, -450, P);                   // cistern + lid (stand on it to reach the lever)
     const lv = mesh(new THREE.CylinderGeometry(.8, .8, 9, 12), M.chrome, 377.5, 70, -455); lv.rotation.z = Math.PI / 2; HX.lever = lv;
     mesh(new THREE.SphereGeometry(1.6, 14, 10), M.chrome, 381.6, 70, -455);
-    box(388, 412, 0, 20, -447, -414, P);                                                            // foot
+    // the foot: a turned, waisted pedestal (oval) instead of a block
+    { const pr = [[0, 0], [11.4, 0], [11.6, .8], [11.1, 1.8], [9.6, 3.4], [8.4, 7], [8, 12], [8.4, 16.5], [9.2, 19.4], [9.4, 20.6], [0, 20.6]].map(([r, y]) => new THREE.Vector2(r, y));
+      const ft = mesh(new THREE.LatheGeometry(pr, 40), P, cx, 0, -430.5, { cast: true }); ft.scale.z = 1.36; ft.userData.noSolid = true;
+      cols.push({ t: 'b', x0: 389.5, x1: 410.5, y0: 0, y1: 20, z0: -445, z1: -416 }); }
     const bowl = mesh(new THREE.LatheGeometry([V3(9, 0, 0), V3(13, 4, 0), V3(17, 12, 0), V3(18.6, 20, 0), V3(18.2, 20.5, 0), V3(16, 12, 0), V3(10, 4, 0), V3(6, 1, 0)], 40), P, cx, 20, -428, { cast: true }); bowl.scale.z = 1.22;
     for (const [y0, y1, rx, rz, h] of [[20, 25, 11, 13.4, 2.4], [25, 31, 14.2, 17.3, 2.5], [31, 41, 16.4, 20, 2.6]]) for (let k = 0; k < 18; k++) { const a = k / 18 * Math.PI * 2, x = cx + Math.cos(a) * rx, z = -428 + Math.sin(a) * rz; cols.push({ t: 'b', x0: x - h, x1: x + h, y0, y1, z0: z - h, z1: z + h }); }
     const seat = mesh(new THREE.TorusGeometry(15.5, 2.4, 10, 40), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .3, clearcoat: .6 }), cx, 41.2, -428); seat.rotation.x = Math.PI / 2; seat.scale.y = 1.25;
     const lid = mesh(new THREE.CylinderGeometry(16, 16, 2, 36), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .3, clearcoat: .6 }), cx, 60, -449.4); lid.rotation.x = Math.PI / 2 - .12; lid.scale.x = .95;
-    box(388, 412, 20, 22, -446, -410, M.water, { cast: false });                                    // water in the bowl (you can stand in it… until someone flushes)
+    cols.push({ t: 'b', x0: 388, x1: 412, y0: 20, y1: 22, z0: -446, z1: -410 });                   // water in the bowl (you can stand in it… until someone flushes)
+    { const wd = mesh(new THREE.CircleGeometry(8.4, 36), M.water, cx, 22.15, -428, { cast: false }); wd.rotation.x = -Math.PI / 2; wd.scale.y = 1.22; wd.userData.noSolid = true; }   // (a disc inside the bowl, not a slab poking out of it)
     HX.bowl = { x0: 386, x1: 414, z0: -448, z1: -408 };
     // paper on the wall beside it
     box(x1 - 1, x1, 58, 62, -428, -412, M.chrome, { col: false }); const roll = mesh(new THREE.CylinderGeometry(5.5, 5.5, 11, 24), new THREE.MeshStandardMaterial({ color: 0xfbfaf6, roughness: .95 }), x1 - 7, 56, -420); roll.rotation.x = Math.PI / 2;
@@ -160,8 +164,18 @@ function buildBathroom(K) {
     box(214, 230, 110, 114, -468, -462, new THREE.MeshStandardMaterial({ color: 0x2f6fb0, roughness: .6 }));   // toothpaste box
   }
   // ---- towel on a rail (soft, climbable) ----
-  box(x0, x0 + 3, 128, 131, -400, -330, M.chrome, { col: false });
-  box(x0 + 1.5, x0 + 6, 70, 132, -396, -334, M.towel, { uv: 40 });
+  { // a round chrome rail on two brackets, and a terry towel folded over it (stripes near the hem)
+    const rl = mesh(new THREE.CylinderGeometry(1.3, 1.3, 74, 16), M.chrome, x0 + 4.2, 129.5, -365, { cast: true }); rl.rotation.x = Math.PI / 2; rl.userData.noSolid = true;
+    for (const z of [-400, -330]) { const br = mesh(new THREE.CylinderGeometry(1.5, 1.8, 4.4, 14), M.chrome, x0 + 2.2, 129.5, z, { cast: true }); br.rotation.z = Math.PI / 2; br.userData.noSolid = true; }
+    const [tc, tx] = cnv(128, 256); tx.fillStyle = '#e39a72'; tx.fillRect(0, 0, 128, 256);
+    for (let i = 0; i < 5000; i++) { tx.fillStyle = rnd() < .5 ? 'rgba(255,236,220,.16)' : 'rgba(120,50,30,.12)'; tx.fillRect(R(0, 128), R(0, 256), R(.8, 1.8), R(.8, 1.8)); }   // (the loops)
+    for (const [y, h] of [[196, 9], [210, 3]]) { tx.fillStyle = '#f7ecdc'; tx.fillRect(0, y, 128, h); tx.fillStyle = 'rgba(120,60,40,.18)'; for (let xx = 0; xx < 128; xx += 3) tx.fillRect(xx, y, 1, h); }
+    tx.fillStyle = 'rgba(110,45,25,.25)'; tx.fillRect(0, 244, 128, 2); tx.fillStyle = 'rgba(255,240,226,.35)'; tx.fillRect(0, 246, 128, 10);
+    const tm = new THREE.MeshPhysicalMaterial({ map: tex(tc), roughness: 1, sheen: 1, sheenRoughness: .6, sheenColor: new THREE.Color(0xffd6c0) });
+    const back = mesh(new THREE.BoxGeometry(1.8, 58, 62), tm, x0 + 2.4, 129.5 - 29, -365, { cast: true }); back.userData.noSolid = true;
+    const front = mesh(new THREE.BoxGeometry(1.8, 52, 62), tm, x0 + 6, 129.5 - 26, -365, { cast: true }); front.userData.noSolid = true; front.rotation.z = -.018;
+    const fold = mesh(new THREE.CylinderGeometry(2.7, 2.7, 62, 20, 1, false, Math.PI / 2, Math.PI), tm, x0 + 4.2, 129.5, -365, { cast: true }); fold.rotation.x = Math.PI / 2; fold.userData.noSolid = true;   // (the half over the top of the rail)
+    cols.push({ t: 'b', x0: x0 + 1.5, x1: x0 + 7, y0: 70, y1: 132, z0: -396, z1: -334 }); }
   // ---- laundry basket under the fan: land in the towels ----
   { const bx0 = 336, bx1 = 384, bz0 = -344, bz1 = -296, h = 52, W = 2;
     box(bx0, bx1, 0, h, bz0, bz0 + W, M.wicker, { uv: 48 }); box(bx0, bx1, 0, h, bz1 - W, bz1, M.wicker, { uv: 48 }); box(bx0, bx0 + W, 0, h, bz0 + W, bz1 - W, M.wicker, { uv: 48 }); box(bx1 - W, bx1, 0, h, bz0 + W, bz1 - W, M.wicker, { uv: 48 });
@@ -407,6 +421,7 @@ function hxApply(o, quiet) {
   if (o.id === 'blight' && HX.bfan) HX.bfan.col.y0 = o.on ? HX.bfan.y[0] : -999, HX.bfan.col.y1 = o.on ? HX.bfan.y[1] : -998;
   if (o.id === 'mhcover' && HX.mhc) { const g = HX.mhc.g; if (o.on) { g.position.set(346, .4, -225); g.rotation.set(-Math.PI / 2, 0, .4); HX.mhc.col.y0 = -999; HX.mhc.col.y1 = -998; if (!quiet) toastW('踢腳線蓋拆開咗——後面個老鼠窿通去廁所', 2.6); } }
   if (o.kind === 'cage') cageApply(o);
+  if (o.kind === 'mh2') mh2Apply(o, quiet);
   if (o.kind === 'win') winApply(o, quiet);
   if (o.kind === 'trap' && HX.glue) { const G = HX.glue[+o.id.slice(4)]; if (G) G.g.visible = o.on; }
   if (o.seal && SEALS[o.id] && SEALS[o.id].g) { const S = SEALS[o.id]; S.g.visible = o.on; S.col.y0 = o.on ? 0 : -999; S.col.y1 = o.on ? 11.5 : -998; if (!o.on && !quiet) { if (!NET.client) { HB.sealBroke = HB.sealBroke || {}; HB.sealBroke[o.id] = (HB.sealBroke[o.id] || 0) + 1; } toastW('紙皮俾老友撞爛咗——條老鼠窿又通返', 2.4); for (let i = 0; i < 16; i++) emit(V3(S.x, 5, -245), V3(R(-12, 12), R(2, 14), R(-14, -2)), new THREE.Color(.7, .55, .36), R(.3, .6), R(.5, .9), 200, 1); } }
@@ -415,9 +430,9 @@ function hxApply(o, quiet) {
 }
 // someone pressed it: players ask the host; the family calls this directly on the host
 function hxSet(o, on, by) {
-  if (!o) return; if (o.oneShot) { HX.flushT = 3.6; hxApply(o); if (!NET.client) hxFlushed(); }
+  if (!o) return; o.by = isPlayerId(by) ? by : null; if (o.oneShot) { HX.flushT = 3.6; hxApply(o); if (!NET.client) hxFlushed(); }
   else { if (o.on === on) return; o.on = on; hxApply(o); }
-  if (NET.on && NET.host) nsend({ t: 'hxs', i: o.i, on: o.on ? 1 : 0, f: o.oneShot ? 1 : 0 });
+  if (NET.on && NET.host) nsend({ t: 'hxs', i: o.i, on: o.on ? 1 : 0, f: o.oneShot ? 1 : 0, b: o.by || undefined });
   if (!NET.client && isPlayerId(by) && !o.quiet) { if (o.lv === 'garage') agentIncident(o.id, o.on); else if (o.lv === 'yard') oldIncident(o.id, o.on); else brainIncident(o.id, o, on, by); }
 }
 function isPlayerId(by) { return !!(by && chars[by]); }
@@ -427,7 +442,7 @@ function hxRequest(o, C) {
   toast(`${C.S.name}：${say}`, 1.4);
   for (let k = 0; k < 10; k++) emit(o.p.clone(), V3(R(-6, 6), R(3, 10), R(-6, 6)), new THREE.Color(1.6, 2.2, 2.1), R(.08, .16), R(.2, .4), 80, 1);
 }
-function hxRecv(d) { const o = HX.list[d.i]; if (!o) return; if (d.f) { HX.flushT = 3.6; hxApply(o); } else if (o.on !== !!d.on) { o.on = !!d.on; hxApply(o); } }
+function hxRecv(d) { const o = HX.list[d.i]; if (!o) return; o.by = d.b || null; if (d.f) { HX.flushT = 3.6; hxApply(o); } else if (o.on !== !!d.on) { o.on = !!d.on; hxApply(o); } }
 function hxState() { return HX.list.map(o => o.on ? 1 : 0).join('') + '|' + HX.water.toFixed(2) + '|' + HX.bd.tgt.toFixed(2); }
 function hxRecvState(s) { if (!s) return; const [f, w, d] = s.split('|'); [...f].forEach((c, i) => { const o = HX.list[i]; if (o && !o.oneShot && o.on !== (c === '1')) { o.on = c === '1'; hxApply(o, true); } }); HX.water = +w; HX.bd.tgt = +d; }
 function hxNear(C) {
