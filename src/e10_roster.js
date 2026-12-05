@@ -16,7 +16,7 @@ const ROSTER = [
   { id: 'bat', key: 'bat', how: '單人第一章：在車房找到阿蝠', mp: true },
   { id: 'tort', key: 'tort', how: '單人第二章：在陳伯的後園找到阿龜', mp: true },
   { id: 'mole', key: 'mole', how: '單人第四章：在公園的沙池找到阿鼴', mp: true },
-  { id: 'f2', future: true, how: '第六章：屋頂（製作中）' },
+  { id: 'f2', future: true, how: '第六章：Origin Dynamics（製作中）' },
   { id: 'f3', future: true, how: '第七章（製作中）' }
 ];
 const UNL = (() => { try { return JSON.parse(localStorage.getItem('bn_unlock_v1') || '{}') || {}; } catch (e) { return {}; } })();
@@ -80,6 +80,7 @@ function pauseRefresh() {
 let pauseTitleArm = 0;
 $('pauseRoster').addEventListener('click', () => openRoster());
 $('pauseHelp').addEventListener('click', () => openHelp());
+if ($('goKeys')) $('goKeys').addEventListener('click', () => openHelp());   // (the title shows the essentials; this is every key)
 $('helpClose').addEventListener('click', () => subClose('help'));
 $('pauseCp').addEventListener('click', () => {
   if (STATE !== 'play' || !CPS) return;
@@ -95,7 +96,10 @@ $('pauseTitle').addEventListener('click', () => {
 // controls + what each character in the party can do
 function openHelp() {
   const K = TOUCH ? [['移動', '左邊拖動搖桿'], ['視角', '右邊拖動'], ['跳／攀爬時跳開', '「跳」'], ['攀爬', '推搖桿撞向牆壁'], ['潛行', '「潛行」'], ['疊羅漢', '「疊」'], ['換角色', '「換人」或點頭像'], ['角色能力', '右下角的能力按鈕'], ['救隊友', '「復活」用 Prototype'], ['卡住了', '暫停選單「我卡住了」'], ...(NET.on ? [['叫隊友過嚟集合', '左邊「集合」']] : [])]
-    : [['移動', '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>'], ['視角', '滑鼠'], ['跑', '<kbd>Shift</kbd>'], ['潛行', '<kbd>C</kbd>'], ['跳／攀爬時跳開', '<kbd>Space</kbd>'], ['攀爬', '走向牆壁按住 <kbd>W</kbd>'], ['換角色', NET.on ? '多人模式不能換' : '<kbd>Tab</kbd> 或數字鍵'], ['角色能力', '左鍵／右鍵'], ['疊羅漢', '<kbd>F</kbd>（只疊最近的隊友）'], ['用 Prototype 救隊友', '<kbd>R</kbd>'], ['阿蛙搞電器', '<kbd>E</kbd>'], ['隱藏介面', '<kbd>H</kbd>'], ['暫停選單', '<kbd>Esc</kbd>'], ['卡住了', '長按 <kbd>K</kbd>'], ...(NET.on ? [['叫隊友過嚟集合', '<kbd>G</kbd>']] : [])];
+    : [['移動', '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>'], ['視角', '滑鼠'], ['跑', '<kbd>Shift</kbd>'], ['潛行', '<kbd>C</kbd>'], ['跳／攀爬時彈上去（<kbd>S</kbd>＋<kbd>Space</kbd> 跳開）', '<kbd>Space</kbd>'], ['攀爬', '走向牆壁按住 <kbd>W</kbd>'],
+      ['開關、執起／放低細嘢', '<kbd>E</kbd>'], ['換角色', NET.on ? '多人模式不能換' : '<kbd>Tab</kbd> 或數字鍵'], ['角色能力', '左鍵／右鍵'], ['疊羅漢', '<kbd>F</kbd>（只疊最近的隊友）'], ['用 Prototype 救隊友', '<kbd>R</kbd>'],
+      ['捉住隊友：轉圈揈出去／拖走', '按住 <kbd>Z</kbd> 或右鍵'], ['表情（按住揀）', '<kbd>T</kbd>'], ...(NET.on ? [['叫隊友過嚟集合', '<kbd>G</kbd>'], ['講嘢（按住）／靜音', '<kbd>V</kbd> ／ <kbd>M</kbd>'], ['打字', '<kbd>Enter</kbd>']] : []),
+      ['隱藏介面', '<kbd>H</kbd>'], ['暫停選單', '<kbd>Esc</kbd>'], ['卡住了', '長按 <kbd>K</kbd>']];
   // online: no switching characters; Tab / ← → watch a teammate while you're a toy
   const KK = NET.on ? [...K.filter(r => r[0] !== '換角色'), ['變成玩具時看隊友', TOUCH ? '「‹ ›」' : '<kbd>Tab</kbd> 或 <kbd>←</kbd><kbd>→</kbd>']] : K;
   $('helpKeys').innerHTML = KK.map(([a, b]) => `<div><span>${a}</span><span>${b}</span></div>`).join('');
@@ -136,7 +140,7 @@ function openChapters() {
       b.appendChild(row); }
     L.appendChild(b);
   }
-  $('chapsN').textContent = TEST.on ? '測試模式：全部章節開放，進度不會儲存' : `${CHAPS.filter(c => !c.future && (!c.key || UNL[c.key])).length} / ${CHAPS.filter(c => !c.future).length} 已解鎖`; $('testOn').checked = TEST.on;
+  $('chapsN').textContent = TEST.on ? '測試模式：全部章節開放，進度不會儲存' : `已解鎖 ${CHAPS.filter(c => !c.future && (!c.key || UNL[c.key])).length} / ${CHAPS.filter(c => !c.future).length}`; $('testOn').checked = TEST.on;
   $('chaps').hidden = false;
 }
 $('goCh').addEventListener('click', () => { audioInit(); openChapters(); });
