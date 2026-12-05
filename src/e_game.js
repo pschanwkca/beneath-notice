@@ -411,7 +411,7 @@ function switchTo(N) {
 }
 
 // ---------- camera ----------
-let camLookT = 0;
+let camLookT = 0; const CAM_CORNERS = [[-1, -1], [1, -1], [-1, 1], [1, 1]], _co = V3();
 function updCam(dt) {
   if (mouseDX || mouseDY) camLookT = performance.now();
   if (EMO.open) { EMO.dx += mouseDX; EMO.dy += mouseDY; mouseDX = mouseDY = 0; }
@@ -428,10 +428,20 @@ function updCam(dt) {
   const dir = V3(Math.sin(cam.yaw) * Math.cos(pc), Math.sin(pc), Math.cos(cam.yaw) * Math.cos(pc));
   const lk = V3(Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), Math.cos(cam.yaw) * Math.cos(cam.pitch));
   const o = V3(cam.tgt.x + Math.cos(cam.yaw) * 1.1, cam.tgt.y, cam.tgt.z - Math.sin(cam.yaw) * 1.1);
-  const hitT = rayFirst(o, dir, d + 1); const want = Math.max(1.6, Math.min(d, hitT - .9));
+  // the view is a small window, not a point: its corners are tested too, so its edges don't slip into a wall or
+  // cupboard beside you (that showed what's behind it for a frame — walls "flashing" as you walk along them)
+  let hitT = rayFirst(o, dir, d + 1);
+  const rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw), hw = .52, hh = .3;
+  for (const [sx, sy] of CAM_CORNERS) { _co.set(o.x + rx * hw * sx, o.y + hh * sy, o.z + rz * hw * sx); if (solidAt(_co.x, _co.y, _co.z)) continue; const t = rayFirst(_co, dir, d + 1); if (t < hitT) hitT = t; }
+  // (it may come right in to the head when there's no room; you're not drawn then: camInLeader)
+  const want = Math.max(.35, Math.min(d, hitT - Math.min(.9, hitT * .45)));
   cam.curD = want < cam.curD ? want : damp(cam.curD, want, 5, dt);
   camera.position.copy(o).addScaledVector(dir, cam.curD);
   const fl = zoneFloor(L.pos); if (camera.position.y < fl + .6) camera.position.y = fl + .6;
+  // never left inside something solid (lifted off the floor into a wall, a stair's edge…): slide in along the view line
+  if (solidAt(camera.position.x, camera.position.y, camera.position.z)) {
+    for (let t = cam.curD - .3; t > .3; t -= .3) { _co.copy(o).addScaledVector(dir, t); _co.y = Math.max(_co.y, fl + .6); if (!solidAt(_co.x, _co.y, _co.z)) { camera.position.copy(_co); cam.curD = Math.min(cam.curD, t); break; } }
+  }
   // look along the view direction: tilting down past the floor turns the view up to the ceiling / sky
   camera.lookAt(camera.position.x - lk.x, camera.position.y - lk.y, camera.position.z - lk.z);
   if (cam.shake > .001) { camera.position.x += (Math.random() - .5) * cam.shake; camera.position.y += (Math.random() - .5) * cam.shake; cam.shake = Math.max(0, cam.shake - dt * 3); }
