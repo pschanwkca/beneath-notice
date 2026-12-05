@@ -825,7 +825,9 @@ function updKids(dt) {
   { const H = g.H; if (host) g.t -= dt; let moveD = 0;
     if (g.mode === 'swing') { const S = PK.swings[0], th = S.piv.rotation.x; S.piv.updateMatrixWorld(true);
       const seat = V3(0, -188, 0).applyMatrix4(S.piv.matrixWorld); H.pos.set(seat.x, seat.y - 18, seat.z); H.yaw = 0; H.root.position.copy(H.pos); H.root.rotation.set(th, 0, 0);
-      H.pelvis.position.y = 44; for (const L of H.legs) { L.hip.rotation.x = -1.4 - th * .7; L.knee.rotation.x = 1.25 + th * .9; L.ankle.rotation.x = 0; } for (const A of H.arms) { A.sh.rotation.set(-2.7, 0, A.s * .26); A.el.rotation.x = -.4; }
+      H.pelvis.position.y = 44; const low = Math.max(0, 1 - Math.abs(th) / .2);   /* (at the bottom of each swing her feet drag along the ground, as children's do) */
+      for (const L of H.legs) { L.hip.rotation.x = lerp(-1.4 - th * .7, -.62, low); L.knee.rotation.x = lerp(1.25 + th * .9, .3, low); L.ankle.rotation.x = 0; }
+      if (low > .6 && PK.near && rnd() < dt * 18) { const a = H.legs[Math.floor(rnd() * 2)].ankle.getWorldPosition(V3()); emit(V3(a.x, GY + 1, a.z), V3(R(-12, 12), R(8, 20), R(-20, 20)), new THREE.Color(.62, .55, .44), R(.3, .7), R(.4, .9), 140, 1.5); } for (const A of H.arms) { A.sh.rotation.set(-2.7, 0, A.s * .26); A.el.rotation.x = -.4; }
       H.aimT.set(H.pos.x, GY + 60, H.pos.z + 200); if (host && g.t <= 0) { g.mode = 'toduck'; g.ri = 0; g.t = 30; H.root.rotation.set(0, 0, 0); H.pos.set(1925, GY, 2936); } }
     else if (g.mode === 'toduck' || g.mode === 'toswing') { const R0 = g.mode === 'toduck' ? GIRL_DUCK : GIRL_SWING, w = R0[Math.min(g.ri, R0.length - 1)]; H.root.rotation.set(0, 0, 0); H.pelvis.position.y = 90;
       const st = kidStep(H, w[0], w[1], 130, dt); moveD = st / .6; H.aimT.set(w[0], GY + 30, w[1]);

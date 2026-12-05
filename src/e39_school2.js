@@ -38,7 +38,7 @@ function buildSchoolPeople() {
     for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(28, 38), pm); p.position.set(s * 14, 0, 0); p.rotation.y = s * .25; paper.add(p); } paper.position.set(0, 112, 30); H.root.add(paper);
     SC.grd = { H, name: '保安伯伯', col: '#a8b4c8', mode: 'news', t: R(6, 10), look: V3(2060, GY + 20, 4300), paper }; }
   // a ball for the kick-about
-  { const b = new THREE.Mesh(new THREE.SphereGeometry(10, 20, 14), new THREE.MeshStandardMaterial({ color: 0xd86a2a, roughness: .55 })); b.castShadow = true; LV.add(b); b.position.set(1700, GY + 10, 4560); SC.ball = { m: b, from: 0, to: 1, k: 1, t: 0 }; npcHome(b, b.position, 0, 'school'); }
+  { const b = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 22), new THREE.MeshPhysicalMaterial({ map: footballTex(), roughness: .42, clearcoat: .5, clearcoatRoughness: .3 })); b.castShadow = true; LV.add(b); b.position.set(1700, GY + 10, 4560); SC.ball = { m: b, from: 0, to: 1, k: 1, t: 0 }; npcHome(b, b.position, 0, 'school'); }
 }
 
 // ---------- the bell ----------
@@ -107,6 +107,18 @@ function scSit(k, dt) {
   for (const L of H.legs) { L.hip.rotation.x = -1.5; L.knee.rotation.x = 1.55 + Math.sin(T * 2 + k.i + L.s) * .12; L.ankle.rotation.x = .1; }
   humanSettle(H, 1); H.chest.rotation.x = .18;
   const A0 = H.arms[0], A1 = H.arms[1]; A0.sh.rotation.set(-1.05, -.25, 0); A0.el.rotation.x = -.95; A1.sh.rotation.set(-1.0 + Math.sin(T * 5 + k.i) * .03, .25, 0); A1.el.rotation.x = -1.05 + Math.sin(T * 8 + k.i) * .04;
+}
+// a football: black pentagons and white hexagons (the 32 patches of a truncated icosahedron, by nearest centre), stitched
+function footballTex() {
+  const W = 512, H = 256, [c, x] = cnv(W, H), img = x.createImageData(W, H), d = img.data, ph = (1 + Math.sqrt(5)) / 2;
+  const P = [], N = v => { const l = Math.hypot(...v); return v.map(q => q / l); };
+  for (const [a, b] of [[1, ph], [-1, ph], [1, -ph], [-1, -ph]]) { P.push(N([0, a, b]), N([a, b, 0]), N([b, 0, a])); }   // 12 vertices → pentagons
+  const F = []; for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) for (let k = j + 1; k < 12; k++) { const dd = (u, v) => Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]); if (dd(P[i], P[j]) < 1.1 && dd(P[j], P[k]) < 1.1 && dd(P[i], P[k]) < 1.1) F.push(N([P[i][0] + P[j][0] + P[k][0], P[i][1] + P[j][1] + P[k][1], P[i][2] + P[j][2] + P[k][2]])); }   // 20 faces → hexagons
+  const C = [...P.map(p => [p, 1]), ...F.map(p => [p, 0])];
+  for (let y = 0; y < H; y++) { const th = y / H * Math.PI; for (let xx = 0; xx < W; xx++) { const phi = xx / W * Math.PI * 2, v = [Math.sin(th) * Math.cos(phi), Math.cos(th), Math.sin(th) * Math.sin(phi)];
+    let b1 = -2, b2 = -2, k1 = 0; for (const [q, pent] of C) { const dot = v[0] * q[0] + v[1] * q[1] + v[2] * q[2], w = pent ? dot + .035 : dot; if (w > b1) { b2 = b1; b1 = w; k1 = pent; } else if (w > b2) b2 = w; }
+    const seam = b1 - b2 < .012, i = (y * W + xx) * 4, col = seam ? 150 : k1 ? 24 : 246; d[i] = d[i + 1] = d[i + 2] = col; d[i + 3] = 255; } }
+  x.putImageData(img, 0, 0); return tex(c);
 }
 // the ball goes back and forth between whoever's playing ball
 function scBallTick(dt) {

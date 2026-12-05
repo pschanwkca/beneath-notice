@@ -1358,6 +1358,9 @@ Object.assign(I18N_EN, {"雀仔": "Budgie", "吱吱！有人！": "Tweet tweet! 
 // the rest of the house's hazards (e62)
 Object.assign(I18N_EN, {"洗衣機": "Washing machine", "停洗衣機": "Stop the washing machine", "撳開洗衣機": "Start the washing machine", "好彩！有人停咗部洗衣機": "Phew! Someone stopped the washing machine", "道門閂咗！！": "The door's shut!!", "彩虹圈撞埋嚟！": "The slinky's coming!", "玩具火車開關": "Toy train switch", "熄火車": "Switch the train off", "開火車": "Switch the train on", "嗚嗚——！": "Choo choo—!", "吱——！踩中番梘！": "Squeak—! Stepped on the soap!", "喺洗衣機入面洗咗一轉": "went through a full wash in the washing machine", "企喺洗衣機頂，俾佢震咗落地": "stood on the washing machine and got shaken off", "俾彩虹圈撞咗落樓梯": "got knocked down the stairs by a slinky", "俾玩具火車撞飛咗": "got knocked flying by the toy train", "踩中番梘，滑咗落地": "stepped on the soap and skated right off", "嘀、嘀、嘀——（洗好喇）": "Beep, beep, beep— (wash done)", "轟隆轟隆轟隆……": "Rumble rumble rumble…", "彩虹圈": "Slinky", "噠……噠……噠……": "Clack… clack… clack…", "玩具火車": "Toy train", "番梘": "Soap", "吱————": "Squeeeeak"});
 Object.assign(I18N_ENT, {"俾{0}放咗入洗衣機洗咗一轉": "got put through a wash by {0}", "企喺洗衣機頂，俾{0}開機震咗落地": "stood on the washing machine and got shaken off when {0} turned it on", "俾{0}推落樓梯嘅彩虹圈撞咗落樓": "got knocked down the stairs by {0}'s slinky", "俾{0}開嘅玩具火車撞飛咗": "got knocked flying by the toy train {0} switched on"});
+// outdoor hazards (e63)
+Object.assign(I18N_EN, {"射中咗！": "Got hit!", "跌咗落坑渠！": "Down the drain!", "嘭！": "Thwack!", "俾佢一腳踢飛！": "Kicked flying!", "嘭——！": "Whump—!", "紙飛機！": "Paper plane!", "俾灑水器射飛咗": "got blasted off the lawn by the sprinkler", "掂到捕蚊燈，電到焦晒": "touched the bug zapper and got fried", "跌咗落坑渠": "fell down the storm drain", "俾隻狗嘅網球擲中，飛咗出去": "got hit by the dogs' tennis ball and sent flying", "俾盪鞦韆嘅小朋友一腳踢飛": "got kicked flying by the girl on the swing", "俾小息踢波嘅波轟飛咗": "got blasted by the ball at break", "俾紙飛機撞咗落枱": "got knocked off the desk by a paper plane", "灑水器": "Sprinkler", "嗤嗤嗤嗤——": "Tsk-tsk-tsk-tsk—", "捕蚊燈": "Bug zapper", "滋滋滋——啪！": "Bzzzzt—ZAP!", "咕嚕咕嚕……": "Glug glug…", "小朋友": "Kid", "飛高啲！再高啲！": "Higher! Higher!", "入波——！": "Goooal—!", "紙飛機": "Paper plane", "咻——": "Whoosh—"});
+Object.assign(I18N_ENT, {"俾{0}開咗水喉，畀灑水器射飛咗": "got blasted off the lawn by the sprinkler when {0} turned the tap on"});
 
 // =====================================================================
 //  Language: 中文 (default) or English.  ?lang=en / ?lang=zh in the address, or the button on the title
@@ -2088,6 +2091,16 @@ gtao.updateGtaoMaterial({ radius: 5, distanceExponent: 1.4, thickness: 4, scale:
 gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
 gtao.blendIntensity = 0.95;
 const bokeh = new BokehPass(scene, camera, { focus: 15, aperture: 0.00011, maxblur: 0.0075 });
+// the focus blur needs the scene's depth, and the AO pass has just drawn exactly that: share it instead of drawing the
+// whole scene a third time (the high setting's biggest single cost). Without AO it draws its own, as before.
+{ const own = bokeh.render.bind(bokeh), U = bokeh.uniforms, Mb = bokeh.materialBokeh;
+  bokeh.render = function (r, wb, rb, dt, mask) {
+    const share = !!(gtao.enabled && gtao.depthTexture) && !window.__NOBOKEHSHARE;
+    if (share !== !!this._sh) { this._sh = share; Mb.defines.DEPTH_PACKING = share ? 0 : 1; Mb.needsUpdate = true; U.tDepth.value = share ? gtao.depthTexture : this.renderTargetDepth.texture; }
+    if (!share) return own(r, wb, rb, dt, mask);
+    U.tColor.value = rb.texture; U.nearClip.value = this.camera.near; U.farClip.value = this.camera.far;
+    r.setRenderTarget(this.renderToScreen ? null : wb); if (!this.renderToScreen) r.clear(); this.fsQuad.render(r);
+  }; }
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.42, 0.5, 0.95);
 const outPass = new OutputPass();
 const grade = new ShaderPass(GradeShader);
@@ -4227,7 +4240,7 @@ function frame(now) {
   if (!PAUSED || NET.on) update(dt * POUCH.slow);   // (the kangaroo's pouch slows time while it's open)
   if (window.__CAMO) { camera.position.set(...window.__CAMO.p); camera.lookAt(...window.__CAMO.t); if (ST.sky) ST.sky.position.set(camera.position.x - 2100, 0, camera.position.z - 800); }   // dev: a fixed camera for screenshots
   mhSnapRender();   // (a death's snapshot, drawn just before the real frame goes over it — e61_mayhem)
-  if (!window.__NR && powDraw()) { furLod(); composer.render(); }
+  if (!window.__NR && powDraw()) { furLod(); cullTick(); composer.render(); }
   fpsAcc += dt; fpsN++;
   if (fpsAcc > 2) {
     const fps = fpsN / fpsAcc; NLOG.fps = fps; $('fps').textContent = Math.round(fps) + ' fps · ' + ({ high: TR('高'), med: TR('中'), low: TR('低') })[QUAL]; fpsAcc = 0; fpsN = 0;
@@ -4250,7 +4263,7 @@ addEventListener('resize', () => { onResize(); partyLayout(); }); addEventListen
 function applyQ(q) {
   QUAL = q; POW.dirty = true; const P = { high: [Math.min(devicePixelRatio, 1.5), true, true, 16], med: [Math.min(devicePixelRatio, 1.1), true, false, 12], low: [TOUCH ? Math.min(devicePixelRatio, 1.25) * DYN.k : .85, false, false, TOUCH ? 5 : 8] }[q];
   BLOOM_K = q === 'low' ? .5 : 1; fxaa.enabled = TOUCH || q === 'low'; grade.uniforms.uGrain.value = TOUCH ? .014 : .035;
-  renderer.setPixelRatio(P[0]); composer.setPixelRatio(P[0]); onResize(); gtao.enabled = P[1]; bokeh.enabled = P[2]; setShells(P[3]);
+  renderer.setPixelRatio(P[0]); composer.setPixelRatio(P[0]); onResize(); gtao.enabled = P[1]; bokeh.enabled = P[2]; setShells(P[3]); transmissionQ(q === 'low');
   document.querySelectorAll('.sel button[data-q]').forEach(b => b.classList.toggle('on', b.dataset.q === q));
 }
 function pause() { PAUSED = true; $('pause').hidden = false; document.body.classList.add('paused'); $('pauseMP').hidden = !NET.on; if (NET.on) $('pauseCode').textContent = NET.code; pauseRefresh(); }
@@ -4681,6 +4694,13 @@ function toyWho(who) {
   if (w === 'slinky') return [TR('彩虹圈'), TR('噠……噠……噠……'), '#e8a0c0'];
   if (w === 'train') return [TR('玩具火車'), TR('嗚嗚——！'), '#e8463c'];
   if (w === 'soap') return [TR('番梘'), TR('吱————'), '#f2c8d8'];
+  if (w === 'spray') return [TR('灑水器'), TR('嗤嗤嗤嗤——'), '#9ec4e8'];
+  if (w === 'zap') return [TR('捕蚊燈'), TR('滋滋滋——啪！'), '#8a9cff'];
+  if (w === 'drain') return [TR('坑渠'), TR('咕嚕咕嚕……'), '#8a9098'];
+  if (w === 'ball') return [TR('網球'), TR('嘭！'), '#d8e840'];
+  if (w === 'swing') return [TR('小朋友'), TR('飛高啲！再高啲！'), '#f2c8a0'];
+  if (w === 'football') return [TR('小朋友'), TR('入波——！'), '#f2c8a0'];
+  if (w === 'plane') return [TR('紙飛機'), TR('咻——'), '#f2f0ea'];
   return [TR('太太'), TR('咦？……哪來的玩具？'), '#f4bb72'];
 }
 function toySay(who, fn) { const [n, t, c] = toyWho(who); fn(n, t, c, 2.6); TOY.lastWho = who; }
@@ -7576,7 +7596,7 @@ function updSprinkler(dt) {
   const S = YS.spr; if (!S) return; if (HX.id.otap && !HX.id.otap.on) return; S.a += dt * .9; S.arm.rotation.y = S.a; const dx = Math.sin(S.a), dz = Math.cos(S.a);
   if (YS.near) for (let i = 0; i < 3; i++) { const v = R(60, 120); emit(V3(S.p.x + dx * 5, GY + 6, S.p.z + dz * 5), V3(dx * v + R(-4, 4), R(40, 70), dz * v + R(-4, 4)), new THREE.Color(.55, .7, .85), R(.15, .3), R(.8, 1.4), 120, 0); }
   if (NET.client) return;
-  for (const C of party) { if (!mine(C) || C.frozen || C.pos.y > GY + 14) continue; const rx = C.pos.x - S.p.x, rz = C.pos.z - S.p.z, d = Math.hypot(rx, rz); if (d < 20 || d > S.R) continue; const ca = (rx * dx + rz * dz) / d; if (ca > .985) knock(C, V3(S.p.x, GY, S.p.z), C === leader ? TR('被灑水器射中了！') : null); }
+  for (const C of party) { if (!mine(C) || C.frozen || C.pos.y > GY + 14) continue; const rx = C.pos.x - S.p.x, rz = C.pos.z - S.p.z, d = Math.hypot(rx, rz); if (d < 20 || d > S.R) continue; if (C === leader && d < MH3_SPRAY && !window.__NOMAYHEM) continue; /* (close up the jet blasts you right off: e63) */ const ca = (rx * dx + rz * dz) / d; if (ca > .985) knock(C, V3(S.p.x, GY, S.p.z), C === leader ? TR('被灑水器射中了！') : null); }
 }
 function detectYard(dt) {
   if (STATE !== 'play') return; if (window.__NODET) { meter = 0; return; } if (TOY.grace > 0) { meter = Math.max(0, meter - dt * .5); return; }
@@ -12099,7 +12119,7 @@ function portalResumeLand(S) {
 // who joined or dropped, how good each link is, frame rate, rescues and errors. One tap copies it as
 // plain text that a player can paste into a chat and send in.
 const NLOG = { t0: performance.now(), lines: [], fps: 0, sumT: 0, mode: '', lv: '', peer: {} };
-const NLOG_BUILD = '20261205-0837';
+const NLOG_BUILD = '20261205-1609';
 function nlog(s) {
   const d = new Date(), p2 = n => String(n).padStart(2, '0');   // the clock time, so "it broke around 9:30" can be matched
   NLOG.lines.push(`${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}  ${s}`); if (NLOG.lines.length > 500) NLOG.lines.splice(0, NLOG.lines.length - 500);
@@ -12987,7 +13007,9 @@ function updKids(dt) {
   { const H = g.H; if (host) g.t -= dt; let moveD = 0;
     if (g.mode === 'swing') { const S = PK.swings[0], th = S.piv.rotation.x; S.piv.updateMatrixWorld(true);
       const seat = V3(0, -188, 0).applyMatrix4(S.piv.matrixWorld); H.pos.set(seat.x, seat.y - 18, seat.z); H.yaw = 0; H.root.position.copy(H.pos); H.root.rotation.set(th, 0, 0);
-      H.pelvis.position.y = 44; for (const L of H.legs) { L.hip.rotation.x = -1.4 - th * .7; L.knee.rotation.x = 1.25 + th * .9; L.ankle.rotation.x = 0; } for (const A of H.arms) { A.sh.rotation.set(-2.7, 0, A.s * .26); A.el.rotation.x = -.4; }
+      H.pelvis.position.y = 44; const low = Math.max(0, 1 - Math.abs(th) / .2);   /* (at the bottom of each swing her feet drag along the ground, as children's do) */
+      for (const L of H.legs) { L.hip.rotation.x = lerp(-1.4 - th * .7, -.62, low); L.knee.rotation.x = lerp(1.25 + th * .9, .3, low); L.ankle.rotation.x = 0; }
+      if (low > .6 && PK.near && rnd() < dt * 18) { const a = H.legs[Math.floor(rnd() * 2)].ankle.getWorldPosition(V3()); emit(V3(a.x, GY + 1, a.z), V3(R(-12, 12), R(8, 20), R(-20, 20)), new THREE.Color(.62, .55, .44), R(.3, .7), R(.4, .9), 140, 1.5); } for (const A of H.arms) { A.sh.rotation.set(-2.7, 0, A.s * .26); A.el.rotation.x = -.4; }
       H.aimT.set(H.pos.x, GY + 60, H.pos.z + 200); if (host && g.t <= 0) { g.mode = 'toduck'; g.ri = 0; g.t = 30; H.root.rotation.set(0, 0, 0); H.pos.set(1925, GY, 2936); } }
     else if (g.mode === 'toduck' || g.mode === 'toswing') { const R0 = g.mode === 'toduck' ? GIRL_DUCK : GIRL_SWING, w = R0[Math.min(g.ri, R0.length - 1)]; H.root.rotation.set(0, 0, 0); H.pelvis.position.y = 90;
       const st = kidStep(H, w[0], w[1], 130, dt); moveD = st / .6; H.aimT.set(w[0], GY + 30, w[1]);
@@ -14683,7 +14705,7 @@ function buildSchoolPeople() {
     for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(28, 38), pm); p.position.set(s * 14, 0, 0); p.rotation.y = s * .25; paper.add(p); } paper.position.set(0, 112, 30); H.root.add(paper);
     SC.grd = { H, name: TR('保安伯伯'), col: '#a8b4c8', mode: 'news', t: R(6, 10), look: V3(2060, GY + 20, 4300), paper }; }
   // a ball for the kick-about
-  { const b = new THREE.Mesh(new THREE.SphereGeometry(10, 20, 14), new THREE.MeshStandardMaterial({ color: 0xd86a2a, roughness: .55 })); b.castShadow = true; LV.add(b); b.position.set(1700, GY + 10, 4560); SC.ball = { m: b, from: 0, to: 1, k: 1, t: 0 }; npcHome(b, b.position, 0, 'school'); }
+  { const b = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 22), new THREE.MeshPhysicalMaterial({ map: footballTex(), roughness: .42, clearcoat: .5, clearcoatRoughness: .3 })); b.castShadow = true; LV.add(b); b.position.set(1700, GY + 10, 4560); SC.ball = { m: b, from: 0, to: 1, k: 1, t: 0 }; npcHome(b, b.position, 0, 'school'); }
 }
 
 // ---------- the bell ----------
@@ -14752,6 +14774,18 @@ function scSit(k, dt) {
   for (const L of H.legs) { L.hip.rotation.x = -1.5; L.knee.rotation.x = 1.55 + Math.sin(T * 2 + k.i + L.s) * .12; L.ankle.rotation.x = .1; }
   humanSettle(H, 1); H.chest.rotation.x = .18;
   const A0 = H.arms[0], A1 = H.arms[1]; A0.sh.rotation.set(-1.05, -.25, 0); A0.el.rotation.x = -.95; A1.sh.rotation.set(-1.0 + Math.sin(T * 5 + k.i) * .03, .25, 0); A1.el.rotation.x = -1.05 + Math.sin(T * 8 + k.i) * .04;
+}
+// a football: black pentagons and white hexagons (the 32 patches of a truncated icosahedron, by nearest centre), stitched
+function footballTex() {
+  const W = 512, H = 256, [c, x] = cnv(W, H), img = x.createImageData(W, H), d = img.data, ph = (1 + Math.sqrt(5)) / 2;
+  const P = [], N = v => { const l = Math.hypot(...v); return v.map(q => q / l); };
+  for (const [a, b] of [[1, ph], [-1, ph], [1, -ph], [-1, -ph]]) { P.push(N([0, a, b]), N([a, b, 0]), N([b, 0, a])); }   // 12 vertices → pentagons
+  const F = []; for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) for (let k = j + 1; k < 12; k++) { const dd = (u, v) => Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]); if (dd(P[i], P[j]) < 1.1 && dd(P[j], P[k]) < 1.1 && dd(P[i], P[k]) < 1.1) F.push(N([P[i][0] + P[j][0] + P[k][0], P[i][1] + P[j][1] + P[k][1], P[i][2] + P[j][2] + P[k][2]])); }   // 20 faces → hexagons
+  const C = [...P.map(p => [p, 1]), ...F.map(p => [p, 0])];
+  for (let y = 0; y < H; y++) { const th = y / H * Math.PI; for (let xx = 0; xx < W; xx++) { const phi = xx / W * Math.PI * 2, v = [Math.sin(th) * Math.cos(phi), Math.cos(th), Math.sin(th) * Math.sin(phi)];
+    let b1 = -2, b2 = -2, k1 = 0; for (const [q, pent] of C) { const dot = v[0] * q[0] + v[1] * q[1] + v[2] * q[2], w = pent ? dot + .035 : dot; if (w > b1) { b2 = b1; b1 = w; k1 = pent; } else if (w > b2) b2 = w; }
+    const seam = b1 - b2 < .012, i = (y * W + xx) * 4, col = seam ? 150 : k1 ? 24 : 246; d[i] = d[i + 1] = d[i + 2] = col; d[i + 3] = 255; } }
+  x.putImageData(img, 0, 0); return tex(c);
 }
 // the ball goes back and forth between whoever's playing ball
 function scBallTick(dt) {
@@ -19091,7 +19125,7 @@ const MH = { fan: null, traps: [], vac: null, toastR: null, toastT: 0, toastOn: 
 const MH_COL = [[TR('紅'), 0xe8463c], [TR('綠'), 0x3aa856], [TR('黃'), 0xf2c23a], [TR('紫'), 0x8a4ad8], [TR('藍'), 0x2f6fd8]];
 const MH_EFF = ['pop', 'chili', 'burp', 'coffee', 'choc'];
 const MH_EFF_NAME = { pop: TR('跳跳糖'), chili: TR('辣椒糖'), burp: TR('汽水糖'), coffee: TR('咖啡糖'), choc: TR('朱古力') };
-const MH_FUN = { vac: 7, toaster: 7, chili: 8, pop: 7, burp: 7, trap: 6, fan: 6, fridge: 4, wash: 9, slinky: 8, train: 7, soap: 7, shake: 6 };
+const MH_FUN = { vac: 7, toaster: 7, chili: 8, pop: 7, burp: 7, trap: 6, fan: 6, fridge: 4, wash: 9, slinky: 8, train: 7, soap: 7, shake: 6, spray: 7, zap: 8, drain: 6, ball: 7, swing: 8, football: 8, plane: 8 };
 const mhRng = sd => { let a = sd >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const mhNow = () => performance.now() / 1000;
 const MH_LATER = [];
@@ -19112,6 +19146,7 @@ function mhZone(id) {
     mhCandies([{ x0: -290, x1: 230, z0: -232, z1: -168, y: 90, n: 3 }, { x0: -300, x1: 296, z0: -236, z1: 236, y: 0, n: 3 }, { x0: 316, x1: 900, z0: -236, z1: 240, y: 0, n: 3 }, { x0: 316, x1: 900, z0: -240, z1: 240, y: 300, n: 2, any: true }], 61);
   }
   if (id === 'kitchen') mh2Zone(id);   // (the washer, the slinky, the train, the soap — e62)
+  mh3Zone(id);   // (outdoors: yard, road, park, school — e63)
   if (id === 'garage') { mhTrapsIn({ x0: 924, x1: 1448, z0: -258, z1: 300, y: -20 }, 2, 53); mhCandies([{ x0: 924, x1: 1448, z0: -258, z1: 300, y: -20, n: 1 }], 62); }
 }
 // a clear patch of floor (nothing standing in it, the floor flat under it), near a wall or furniture if asked
@@ -19387,6 +19422,7 @@ function mhNet(d) {
   if (d.k === 'noise' && NET.host && d.p) noise(V3(...d.p), d.v || 1, d.c === undefined ? 1.4 : d.c);
   if (d.k === 'dth' && C) mhDeath(C, d.why, d.by, true);
   if (d.k === 'slk' || d.k === 'soap') mh2Net(d);
+  if (d.k === 'pln') mh3Net(d);
 }
 function mhNetOut(w) { const V = MH.vac; w.mh = [V ? +V.x.toFixed(1) : 0, V ? +V.z.toFixed(1) : 0, V ? +V.yaw.toFixed(3) : 0, MH.seed, MH.candy.map(c => c.got ? 1 : 0).join('')]; mh2NetOut(w); }
 function mhNetIn(w) {
@@ -19413,6 +19449,13 @@ function mhWhy(why, by) {
     case 'slinky': return n ? TRT`俾${n}推落樓梯嘅彩虹圈撞咗落樓` : TR('俾彩虹圈撞咗落樓梯');
     case 'train': return n ? TRT`俾${n}開嘅玩具火車撞飛咗` : TR('俾玩具火車撞飛咗');
     case 'soap': return TR('踩中番梘，滑咗落地');
+    case 'spray': return n ? TRT`俾${n}開咗水喉，畀灑水器射飛咗` : TR('俾灑水器射飛咗');
+    case 'zap': return TR('掂到捕蚊燈，電到焦晒');
+    case 'drain': return TR('跌咗落坑渠');
+    case 'ball': return TR('俾隻狗嘅網球擲中，飛咗出去');
+    case 'swing': return TR('俾盪鞦韆嘅小朋友一腳踢飛');
+    case 'football': return TR('俾小息踢波嘅波轟飛咗');
+    case 'plane': return TR('俾紙飛機撞咗落枱');
   }
   const w = toyWho(why)[0]; return TRT`俾${w}見到`;
 }
@@ -19508,7 +19551,7 @@ function mhTick(dt) {
   if (window.__NOMAYHEM) return;
   for (let i = MH_LATER.length - 1; i >= 0; i--) { const J = MH_LATER[i]; J.t -= dt; if (J.t <= 0) { MH_LATER.splice(i, 1); J.fn(); } }
   const L = leader && STATE === 'play' && !PAUSED ? leader : null;
-  mhFanTick(dt, L); mhTrapTick(dt, L); mhVacTick(dt, L); mhToastTick(dt, L); mhSlices(dt); mhCandyTick(dt, L); mh2Tick(dt, L); mhFxTick(dt); if (L) mhLandTick(dt, L); mhVoiceTick(dt);
+  mhFanTick(dt, L); mhTrapTick(dt, L); mhVacTick(dt, L); mhToastTick(dt, L); mhSlices(dt); mhCandyTick(dt, L); mh2Tick(dt, L); mh3Tick(dt, L); mhFxTick(dt); if (L) mhLandTick(dt, L); mhVoiceTick(dt);
   const k = mhChap(); if (k !== MH.chap) { if (MH.chap && STATE === 'play') mhAward(MH.chap); MH.chap = k; }
 }
 
@@ -19877,9 +19920,276 @@ function mh2NetIn(w) {
   const W = MH2.wash; if (W && m.w) { W.cd = m.w[1]; if (W.st !== 'idle' && Math.abs(W.t - m.w[0]) > .5) W.t = m.w[0]; }
 }
 
+// =====================================================================
+//  意外 3 · outdoors: every chapter after the house gets its own ways to go wrong
+//  · 後園: close up, the sprinkler's jet blasts you clean off the lawn (further out it only knocks you
+//    over, as before) — whoever turned the outside tap on gets the credit. And on 陳伯's deck, right by
+//    the cat flap, a bug zapper: touch its grid and you're fried.
+//  · 馬路: the storm drains in the gutter (one where you step down at the crossing): their gaps are
+//    wider than you are.
+//  · 公園: the dogs' tennis ball, thrown hard and caring nothing for who's in the way; and the girl on the
+//    swing, feet skimming the ground at the bottom of every swing.
+//  · 學校: the ball the children kick about at break; and in lessons, while the teacher's back is turned,
+//    paper planes across the classroom — standing on a desk, one knocks you off.
+//  Each player plays out what hits them; the planes are thrown by the host for everyone (mh 'pln').
+// =====================================================================
+const MH3 = { zap: null, drains: [], planes: [], planeT: 9, ankles: [V3(), V3()], ankPrev: [V3(), V3()], ballPrev: V3() };
+
+function mh3Zone(id) {
+  if (id === 'yard') mh3BuildZapper(2540, DECK, 98);
+  if (id === 'road') { mh3BuildDrain(2096, 2142, false); MH3.drains.push({ x0: 2282, x1: 2328, z0: 803, z1: 826 }); }   // (the second is the one that was already there, further along)
+  if (id === 'school') mh3BuildPlanes();
+}
+function mh3Tick(dt, L) {
+  if (ZONES.yard && ZONES.yard.near) { mh3SprayTick(dt, L); mh3ZapTick(dt, L); }
+  if (ZONES.road && ZONES.road.near) mh3DrainTick(dt, L);
+  if (ZONES.park && ZONES.park.near) { mh3BallTick(dt, L); mh3SwingTick(dt, L); }
+  if (ZONES.school && ZONES.school.near) { mh3FootTick(dt, L); mh3PlaneTick(dt, L); }
+}
+const mh3Ok = L => L && !L.frozen && STATE === 'play' && !L.mhz && !L.mhDrain;
+
+// =====================================================================
+//  後園 · the sprinkler, close up (the jet's handled for the rest in updSprinkler)
+// =====================================================================
+const MH3_SPRAY = 72;
+function mh3SprayTick(dt, L) {
+  const S = YS.spr, o = HX.id.otap; if (!S || (o && !o.on) || !mh3Ok(L) || L.pos.y > GY + 14) return;
+  const dx = Math.sin(S.a), dz = Math.cos(S.a), rx = L.pos.x - S.p.x, rz = L.pos.z - S.p.z, d = Math.hypot(rx, rz);
+  if (d < 16 || d > MH3_SPRAY || (rx * dx + rz * dz) / d < .985) return;
+  for (let i = 0; i < 14; i++) emit(V3(L.pos.x, L.pos.y + 2, L.pos.z), V3(dx * R(40, 90) + R(-20, 20), R(20, 60), dz * R(40, 90) + R(-20, 20)), new THREE.Color(.6, .78, .95), R(.2, .4), R(.5, 1), 160, 0);
+  nz(.3, 1400, .8, .16, 'bandpass');
+  mhThrow(L, V3(dx * 95 + R(-8, 8), 88, dz * 95 + R(-8, 8)), 'spray', o && o.by && o.by !== L.id ? o.by : null, { kill: true }); toast(TR('射中咗！'), 1.2);
+}
+
+// =====================================================================
+//  後園 · 陳伯's bug zapper, on the deck by the cat flap
+// =====================================================================
+function mh3BuildZapper(x, y, z) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.userData.noSolid = true; LV.add(g);
+  const blk = new THREE.MeshPhysicalMaterial({ color: 0x1e2024, roughness: .35, clearcoat: .6 }), steel = new THREE.MeshStandardMaterial({ color: 0x9aa2aa, metalness: .85, roughness: .3 });
+  const add = (geo, m, px, py, pz) => { const q = new THREE.Mesh(geo, m); q.position.set(px, py, pz); q.castShadow = true; q.receiveShadow = true; g.add(q); return q; };
+  add(new THREE.CylinderGeometry(7.6, 8.2, 2.4, 32), blk, 0, 1.2, 0);                                  // the tray (with its dead bugs)
+  for (let i = 0; i < 9; i++) { const a = i * 2.4, r = R(1, 5.5); const b = add(new THREE.SphereGeometry(R(.3, .55), 6, 5), new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: .9 }), Math.cos(a) * r, 2.5, Math.sin(a) * r); b.scale.y = .5; }
+  add(new THREE.CylinderGeometry(7.6, 7.6, 2.6, 32), blk, 0, 27.3, 0);                                  // the cap, a dome, the hanging ring
+  { const d = add(new THREE.SphereGeometry(7.6, 32, 10, 0, Math.PI * 2, 0, Math.PI / 2), blk, 0, 28.6, 0); d.scale.y = .42; }
+  { const r = add(new THREE.TorusGeometry(2.4, .45, 8, 24), steel, 0, 33.2, 0); r.rotation.y = .4; }
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; add(new THREE.BoxGeometry(1, 24, 1), blk, Math.cos(a) * 7.1, 14, Math.sin(a) * 7.1); }
+  // the grid: a fine mesh of wires (drawn), round the glowing tube
+  const [gc, gx] = cnv(128, 128); gx.clearRect(0, 0, 128, 128); gx.strokeStyle = 'rgba(205,212,220,1)'; gx.lineWidth = 2;
+  for (let i = 0; i <= 128; i += 8) { gx.beginPath(); gx.moveTo(i, 0); gx.lineTo(i, 128); gx.stroke(); } for (let j = 0; j <= 128; j += 16) { gx.beginPath(); gx.moveTo(0, j); gx.lineTo(128, j); gx.stroke(); }
+  const gt = tex(gc); gt.repeat.set(10, 3);
+  add(new THREE.CylinderGeometry(6.4, 6.4, 24, 40, 1, true), new THREE.MeshStandardMaterial({ map: gt, alphaMap: gt, transparent: true, alphaTest: .35, metalness: .8, roughness: .35, side: THREE.DoubleSide }), 0, 14, 0).castShadow = false;
+  const tube = add(new THREE.CylinderGeometry(2.6, 2.6, 22, 24), new THREE.MeshStandardMaterial({ color: 0x7a80ff, emissive: 0x4a4cff, emissiveIntensity: 1.5, roughness: .2 }), 0, 14, 0); tube.castShadow = false;
+  cols.push({ t: 'c', x, z, r: 7.8, y0: y, y1: y + 29.5 });
+  MH3.zap = { g, p: V3(x, y, z), tube, nextZ: R(2, 5), flick: 0 };
+}
+function mh3ZapFx(p, big) {
+  const n = big ? 34 : 10; for (let i = 0; i < n; i++) emit(p.clone(), V3(R(-30, 30), R(-10, 40), R(-30, 30)).multiplyScalar(big ? 1.4 : .7), new THREE.Color(R(1.4, 2.2), R(1.6, 2.4), 3.2), R(.12, .3), R(.15, .45), 60, 2);
+  const v = clamp(1.2 - camera.position.distanceTo(p) / 380, .1, 1); nz(big ? .32 : .07, 3600, 1.2, (big ? .3 : .12) * v, 'bandpass'); tone(big ? 220 : 1800, big ? 90 : 900, big ? .3 : .05, (big ? .12 : .05) * v, 'sawtooth');
+}
+function mh3ZapTick(dt, L) {
+  const Z = MH3.zap; if (!Z) return;
+  // now and then a bug flies in: a crackle and a flash
+  Z.flick = Math.max(0, Z.flick - dt * 6); Z.tube.material.emissiveIntensity = 1.5 + Z.flick * 3 + Math.sin(T * 50) * .06;
+  if ((Z.nextZ -= dt) <= 0) { Z.nextZ = R(3, 8); Z.flick = 1; const a = R(0, 6.28); mh3ZapFx(V3(Z.p.x + Math.cos(a) * 6.6, Z.p.y + R(6, 24), Z.p.z + Math.sin(a) * 6.6), false); }
+  if (!mh3Ok(L)) return;
+  const d = Math.hypot(L.pos.x - Z.p.x, L.pos.z - Z.p.z);
+  if (d < 7.8 + L.r + .7 && L.pos.y < Z.p.y + 27 && L.pos.y + L.h > Z.p.y + 2.5) {
+    Z.flick = 1; const at = V3(L.pos.x, L.pos.y + L.h * .5, L.pos.z); mh3ZapFx(at, true); mh3ZapFx(at, true); cam.shake = Math.max(cam.shake || 0, .35);
+    for (let i = 0; i < 12; i++) emit(at.clone(), V3(R(-6, 6), R(10, 22), R(-6, 6)), new THREE.Color(.25, .24, .23), R(.6, 1.1), R(1, 2), -8, 1.2);   // (smoke)
+    mhPreSnap(L, 0); L.vel.set((L.pos.x - Z.p.x) / d * 30, 20, (L.pos.z - Z.p.z) / d * 30); toyFreeze('zap');
+  }
+}
+
+// =====================================================================
+//  馬路 · storm drains: the gaps in the grating are wider than you are
+// =====================================================================
+function mh3BuildDrain(x0, x1, existing) {
+  const z0 = 801, z1 = 828, dark = new THREE.MeshStandardMaterial({ color: 0x0b0c0e, roughness: .9 }), metal = new THREE.MeshStandardMaterial({ color: 0x3a3c40, metalness: .7, roughness: .55 });
+  if (!existing) {
+    box(x0, x1, RY, RY + .3, z0, z1, dark, { col: false, cast: false });
+    box(x0 - 1.5, x1 + 1.5, RY + .3, RY + .55, z0 - 1.5, z0, metal, { col: false, cast: false }); box(x0 - 1.5, x1 + 1.5, RY + .3, RY + .55, z1, z1 + 1.5, metal, { col: false, cast: false });
+    for (let x = x0 + 4; x < x1 - 1; x += 6) box(x, x + 2, RY + .3, RY + .55, z0 + 1, z1 - 1, metal, { col: false, cast: false });
+    for (const x of [x0 - 1.5, x1]) box(x, x + 1.5, RY + .3, RY + .55, z0, z1, metal, { col: false, cast: false });
+  }
+  MH3.drains.push({ x0: x0 + 1, x1: x1 - 1, z0: z0 + 2, z1: z1 - 2 });
+}
+function mh3DrainTick(dt, L) {
+  if (L && L.mhDrain) {   // sinking through the gap
+    const D = L.mhDrain; D.t += dt; L.vel.set(0, 0, 0); L.climbing = false; L.mantle = null; L.pos.set(D.x, RY - D.t * D.t * 140, D.z);
+    if (D.t > .55) { L.mhDrain = null; L.pos.set(D.x, RY + .6, D.z); toyFreeze('drain'); }
+    return;
+  }
+  if (!mh3Ok(L) || L.pos.y > RY + 2.5) return;
+  for (const D of MH3.drains) if (L.pos.x > D.x0 && L.pos.x < D.x1 && L.pos.z > D.z0 && L.pos.z < D.z1) {
+    const x = D.x0 + Math.round((L.pos.x - D.x0 - 3) / 6) * 6 + 3.5;   // (into the nearest gap)
+    mhPreSnap(L, 0); L.mhDrain = { t: 0, x: clamp(x, D.x0 + 2, D.x1 - 2), z: L.pos.z }; tone(300, 120, .3, .08, 'sine'); toast(TR('跌咗落坑渠！'), 1.4); return;
+  }
+}
+
+// =====================================================================
+//  公園 · the dogs' ball in flight, and the girl's feet on the swing
+// =====================================================================
+function mh3BallTick(dt, L) {
+  const B = PK.ball; if (!B || !B.air || !mh3Ok(L)) return;
+  const sp = B.v.length(); if (sp < 60) return;
+  const c = V3(L.pos.x, L.pos.y + L.h * .5, L.pos.z); if (c.distanceTo(B.p) > 3.3 + L.r + L.h * .35) return;
+  const hx = B.v.x / sp, hz = B.v.z / sp, hl = Math.hypot(hx, hz) || 1;
+  nz(.06, 700, 1, .2, 'lowpass'); SND.thud(.5); mhThrow(L, V3(hx / hl * 85, 92, hz / hl * 85), 'ball', null, { kill: true }); toast(TR('嘭！'), 1);
+}
+function mh3SwingTick(dt, L) {
+  const g = PK.kids && PK.kids[0]; if (!g || g.mode !== 'swing' || !g.H.legs) return;
+  const A = MH3.ankles, P = MH3.ankPrev;
+  g.H.legs.forEach((lg, i) => { if (i > 1) return; P[i].copy(A[i]); (lg.ankle || lg.knee).getWorldPosition(A[i]); });
+  if (!mh3Ok(L) || dt <= 0) return;
+  for (let i = 0; i < 2; i++) {
+    const a = A[i], vz = (a.z - P[i].z) / dt; if (Math.abs(vz) < 50 || P[i].lengthSq() === 0) continue;
+    if (Math.abs(L.pos.x - a.x) < 7 + L.r && Math.abs(L.pos.z - a.z) < 6 + L.r && L.pos.y < a.y + 3 && L.pos.y + L.h > a.y - 6) {
+      SND.thud(.6); mhThrow(L, V3(R(-14, 14), 96, Math.sign(vz) * 115), 'swing', null, { kill: true }); toast(TR('俾佢一腳踢飛！'), 1.3); return;
+    }
+  }
+}
+
+// =====================================================================
+//  學校 · the ball at break
+// =====================================================================
+function mh3FootTick(dt, L) {
+  const B = SC.ball; if (!B || !B.m) return;
+  const p = B.m.position, v = p.clone().sub(MH3.ballPrev).divideScalar(Math.max(dt, 1e-3)); MH3.ballPrev.copy(p);
+  if (SC.phase !== 'recess' || !mh3Ok(L)) return;
+  const sp = Math.hypot(v.x, v.z); if (sp < 40 || sp > 2000) return;
+  const c = V3(L.pos.x, L.pos.y + L.h * .5, L.pos.z); if (c.distanceTo(p) > 10 + L.r + 1) return;
+  SND.thud(.6); mhThrow(L, V3(v.x / sp * 90, 95, v.z / sp * 90), 'football', null, { kill: true }); toast(TR('嘭——！'), 1.2);
+}
+
+// =====================================================================
+//  學校 · paper planes in lessons (the host throws them; everyone flies them the same way)
+// =====================================================================
+function mh3BuildPlanes() {
+  // a dart: two wings either side of a keel, folded from lined paper
+  const [pc, px] = cnv(64, 64); px.fillStyle = '#fbfaf5'; px.fillRect(0, 0, 64, 64); px.strokeStyle = 'rgba(90,130,200,.35)'; px.lineWidth = 1; for (let y = 6; y < 64; y += 8) { px.beginPath(); px.moveTo(0, y); px.lineTo(64, y); px.stroke(); }
+  px.strokeStyle = 'rgba(220,90,90,.4)'; px.beginPath(); px.moveTo(12, 0); px.lineTo(12, 64); px.stroke();
+  const pm = new THREE.MeshStandardMaterial({ map: tex(pc), roughness: .85, side: THREE.DoubleSide });
+  const geo = new THREE.BufferGeometry(), L = 20, W = 8.5, K = 3;
+  const v = [0, 0, L / 2, -W, .9, -L / 2, 0, 0, -L / 2,   0, 0, L / 2, 0, 0, -L / 2, W, .9, -L / 2,   0, 0, L / 2, 0, -K, -L / 2 + 1, 0, 0, -L / 2];
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute([.5, 1, 0, 0, .5, 0, .5, 1, .5, 0, 1, 0, .5, 1, .3, .1, .5, 0], 2)); geo.computeVertexNormals();
+  for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(geo, pm); m.castShadow = true; m.visible = false; m.userData.noSolid = true; LV.add(m); MH3.planes.push({ m, on: false, t: 0, dur: 1, a: V3(), b: V3(), rest: 0, near: false }); }
+}
+function mh3PlaneLaunch(a, b, dur) {
+  const P = MH3.planes.find(q => !q.on && q.rest <= 0) || MH3.planes.reduce((x, y) => (x.rest < y.rest ? x : y));
+  P.on = true; P.t = 0; P.dur = dur; P.a.set(...a); P.b.set(...b); P.rest = 0; P.near = false; P.m.visible = true;
+}
+function mh3PlaneTick(dt, L) {
+  if (!MH3.planes.length) return;
+  // (host) throw one now and then, while the teacher writes on the board and one of us is in the room
+  if (mhAuth() && SC.phase === 'class' && SC.tch && SC.tch.mode === 'write' && STATE === 'play') {
+    const inRoom = playerChars().some(C => C.pos.x > SC_CLASS.x0 && C.pos.x < SC_CLASS.x1 && C.pos.z > SC_CLASS.z0 && C.pos.z < SC_CLASS.z1);
+    if (inRoom && (MH3.planeT -= dt) <= 0 && SC.seats && SC.seats.length > 2) {
+      MH3.planeT = R(7, 13);
+      const s0 = SC.seats[Math.floor(rnd() * SC.seats.length)]; let s1 = s0; for (let k = 0; k < 8 && Math.hypot(s1.x - s0.x, s1.z - s0.z) < 150; k++) s1 = SC.seats[Math.floor(rnd() * SC.seats.length)];
+      if (s1 !== s0) { const a = [s0.x - 6, GY + 100, s0.z + R(-8, 8)], b = [s1.x - 40 + R(-10, 10), GY + 68.5, s1.z + R(-14, 14)], dur = +(Math.hypot(b[0] - a[0], b[2] - a[2]) / 165).toFixed(2);
+        mh3PlaneThrow(a, b, dur); }
+    }
+  }
+  const q = new THREE.Quaternion(), fw = V3(0, 0, 1);
+  for (const P of MH3.planes) {
+    if (!P.on) { if (P.rest > 0 && (P.rest -= dt) <= 0) P.m.visible = false; continue; }
+    P.t += dt / P.dur; const t = Math.min(1, P.t), p = V3().lerpVectors(P.a, P.b, t); p.y = lerp(P.a.y, P.b.y, 1 - (1 - t) * (1 - t) * (1 - t));   // (drops fast, then skims the desks for the last part of its glide)
+    const dir = P.b.clone().sub(P.a).normalize(); dir.y = -.55 * (1 - t) * (1 - t) - .04; dir.normalize();
+    P.m.position.copy(p); q.setFromUnitVectors(fw, dir); P.m.quaternion.copy(q); P.m.rotateZ(Math.sin(t * 9) * .25 * (1 - t));
+    if (!P.near && camera.position.distanceTo(p) < 120) { P.near = true; nz(.5, 2600, .7, .05, 'highpass'); }
+    if (t >= 1) { P.on = false; P.rest = 9; P.m.position.copy(P.b).y += .4; P.m.rotation.set(.02, Math.atan2(dir.x, dir.z), .35); continue; }
+    if (mh3Ok(L) && V3(L.pos.x, L.pos.y + L.h * .5, L.pos.z).distanceTo(p) < 7 + L.r) {
+      mhThrow(L, V3(dir.x * 75, 55, dir.z * 75), 'plane', null, { tumble: .6 }); toast(TR('紙飛機！'), 1.2);
+    }
+  }
+}
+function mh3PlaneThrow(a, b, dur) { mh3PlaneLaunch(a, b, dur); if (NET.on) nsend({ t: 'mh', k: 'pln', a: a.map(v => +v.toFixed(1)), b: b.map(v => +v.toFixed(1)), d: dur }); }
+function mh3Net(d) { if (d.k === 'pln') mh3PlaneLaunch(d.a, d.b, d.d); }
+
+// =====================================================================
+//  畫唔到嘅唔畫 · two culls the eye can't see (from the Dec 2026 health check: the living room drew
+//  ~4,000 times a frame on a phone, most of it things too small to see or on the other floor)
+//  1) Too small to see: a thing under ~2 pixels on screen isn't drawn (nor its shadow); it comes back
+//     as you near it. (A little give either way, so nothing flickers at the edge.)
+//  2) The other floor: inside the house, things wholly upstairs aren't drawn while the camera's down
+//     (the floor between hides them all), and the other way round. Round the stairs, or from outside,
+//     both floors are.
+//  Both work by each mesh's layer mask, which nothing else in the game touches: whatever the game
+//  hides or shows itself stays exactly as it left it. Everything is checked where it is now, so
+//  people, pets and props moving between floors are always right. (__NOCULL turns it off.)
+// =====================================================================
+const CULL = { list: [], built: false, i: 0, cam: 0, hidden: 0 };
+const _cuB = new THREE.Box3(), _cuV = new THREE.Vector3();
+function cullBuild() {
+  CULL.list.length = 0;
+  for (const Z of ZL) { if (!Z.lv) continue;
+    Z.lv.traverse(o => {
+      if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.isSprite) return;
+      const g = o.geometry; if (!g || !g.attributes.position) return; if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingBox) g.computeBoundingBox();
+      CULL.list.push({ o, Z, house: Z.id === 'kitchen', tiny: false, other: false });
+    });
+  }
+  // people too (they're many parts each — a class of children is hundreds of draws): only the "too small" rule,
+  // and only while they're shown at all
+  const ppl = { near: true }; for (const H of HUMANS) if (H.root) H.root.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.geometry && o.geometry.attributes.position) { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingBox) g.computeBoundingBox(); CULL.list.push({ o, Z: ppl, house: false, tiny: false, other: false, root: H.root }); } });
+  CULL.built = true; transmissionQ(QUAL === 'low');   // (the world's all here now: catch the glass made since start-up)
+}
+// where the camera is, for the floor rule: 1 up, -1 down, 0 both (outside, the stairs, or in the floor itself)
+const cullStairs = (x, z) => x > 740 && x < 908 && z > -514 && z < -226;
+function cullCamFloor() {
+  const p = camera.position; if (cullStairs(p.x, p.z) || (p.y > 292 && p.y < 308)) return 0;
+  const Z = ZONES.kitchen; if (!Z || !Z.core.some(b => p.x > b[0] && p.x < b[1] && p.y > b[2] && p.y < b[3] && p.z > b[4] && p.z < b[5])) return 0;
+  return p.y > 300 ? 1 : -1;
+}
+function cullTick() {
+  if (window.__NOCULL) { if (CULL.hidden) { for (const e of CULL.list) e.o.layers.mask = 1; CULL.hidden = 0; } return; }
+  if (!WORLD) return; if (!CULL.built) cullBuild();
+  const L = CULL.list, n = L.length; if (!n) return;
+  const H = renderer.domElement.height, k = H / (2 * Math.tan(camera.fov * Math.PI / 360)), cp = camera.position, fl = cullCamFloor();
+  const floorChanged = fl !== CULL.cam; CULL.cam = fl;
+  // a third of them a frame (all of them when the camera changes floor)
+  const step = floorChanged ? n : Math.ceil(n / 3);
+  for (let c = 0; c < step; c++) {
+    const e = L[CULL.i]; CULL.i = (CULL.i + 1) % n;
+    if ((!e.Z.near && !window.__ALLZ) || (e.root && !e.root.visible)) continue;
+    const o = e.o, g = o.geometry, m = o.matrixWorld.elements;
+    // too small to see?
+    const sc = Math.sqrt(Math.max(m[0] * m[0] + m[1] * m[1] + m[2] * m[2], m[4] * m[4] + m[5] * m[5] + m[6] * m[6], m[8] * m[8] + m[9] * m[9] + m[10] * m[10]));
+    const r = g.boundingSphere.radius * sc;
+    _cuV.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);
+    const d = Math.max(1, _cuV.distanceTo(cp) - r), px = 2 * r / d * k;
+    if (e.tiny ? px > 2.6 : px < 1.8) e.tiny = !e.tiny;
+    // wholly on the other floor?
+    let other = false;
+    if (e.house && fl) {
+      _cuB.copy(g.boundingBox).applyMatrix4(o.matrixWorld);
+      if (!cullStairs(_cuV.x, _cuV.z) && _cuB.min.y > -6) other = fl < 0 ? _cuB.min.y > 300.4 : _cuB.max.y < 299.6;
+    }
+    e.other = other;
+    const mask = e.tiny || e.other ? 0 : 1;
+    if (o.layers.mask !== mask) { o.layers.mask = mask; CULL.hidden += mask ? -1 : 1; }
+  }
+}
+// ---------- phones (low setting): glass and water without "transmission" ----------
+// One see-through-with-refraction thing in view (the fish tank, a glass, the toilet water, a vial) makes three.js
+// draw every solid thing in view a second time, into the picture seen behind the glass — on a phone that
+// doubled the living room. On the low setting they're plain see-through instead (much the same at that size);
+// medium and high keep the real thing.
+const TRANS = { off: false, seen: new Map() };
+function transmissionQ(off) {
+  TRANS.off = off;
+  scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) if (m && !TRANS.seen.has(m) && m.transmission > 0) TRANS.seen.set(m, { t: m.transmission, tr: m.transparent, op: m.opacity, dw: m.depthWrite }); });
+  for (const [m, o] of TRANS.seen) {
+    if (off) { if (m.transmission === 0) continue; m.transmission = 0; m.transparent = true; m.opacity = o.tr ? o.op : clamp(1 - o.t * .7, .28, .85); m.depthWrite = false; }
+    else { if (m.transmission === o.t) continue; m.transmission = o.t; m.transparent = o.tr; m.opacity = o.op; m.depthWrite = o.dw; }
+    m.needsUpdate = true;
+  }
+}
+
 requestAnimationFrame(frame);
 init().catch(e => { console.error(e); $('err').textContent = TR('載入失敗：') + (e && e.stack || e); });
-if (location.hash === '#dev') window.__VC = () => VC; if (location.hash === '#dev') window.__bn = { MH, MH2, mh2SlkStart, mh2Kick, toyRevive, hxRequest, mhThrow, mhEat, mhAward, mhSnapRender, LEVELS, TOWN, supportAt, solidAt, get camO() { return cam; }, get leaderC() { return leader; }, get WC() { return WC; }, get STsky() { return ST.sky; }, RF_ON, THREE, CLUT, CLUT_ITEMS, clutMats, POW, powSkip, powCap, powStatic, furLod, furMeshes, SET, get SHELLS() { return SHELLS; }, toyLook, fireGun, get aimRes() { return aimRes; }, impEnd, PRO, setQuest, GUIDE, MP_CH, mpChOf, journeyCard, roleCard, guideKitchenFilm, FILM_MPKIT, abSpotsFind, JAR, jarInput, jarJail, jarHint, swingGrab, swingRelease, swingTarget, grabberTick, swingVel, swingInput, SW, prankRelease, impNote, THREE, knock, PRK, IMP, impDeal, impPress, impCard, impCrewDown, LF, lfRoute, lfEligible, protoAll, protoGroup, protoTry, protoReach, TT, teamCallFx, ttPlace, OUT, outLean, WIN, winApply, supportAt, solidAt, PEST, CAGES, pestArrive, pestLeave, cageOpen, BK, zipInput, zipNear, inStore, linePt, get bDoor() { return door; }, ACD, abilCD, LOOSE, looseHeld, useHeld, primaryDown, pouchTakeOut, POUCH, looseInput, get T() { return T; }, CINE, cineStart, cineAt, cineSay, SC, scBell, filmPlay, filmEnd, FILM_RECESS, FILM_ESSAY, FILM_END, MPQ_SCHOOL, MPQ_PARK, scFilm, mpSchoolMarker, say, toast, chapterBanner, emoShow, GHOST, ghostPing, watchCycle, keys, grade, RL, REAL, ST, MAT, HUMANS, humanBody, humanAnim, humanGait, buildHuman, SOLID, POUCH, pouchUse, pouchOpen, pouchClose, PROPS, get party() { return party; }, get cols() { return cols; }, ZONES, ZL, STATIC, get LV() { return LV; }, dayCloudTex, camera, MOLE, moleDig, softAt, switchTo, LP, WARPS, PK, SLIDE, parkLit, moonShade, NLOG, netLogText, nlog, LOBBY, mpSaveLoad, mpApplySave, setMyName, hostFreeze, toyUnfreezeAll, UNSTK, unstuck, unInside, PORT, PRO, PO, portalOut, proSkip, prC, prPad, MP_PRO, WATCH, watchCycle, watchTarget, STICK, EMO, EMOTES, renderSticker, emoKit, emoKitDone, emoBuildAll, TTL, titleSetup, titleEnd, RoomEnvironment, livingGet, RF, RFH, RFG, rfHatch, rfTopAt, rfHip, rfGab, FILM_RIDGE, startRoof, birdSees, birdGrab, RF_NEST, get CPS() { return CPS; }, emoDo, emoShow, emoOpen, emoClose, UPS, humanFloor, roomOf, navNearest, ACTS, roomSteps, brainIncident, react, agentRoom, OLDB, YS, AGB, GS, camPowered, doorOpen, mpChecklist, HB, HX, hxSet, hxNear, navPath, NAVN, KM, KID, LIV, scene, THREE, MUS, ARR, BANK, AU, SET, toyFreeze, useProto, TAKE, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, ST, pressButton, LANES, pause, garageHear, TEST, testWarp, WARPS, testAll, startChapter2, NC, batPing, tortShell, crewJoin, hideK, startGame, startChapter, openChapters, step: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); return window.__bn.info(); }, press: c => { pressed[c] = true; }, respawn, batteries, applyQ, chars, party, cam, mom, startMomVisit, switchTo, setQuest, resizables, renderer, keys, get crackBox() { return crackBox; }, get leader() { return leader; }, get STK() { return STK; }, NET, mpConnect, mpPick, mpStartGame, get world() { return { quest, cp, PROTO, LEVEL }; }, TOY, toyFreeze, chamTongue, sqCarry, sqScout, get tongueAim() { return tongueAim; }, SCOUT, joinCham, IDS, roomFor, sizeNotice, useProto, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, VIALS, CRUMBS, stackPress, stackSolve, isBase, bearShove, pushTarget, loadLevel, get LEVEL() { return LEVEL; }, KS, KM, CAT, KID, joinGecko, get cp() { return cp; }, get state() { return STATE; }, set state(v) { STATE = v; }, get meter() { return meter; }, set meter(v) { meter = v; }, get quest() { return quest; }, pauseNow: () => pause(), UNL, unlockKey, openRoster, isUnlocked, buildPartyHUD, hogRoll, coonThrow, frogSwitch, inDark, pebN: () => CREW.peb.length, CREW, get W() { return { ZONES, ZL, BO, HO, LIV, LP, WC, NPCW, enterZone, zoneAt, applyResize, LEVELS, colsNear, cols, crackBox, END_TXT, GS, YS, DECK, GY, WC, ventOpen, latchOpen, mpMarker, zoneFloor, KS }; }, info: () => ({ fps: $('fps').textContent, state: STATE, lv: LEVEL, pos: leader && leader.pos.toArray().map(v => +v.toFixed(2)), st: leader && leader.state, climbing: leader && !!leader.climbing, mom: mom.mode, meter: +meter.toFixed(2), quest, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
+if (location.hash === '#dev') window.__VC = () => VC; if (location.hash === '#dev') window.__bn = { MH, MH2, MH3, CULL, cullTick, mh3PlaneLaunch, mh3PlaneThrow, mh2SlkStart, mh2Kick, toyRevive, hxRequest, mhThrow, mhEat, mhAward, mhSnapRender, LEVELS, TOWN, supportAt, solidAt, get camO() { return cam; }, get leaderC() { return leader; }, get WC() { return WC; }, get STsky() { return ST.sky; }, RF_ON, THREE, CLUT, CLUT_ITEMS, clutMats, POW, powSkip, powCap, powStatic, furLod, furMeshes, SET, get SHELLS() { return SHELLS; }, toyLook, fireGun, get aimRes() { return aimRes; }, impEnd, PRO, setQuest, GUIDE, MP_CH, mpChOf, journeyCard, roleCard, guideKitchenFilm, FILM_MPKIT, abSpotsFind, JAR, jarInput, jarJail, jarHint, swingGrab, swingRelease, swingTarget, grabberTick, swingVel, swingInput, SW, prankRelease, impNote, THREE, knock, PRK, IMP, impDeal, impPress, impCard, impCrewDown, LF, lfRoute, lfEligible, protoAll, protoGroup, protoTry, protoReach, TT, teamCallFx, ttPlace, OUT, outLean, WIN, winApply, supportAt, solidAt, PEST, CAGES, pestArrive, pestLeave, cageOpen, BK, zipInput, zipNear, inStore, linePt, get bDoor() { return door; }, ACD, abilCD, LOOSE, looseHeld, useHeld, primaryDown, pouchTakeOut, POUCH, looseInput, get T() { return T; }, CINE, cineStart, cineAt, cineSay, SC, scBell, filmPlay, filmEnd, FILM_RECESS, FILM_ESSAY, FILM_END, MPQ_SCHOOL, MPQ_PARK, scFilm, mpSchoolMarker, say, toast, chapterBanner, emoShow, GHOST, ghostPing, watchCycle, keys, grade, RL, REAL, ST, MAT, HUMANS, humanBody, humanAnim, humanGait, buildHuman, SOLID, POUCH, pouchUse, pouchOpen, pouchClose, PROPS, get party() { return party; }, get cols() { return cols; }, ZONES, ZL, STATIC, get LV() { return LV; }, dayCloudTex, camera, MOLE, moleDig, softAt, switchTo, LP, WARPS, PK, SLIDE, parkLit, moonShade, NLOG, netLogText, nlog, LOBBY, mpSaveLoad, mpApplySave, setMyName, hostFreeze, toyUnfreezeAll, UNSTK, unstuck, unInside, PORT, PRO, PO, portalOut, proSkip, prC, prPad, MP_PRO, WATCH, watchCycle, watchTarget, STICK, EMO, EMOTES, renderSticker, emoKit, emoKitDone, emoBuildAll, TTL, titleSetup, titleEnd, RoomEnvironment, livingGet, RF, RFH, RFG, rfHatch, rfTopAt, rfHip, rfGab, FILM_RIDGE, startRoof, birdSees, birdGrab, RF_NEST, get CPS() { return CPS; }, emoDo, emoShow, emoOpen, emoClose, UPS, humanFloor, roomOf, navNearest, ACTS, roomSteps, brainIncident, react, agentRoom, OLDB, YS, AGB, GS, camPowered, doorOpen, mpChecklist, HB, HX, hxSet, hxNear, navPath, NAVN, KM, KID, LIV, scene, THREE, MUS, ARR, BANK, AU, SET, toyFreeze, useProto, TAKE, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, ST, pressButton, LANES, pause, garageHear, TEST, testWarp, WARPS, testAll, startChapter2, NC, batPing, tortShell, crewJoin, hideK, startGame, startChapter, openChapters, step: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); return window.__bn.info(); }, press: c => { pressed[c] = true; }, respawn, batteries, applyQ, chars, party, cam, mom, startMomVisit, switchTo, setQuest, resizables, renderer, keys, get crackBox() { return crackBox; }, get leader() { return leader; }, get STK() { return STK; }, NET, mpConnect, mpPick, mpStartGame, get world() { return { quest, cp, PROTO, LEVEL }; }, TOY, toyFreeze, chamTongue, sqCarry, sqScout, get tongueAim() { return tongueAim; }, SCOUT, joinCham, IDS, roomFor, sizeNotice, useProto, get PROTO() { return PROTO; }, set PROTO(v) { PROTO = v; }, VIALS, CRUMBS, stackPress, stackSolve, isBase, bearShove, pushTarget, loadLevel, get LEVEL() { return LEVEL; }, KS, KM, CAT, KID, joinGecko, get cp() { return cp; }, get state() { return STATE; }, set state(v) { STATE = v; }, get meter() { return meter; }, set meter(v) { meter = v; }, get quest() { return quest; }, pauseNow: () => pause(), UNL, unlockKey, openRoster, isUnlocked, buildPartyHUD, hogRoll, coonThrow, frogSwitch, inDark, pebN: () => CREW.peb.length, CREW, get W() { return { ZONES, ZL, BO, HO, LIV, LP, WC, NPCW, enterZone, zoneAt, applyResize, LEVELS, colsNear, cols, crackBox, END_TXT, GS, YS, DECK, GY, WC, ventOpen, latchOpen, mpMarker, zoneFloor, KS }; }, info: () => ({ fps: $('fps').textContent, state: STATE, lv: LEVEL, pos: leader && leader.pos.toArray().map(v => +v.toFixed(2)), st: leader && leader.state, climbing: leader && !!leader.climbing, mom: mom.mode, meter: +meter.toFixed(2), quest, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }) };
 
 </script>
 </body>

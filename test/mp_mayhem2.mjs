@@ -85,5 +85,8 @@ await ev(B, () => { const b = window.__bn, S = b.MH2.soaps[1], L = b.leader; L.p
 log('B slipped', await until(B, () => window.__bn.MH2.soaps[1].out, 5000));
 await front(A);
 log('A soap out', await until(A, () => window.__bn.MH2.soaps[1].out, 5000));
+// 5. the host throws a paper plane (school): the other side flies the same one
+await front(A); await ev(A, () => window.__bn.mh3PlaneThrow([1900, 80, 5400], [2100, 48.5, 5400], 2));
+log('B plane flies', await until(B, () => window.__bn.MH3.planes.some(p => p.on && Math.abs(p.a.x - 1900) < .5), 5000));
 console.log('errors', logs.filter(l => /error/i.test(l)).slice(0, 6));
 await browser.close();

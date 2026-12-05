@@ -53,18 +53,19 @@ await A.bringToFront();
 log('A sees B toy', await until(A, bid => window.__bn.chars[bid].frozen, 8000, bId));
 log('A feed', await ev(A, () => window.__bn.MH.deaths.map(d => [d.name, d.why])));
 log('A trap sprung', await ev(A, () => !window.__bn.MH.traps[0].armed));
+const front = async p => { await p.bringToFront(); await wait(150); await p.evaluate(() => { const e = document.getElementById('pause'); if (e && !e.hidden) document.getElementById('resume').click(); }); };
 // 2. A eats a sweet: B sees it gone
 const ci = await ev(A, () => { const b = window.__bn, M = b.MH, i = M.candy.findIndex(c => !c.got && c.y < 1 && M.cmap[c.col] !== 'pop'); const c = M.candy[i], L = b.leader; L.pos.set(c.x, c.y, c.z); L.vel.set(0, 0, 0); return [i, M.cmap[c.col]]; });
 log('A ate', [ci, await until(A, i => window.__bn.MH.candy[i].got, 5000, ci[0])]);
-await B.bringToFront();
+await front(B);
 log('B sees it gone', await until(B, i => window.__bn.MH.candy[i].got, 6000, ci[0]));
 // 3. the toaster: A stands on it, B hears it tick
-await A.bringToFront();
+await front(A);
 await ev(A, () => { const b = window.__bn, r = b.MH.toastR, L = b.leader; L.pos.set((r.c.x0 + r.c.x1) / 2, r.c.y1 + .5, (r.c.z0 + r.c.z1) / 2); L.vel.set(0, 0, 0); });
 log('A toaster ticking', await until(A, () => window.__bn.MH.toastT > 0, 6000));
-await B.bringToFront();
+await front(B);
 log('B toaster ticking', await until(B, () => window.__bn.MH.toastT > 0 || window.__bn.MH.toastCd > 0, 6000));
-await A.bringToFront();
+await front(A);
 log('A flew + died', await until(A, () => window.__bn.leader.frozen, 12000));
 log('B feed', await ev(B, () => window.__bn.MH.deaths.map(d => [d.name, d.why])));
 console.log('errors', logs.filter(l => /error/i.test(l)).slice(0, 6));

@@ -18,7 +18,7 @@ const MH = { fan: null, traps: [], vac: null, toastR: null, toastT: 0, toastOn: 
 const MH_COL = [['紅', 0xe8463c], ['綠', 0x3aa856], ['黃', 0xf2c23a], ['紫', 0x8a4ad8], ['藍', 0x2f6fd8]];
 const MH_EFF = ['pop', 'chili', 'burp', 'coffee', 'choc'];
 const MH_EFF_NAME = { pop: '跳跳糖', chili: '辣椒糖', burp: '汽水糖', coffee: '咖啡糖', choc: '朱古力' };
-const MH_FUN = { vac: 7, toaster: 7, chili: 8, pop: 7, burp: 7, trap: 6, fan: 6, fridge: 4, wash: 9, slinky: 8, train: 7, soap: 7, shake: 6 };
+const MH_FUN = { vac: 7, toaster: 7, chili: 8, pop: 7, burp: 7, trap: 6, fan: 6, fridge: 4, wash: 9, slinky: 8, train: 7, soap: 7, shake: 6, spray: 7, zap: 8, drain: 6, ball: 7, swing: 8, football: 8, plane: 8 };
 const mhRng = sd => { let a = sd >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const mhNow = () => performance.now() / 1000;
 const MH_LATER = [];
@@ -39,6 +39,7 @@ function mhZone(id) {
     mhCandies([{ x0: -290, x1: 230, z0: -232, z1: -168, y: 90, n: 3 }, { x0: -300, x1: 296, z0: -236, z1: 236, y: 0, n: 3 }, { x0: 316, x1: 900, z0: -236, z1: 240, y: 0, n: 3 }, { x0: 316, x1: 900, z0: -240, z1: 240, y: 300, n: 2, any: true }], 61);
   }
   if (id === 'kitchen') mh2Zone(id);   // (the washer, the slinky, the train, the soap — e62)
+  mh3Zone(id);   // (outdoors: yard, road, park, school — e63)
   if (id === 'garage') { mhTrapsIn({ x0: 924, x1: 1448, z0: -258, z1: 300, y: -20 }, 2, 53); mhCandies([{ x0: 924, x1: 1448, z0: -258, z1: 300, y: -20, n: 1 }], 62); }
 }
 // a clear patch of floor (nothing standing in it, the floor flat under it), near a wall or furniture if asked
@@ -314,6 +315,7 @@ function mhNet(d) {
   if (d.k === 'noise' && NET.host && d.p) noise(V3(...d.p), d.v || 1, d.c === undefined ? 1.4 : d.c);
   if (d.k === 'dth' && C) mhDeath(C, d.why, d.by, true);
   if (d.k === 'slk' || d.k === 'soap') mh2Net(d);
+  if (d.k === 'pln') mh3Net(d);
 }
 function mhNetOut(w) { const V = MH.vac; w.mh = [V ? +V.x.toFixed(1) : 0, V ? +V.z.toFixed(1) : 0, V ? +V.yaw.toFixed(3) : 0, MH.seed, MH.candy.map(c => c.got ? 1 : 0).join('')]; mh2NetOut(w); }
 function mhNetIn(w) {
@@ -340,6 +342,13 @@ function mhWhy(why, by) {
     case 'slinky': return n ? `俾${n}推落樓梯嘅彩虹圈撞咗落樓` : '俾彩虹圈撞咗落樓梯';
     case 'train': return n ? `俾${n}開嘅玩具火車撞飛咗` : '俾玩具火車撞飛咗';
     case 'soap': return '踩中番梘，滑咗落地';
+    case 'spray': return n ? `俾${n}開咗水喉，畀灑水器射飛咗` : '俾灑水器射飛咗';
+    case 'zap': return '掂到捕蚊燈，電到焦晒';
+    case 'drain': return '跌咗落坑渠';
+    case 'ball': return '俾隻狗嘅網球擲中，飛咗出去';
+    case 'swing': return '俾盪鞦韆嘅小朋友一腳踢飛';
+    case 'football': return '俾小息踢波嘅波轟飛咗';
+    case 'plane': return '俾紙飛機撞咗落枱';
   }
   const w = toyWho(why)[0]; return `俾${w}見到`;
 }
@@ -435,6 +444,6 @@ function mhTick(dt) {
   if (window.__NOMAYHEM) return;
   for (let i = MH_LATER.length - 1; i >= 0; i--) { const J = MH_LATER[i]; J.t -= dt; if (J.t <= 0) { MH_LATER.splice(i, 1); J.fn(); } }
   const L = leader && STATE === 'play' && !PAUSED ? leader : null;
-  mhFanTick(dt, L); mhTrapTick(dt, L); mhVacTick(dt, L); mhToastTick(dt, L); mhSlices(dt); mhCandyTick(dt, L); mh2Tick(dt, L); mhFxTick(dt); if (L) mhLandTick(dt, L); mhVoiceTick(dt);
+  mhFanTick(dt, L); mhTrapTick(dt, L); mhVacTick(dt, L); mhToastTick(dt, L); mhSlices(dt); mhCandyTick(dt, L); mh2Tick(dt, L); mh3Tick(dt, L); mhFxTick(dt); if (L) mhLandTick(dt, L); mhVoiceTick(dt);
   const k = mhChap(); if (k !== MH.chap) { if (MH.chap && STATE === 'play') mhAward(MH.chap); MH.chap = k; }
 }

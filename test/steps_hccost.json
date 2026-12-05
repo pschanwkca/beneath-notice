@@ -1,0 +1,1 @@
+[{"eval": "window.__HCCH=\"living\""}, {"evalFile": "hc_diag3.js"}, {"eval": "(()=>{ const b=window.__bn; const t0=performance.now(); for(let i=0;i<60;i++) b.cullTick(); const t1=performance.now(); return {perCallMs:+((t1-t0)/60).toFixed(3), n:b.CULL.list.length}; })()"}]

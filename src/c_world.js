@@ -123,6 +123,16 @@ gtao.updateGtaoMaterial({ radius: 5, distanceExponent: 1.4, thickness: 4, scale:
 gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
 gtao.blendIntensity = 0.95;
 const bokeh = new BokehPass(scene, camera, { focus: 15, aperture: 0.00011, maxblur: 0.0075 });
+// the focus blur needs the scene's depth, and the AO pass has just drawn exactly that: share it instead of drawing the
+// whole scene a third time (the high setting's biggest single cost). Without AO it draws its own, as before.
+{ const own = bokeh.render.bind(bokeh), U = bokeh.uniforms, Mb = bokeh.materialBokeh;
+  bokeh.render = function (r, wb, rb, dt, mask) {
+    const share = !!(gtao.enabled && gtao.depthTexture) && !window.__NOBOKEHSHARE;
+    if (share !== !!this._sh) { this._sh = share; Mb.defines.DEPTH_PACKING = share ? 0 : 1; Mb.needsUpdate = true; U.tDepth.value = share ? gtao.depthTexture : this.renderTargetDepth.texture; }
+    if (!share) return own(r, wb, rb, dt, mask);
+    U.tColor.value = rb.texture; U.nearClip.value = this.camera.near; U.farClip.value = this.camera.far;
+    r.setRenderTarget(this.renderToScreen ? null : wb); if (!this.renderToScreen) r.clear(); this.fsQuad.render(r);
+  }; }
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.42, 0.5, 0.95);
 const outPass = new OutputPass();
 const grade = new ShaderPass(GradeShader);
