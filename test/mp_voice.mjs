@@ -1,8 +1,8 @@
 // Two players in one browser: proximity voice (fake microphones) and text chat.
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium } from 'playwright';
 import fs from 'fs'; import path from 'path';
 const root = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
 const ctx = await browser.newContext({ viewport: { width: 800, height: 450 } });
 await ctx.route('**/*', async route => {
   const u = route.request().url();

@@ -1,8 +1,8 @@
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium } from 'playwright';
 import fs from 'fs'; import path from 'path';
 const root = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 const shots = process.argv[2] || 'basic';
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
 const page = await browser.newPage({ viewport: { width: +(process.env.W||960), height: +(process.env.H||540) }, ...(process.env.MOB ? { hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : {}) });
 const logs = [];
 page.on('console', m => logs.push(m.type() + ': ' + m.text()));

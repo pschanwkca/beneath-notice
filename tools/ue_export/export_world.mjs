@@ -10,7 +10,7 @@
 //                          for reference in the editor; UE builds its own art
 // Every number is in story centimetres, Y up, exactly as in the prototype.
 // Content/Python/BN_BuildWorld.py turns it into one World Partition map: UE (x, y, z) = 35 × (x, z, y).
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium } from 'playwright';
 import fs from 'fs'; import path from 'path'; import { execSync } from 'child_process';
 
 const root = new URL('../..', import.meta.url).pathname.replace(/\/$/, '');
@@ -18,7 +18,7 @@ const out = path.resolve(process.argv[2] || path.join(root, '..', 'ue_world_expo
 fs.mkdirSync(path.join(out, 'Ref'), { recursive: true });
 const commit = (() => { try { return execSync('git rev-parse --short HEAD', { cwd: root }).toString().trim(); } catch (e) { return 'unknown'; } })();
 
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
 const logs = [];
 page.on('console', m => logs.push(m.type() + ': ' + m.text()));

@@ -117,7 +117,8 @@
 
 - **砌檔**：`bash build.sh` 將 `src/` 按次序砌成一個 `index.html`（同 `real.html`）。three.js 0.170 由 CDN 載入。冇 bundler、冇框架。
 - **部署**：push 去 `main` → GitHub Pages 自動上線。
-- **測試**：`node test/run.mjs <名>`（Playwright + 無頭 Chrome，行 `test/steps_<名>.json`）；多人測試有 `test/mp_*.mjs`。測試輸出（截圖）好大，唔好 commit。
+- **測試**：`npm install` + `npx playwright install chromium`，之後 `npm test`（開遊戲、開一章、有錯就失敗）；其他檢查用 `node test/run.mjs <名>`（行 `test/steps_<名>.json`）；多人測試有 `test/mp_*.mjs`。想用已裝嘅 Chrome 就設 `CHROME_PATH`。測試輸出（截圖）好大，唔好 commit。
+- **俾 AI 接手**：根目錄 `AGENTS.md` 係俾 Codex 等 AI 工具自動讀嘅規則（點樣砌、測試、上線、Jason 嘅要求）。
 - **網上連線**：`vendor/trystero`（WebRTC 點對點，經公共 relay 配對），冇遊戲伺服器、冇 TURN（Jason 拒絕咗架 relay 伺服器）。`src/g_net.js`、`e28_lobby.js`。
 - **翻譯**：程式入面直接寫中文；砌檔時 `tools/i18n_wrap.mjs` 包成 `TR()`；英文喺 `src/i18n_en.js`（key = 原本中文）。改中文字串要同步改英文 key。
 - **效能**：只畫鏡頭附近嘅地方；固定數量嘅燈（電腦 9 盞、手機 5 盞，有影最多 3／2 盞）會移去最重要嘅燈位；`e64_cull.js` 圖層剔除；`e65_mem.js` 記憶體預算（畫布用完釋放、按裝置限制解像度、WebGL context lost 時重新載入）。

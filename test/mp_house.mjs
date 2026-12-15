@@ -1,9 +1,9 @@
 // Two players: the living house in chapter one — family brain sync, switches from a client,
 // parts in any order (one in the bathroom), door and remote early, checklist.
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium } from 'playwright';
 import fs from 'fs'; import path from 'path';
 const root = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
 const ctx = await browser.newContext({ viewport: { width: 800, height: 450 } });
 await ctx.route('**/*', async route => {
   const u = route.request().url();

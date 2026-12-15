@@ -1,11 +1,11 @@
 // HUD screenshots on desktop and on a phone held sideways, in the busy moments where text piles up.
 //   node test/ui_audit.mjs [prefix]      → test/<prefix>_<device>_<state>.png
-import { chromium, devices } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium, devices } from 'playwright';
 import path from 'path'; import fs from 'fs';
 const root = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 const prefix = process.argv[2] || 'ui';
 const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
 const DEV = {
   desk: { viewport: { width: 1280, height: 720 } },
   phone: { viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: devices['iPhone 13'].userAgent },

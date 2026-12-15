@@ -1,8 +1,8 @@
 // One player hosting an online room alone: prep area → kitchen; where are the far-away NPCs?
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium } from 'playwright';
 import path from 'path';
 const root = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
 const W = +(process.env.W || 960), H = +(process.env.H || 540);
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, ...(process.env.MOB ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}) });
 await ctx.route('**/*', async route => {

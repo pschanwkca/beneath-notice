@@ -1,0 +1,14 @@
+{
+  "name": "beneath-notice",
+  "private": true,
+  "description": "BENEATH NOTICE (視線之下) browser prototype. The game itself needs no install: build.sh concatenates src/ into index.html, three.js loads from a CDN.",
+  "scripts": {
+    "build": "bash build.sh",
+    "test": "node test/run.mjs smoke",
+    "export:ue": "node tools/ue_export/export_world.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "three": "0.170.0"
+  }
+}

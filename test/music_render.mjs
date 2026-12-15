@@ -2,7 +2,7 @@
 // and measured without running the game. Layers come in one by one:
 //   0–8 s still · 8–16 s moving · 16–28 s near a grown-up · 28–36 s being seen
 // Usage: node test/music_render.mjs [theme ...]   → test/music/<theme>.wav (+ stings.wav)
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium } from 'playwright';
 import fs from 'fs';
 const root = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 const src = fs.readFileSync(root + '/src/e17_music.js', 'utf8');
@@ -46,7 +46,7 @@ const harness = `(() => {
     }
   };
 })();`;
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
 const page = await browser.newPage(); page.on('pageerror', e => console.log('PAGEERROR', e.message)); page.on('console', m => console.log(m.text()));
 await page.setContent('<html><body></body></html>'); await page.addScriptTag({ content: harness });
 fs.mkdirSync(root + '/test/music', { recursive: true });
