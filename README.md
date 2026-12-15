@@ -6,6 +6,8 @@
 - 英文版：https://pschanwkca.github.io/beneath-notice/?lang=en （標題畫面嘅「English／中文」掣可以隨時轉）
 - 超寫實版：https://pschanwkca.github.io/beneath-notice/real.html （同一隻 game，草、樹、光影全部寫實化）
 
+> **接手開發？** 先讀 [`docs/HANDOFF.md`](docs/HANDOFF.md)（現況、設計決定、UE5 計劃、工作慣例）。設計文件喺 [`docs/design/`](docs/design/)，程式地圖喺 [`docs/CODE_MAP.md`](docs/CODE_MAP.md)。UE5 版喺私人倉庫 `pschanwkca/beneath-notice-ue5`。
+
 ## 一個連續的世界（無縫，不轉場）
 地庫、牆內、廚房、客廳、車房、後園、鄰居的陽光房全部在同一個世界裡，用真的隧道、門和洞連住，**行過去就到**，中途不會黑畫面、不會載入。
 - 地庫的老鼠洞 → 一條隧道 → 牆內空間；沿牆爬到頂，經缺口邊的木板爬上夾層 → 老鼠洞 → 廚房。
