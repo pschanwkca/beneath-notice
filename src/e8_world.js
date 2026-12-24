@@ -38,7 +38,7 @@ function buildZone(Z) {
   const n0 = { c: cols.length, r: resizables.length, b: batteries.length, v: VIALS.length, cr: CRUMBS.length, st: new Set(Object.keys(STATIC)) };
   LV = new THREE.Group(); LV.name = 'zone-' + Z.id; scene.add(LV); LVFX = new THREE.Group(); fxGroup.add(LVFX); beams = []; dust = null;
   Z.lv = LV; Z.fx = LVFX; Z.beams = beams;
-  D.build(); homeDecor(Z.id); buildClutter(Z.id); townZone(Z.id); mhZone(Z.id); padBeams(); buildDust(D.dust || {}); Z.dust = dust;   // (clutter: the small things on each floor — e58; townZone: the edges of the map — e59)
+  D.build(); homeDecor(Z.id); buildClutter(Z.id); townZone(Z.id); mhZone(Z.id); rtZone(Z.id); padBeams(); buildDust(D.dust || {}); Z.dust = dust;   // (clutter: the small things on each floor — e58; townZone: the edges of the map — e59)
   const o = Z.off;
   if (o.lengthSq() > 0) {
     for (const ch of LV.children) ch.position.add(o);
@@ -177,7 +177,7 @@ function zoneTick(dt) {
   // atmosphere of the place the camera is in
   const cz = zoneAt(cp) || (leader && zoneAt(leader.pos)) || WC.cz || ZONES[LEVEL]; if (cz) WC.cz = cz;
   const D = backAtmo(LEVELS[WC.cz.id], cp); const k = LP.snap ? 1 : 1 - Math.exp(-2.5 * dt);
-  WC.fogC.setHex(D.fog[0]); scene.fog.color.lerp(WC.fogC, k); scene.fog.density += (D.fog[1] - scene.fog.density) * k; renderer.toneMappingExposure += (D.expo - renderer.toneMappingExposure) * k;
+  WC.fogC.setHex(D.fog[0]); scene.fog.color.lerp(WC.fogC, k); scene.fog.density += (D.fog[1] - scene.fog.density) * k; renderer.toneMappingExposure += (D.expo * (WC.filmExpo || 1) - renderer.toneMappingExposure) * k;
   // bloom per place: in the sun almost everything is brighter than the indoor threshold, so outdoors by day only the really bright things (the sun, glints) glow
   const BL = D.bloom || BLOOM_IN; bloom.strength += (BL[0] - bloom.strength) * k; bloom.threshold += (BL[1] - bloom.threshold) * k;
   if (scene.environment !== WC.cz.envTex) { WC.envK = LP.snap ? 0 : WC.envK - dt * 5; if (WC.envK <= 0) { scene.environment = WC.cz.envTex; WC.envK = 0; } }
@@ -199,6 +199,7 @@ function enterZone(id, quiet) {
   const again = !quiet && !!Z.save;   // walking back into a place you've been: carry on where you left off
   if (NET.on && MP_CPS) { if (PRO.on) { CPS = PRO.cps || MP_CPS; QUESTS = MP_PRO; } else { CPS = MP_CPS; QUESTS = MP_QUESTS; } setQuest(quest); if (!quiet && !Z.mpSeen) { Z.mpSeen = true; zoneTitle(D); } if (party.length && PORTRAITS.dad) buildPartyHUD(); return; }
   if (again) { QUESTS = Z.save.qs; cp = Z.save.cp; lvT = Z.save.lvT; setQuest(Z.save.q); } else { QUESTS = D.quests; cp = 0; lvT = 0; setQuest(0); }
+  if (!quiet) protoChapter(PCH[id] || 0);
   if (D.enter) D.enter(prev, again);
   if (!quiet && !again) zoneTitle(D);
   if (party.length && PORTRAITS.dad) buildPartyHUD();

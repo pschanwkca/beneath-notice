@@ -152,7 +152,7 @@ function portalSpawn() {
   PORT.cd = 0; PORT.pend = 0; PORT.flare = 0; PORT.lastN = -1; PORT.late = !!NET.late; PORT.outSeen = PORT.late ? null : PORT.out; PORT.tagSig = '';
   setQuest(quest);
   if (NET.on) {
-    PROTO = Math.max(PROTO, 1); momReset(); ZONES.kitchen.prepped = false; LEVELS.kitchen.prep(); PORT.resumed = false; if (NET.resume) mpApplySave(NET.resume);
+    momReset(); ZONES.kitchen.prepped = false; LEVELS.kitchen.prep(); PORT.resumed = false; if (NET.resume) mpApplySave(NET.resume);
     // nobody's home in the basement tonight: the box has already been pushed off the crack
     if (crackBox && !NET.client) { crackBox.cx = BO.x - 262; crackBox.cz = BO.z + 198; applyResize(crackBox); }
     chars.gecko.wave = true;
@@ -183,7 +183,7 @@ function portalLand() {
   trail = []; cam.tgt.set(leader.pos.x, leader.pos.y + leader.h * .8, leader.pos.z); cam.curD = cam.dist; cam.yaw = .55; cam.pitch = .22;
   if (machine.field) machine.flare = 1.6;
   if (!NET.on) { STATE = 'intro'; introT = 0; $('hud').classList.add('cine'); }
-  else if (!NET.client) { setQuest(1); setTimeout(() => sayW('爸爸', '……這是實驗室的工作枱？我們真的縮小了。跟緊，先下到地面。', '#f5f0e6', 4), 1500); }
+  else if (!NET.client) { setQuest(1); setTimeout(() => sayW('爸爸', '……是實驗室的工作枱。跟緊，先下到地面。', '#f5f0e6', 4), 1500); }
 }
 function portalTick(dt) {
   if (!WORLD) return;

@@ -147,7 +147,7 @@ function guideTick(dt) {
   if (GUIDE.jT > 0 && (GUIDE.jT -= dt) <= 0) journeyOff();
   if (GUIDE.rT > 0 && (GUIDE.rT -= dt) <= 0) { const el = $('rcard'); if (el) el.classList.remove('on'); }
   if (NET.on && QUESTS === MP_QUESTS && STATE === 'play') {   // (reaching a new chapter: its banner and its goal)
-    const ch = mpChOf(quest); if (GUIDE.ch === -1) { GUIDE.ch = ch; } else if (ch > GUIDE.ch) guideChapterBanner(ch);
+    const ch = mpChOf(quest); if (GUIDE.ch === -1) { GUIDE.ch = ch; } else if (ch > GUIDE.ch) { guideChapterBanner(ch); protoChapter(ch); }
   }
   guideHeader(); guideNeed(); abSpotsTick(dt);
 }

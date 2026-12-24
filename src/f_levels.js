@@ -35,11 +35,12 @@ async function loadLevel(name, opt) {
   await new Promise(r => setTimeout(r, 700));
   if (!WORLD) await buildWorld();
   loadingNext = false; enterZone(name, true); LP.snap = true; meter = 0; trail = []; grade.uniforms.uCrys.value = 0;
-  stkClear(); toyUnfreezeAll(); D.spawn(); if (opt && opt.after) opt.after(); netAfterSpawn();
+  stkClear(); toyUnfreezeAll(); protoReset(name); D.spawn(); if (opt && opt.after) opt.after(); netAfterSpawn();
   for (const C of party) { C.lastTrail = C.pos.clone(); C.disp = C.pos.clone(); C.queue = []; C.vel.set(0, 0, 0); C.climbing = false; C.mantle = null; C.tumble = 0; C.grounded = true; C.offK = 0; }
   assignGaps(); cam.tgt.set(leader.pos.x, leader.pos.y + leader.h * .8, leader.pos.z); cam.curD = cam.dist;
   for (const id in chars) animChar(chars[id], .016);
   buildPartyHUD(); lvT = 0; STATE = 'play'; $('hud').classList.remove('off', 'cine'); if (TOUCH) $('touch').hidden = false;
+  if (name === 'portal') briefStart();   // (Dad's briefing, under the chapter card — e67_brief)
   await new Promise(r => setTimeout(r, 700)); $('lvl').classList.remove('on'); setTimeout(() => { $('lvl').hidden = true; }, 900);
 }
 function assignGaps() { const fol = party.filter(F => F !== leader && !F.frozen); const G = [7, 13.5, 20], S = [-3.4, 4, -7]; fol.forEach((F, i) => { F.gap = G[i] || 20; F.side = S[i] || 0; }); }
@@ -811,7 +812,7 @@ LEVELS.kitchen = {
   spawn() {
     const P = [[-288, 0, -100], [-294, 0, -96], [-294, 0, -104], [-318, 0, -100], [-322, 0, -94], [-322, 0, -106], [-330, 0, -100], [-336, 0, -95]]; party.forEach((C, i) => { C.pos.set(...P[(NET.on ? slotOf(C) : i) % 8]); C.yaw = Math.PI / 2; C.state = 'idle'; C.wave = false; C.root.visible = true; C.lieK = 0; });
     chars.gecko.pos.set(-340, 0, -100); chars.gecko.yaw = Math.PI / 2; chars.gecko.state = 'idle'; chars.gecko.wave = false; chars.gecko.root.visible = true;
-    chars.cham.root.visible = true; leader = chars.dad; if (!party.includes(chars.cham)) joinCham(); PROTO = Math.max(PROTO, 1);
+    chars.cham.root.visible = true; leader = chars.dad; if (!party.includes(chars.cham)) joinCham();
     momReset(); ZONES.kitchen.prepped = false; this.prep(); kitchenMode();
     cam.yaw = -1.75; cam.pitch = .12;
   },
@@ -819,7 +820,7 @@ LEVELS.kitchen = {
   enter(prev, again) {
     // out through the basement door instead of the wall: 小彩 is still in there, and the old partner has gone back in
     const viaDoor = prev === 'basement' && !again && !NET.on && STATE === 'play' && leader && leader.pos.z < -470;
-    this.prep(); if (!party.includes(chars.cham) && prev !== 'basement') joinCham(); PROTO = Math.max(PROTO, 1); kitchenMode();
+    this.prep(); if (!party.includes(chars.cham) && prev !== 'basement') joinCham(); kitchenMode();
     if (viaDoor) {
       KS.viaDoor = true; if (STATE === 'play') unlockKey('prologue');
       const g = chars.gecko; if (!mom.said.lead) { for (let i = NPCW.length - 1; i >= 0; i--) if (NPCW[i].C === g) NPCW.splice(i, 1); g.pos.set(-22, 4, -6).add(HO); g.yaw = .9; } g.wave = false;
@@ -867,7 +868,7 @@ LEVELS.kitchen = {
     if (hood && L.pos.x > -2 && L.pos.x < 78 && L.pos.z > -220 && L.pos.z < -172 && L.pos.y > 157 && L.pos.y < 186) return hood.on ? '抽油煙機開着，風扇擋住煙囱。到右邊按「用」關掉它' : '貼着後牆往上爬，煙囱上面就是天花風槽';
     if (hood && !L.climbing && L.pos.y > 82 && L.pos.y < 100 && Math.hypot(L.pos.x - 57, L.pos.z + 205) < 55) return '後面點着火的小爐頭有熱風：走進去，熱風會托你上抽油煙機';
     if (bl && L.pos.y < 120 && L.pos.x > 150 && L.pos.x < 460 && L.pos.z > -470 && L.pos.z < -244 && Math.hypot(L.pos.x - 366, L.pos.z + 312) < 60 && !L.climbing) return bl.on ? '抽氣扇在轉。拉一下拉繩，燈和扇都會關' : '跳進洗衣籃，抓住抽氣扇拉繩爬上天花風槽';
-    if (inFridge(L) && Math.hypot(L.pos.x - 174, L.pos.z + 168) < 22 && Math.abs(L.pos.y - 86) < 6) { const s = fridgeChillLeft(); if (s) return `新的 Prototype 正在冷凍：關門再等 ${s} 秒`; if (PROTO >= PROTO_COLD) return '最多帶 2 支 Prototype——用完再來拿'; }
+    if (inFridge(L) && Math.hypot(L.pos.x - 174, L.pos.z + 168) < 22 && Math.abs(L.pos.y - 86) < 6) { const s = fridgeChillLeft(); if (s) return `新的 Prototype 正在冷凍：關門再等 ${s} 秒`; if (!protoTaker(L)) return '每人只能帶一支 Prototype——用掉了再來拿'; }
     for (const id in SEALS) if (steelIn(id) && L.pos.y < 12 && Math.abs(L.pos.x - SEALS[id].x) < 14 && L.pos.z > -262 && L.pos.z < -214) return L.id === 'dad' ? '鋼絲球塞住了洞——用尺寸槍縮小它，就會掉出來' : '鋼絲球塞住了洞，老友也撞不開——換爸爸用尺寸槍縮小它';
     const fr = HX.id.fridge; if (fr && !fr.on && KS.doorA < .3 && L.pos.y < 12 && L.pos.x > 140 && L.pos.x < 240 && L.pos.z > -150 && L.pos.z < -125) return L.id === 'bear' ? '老友：按「用」拉開雪櫃門' : '雪櫃門很緊——換老友（熊）來拉開';
     const mh = HX.id.mhcover;

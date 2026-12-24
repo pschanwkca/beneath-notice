@@ -33,7 +33,7 @@ function genSiding(col, sd) { const W = 512, n = noiseField(W, W, 3, 8, sd); con
 
 // lines the single-player team up at a point (used when a chapter is started from the list)
 function spawnSP(p, camYaw, gap) {
-  if (!NET.on && !party.includes(chars.cham)) joinCham(); PROTO = Math.max(PROTO, 1);
+  if (!NET.on && !party.includes(chars.cham)) joinCham();
   const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), OFF = [[0, 0], [.3, -1.4], [.3, 1.4], [-.2, -2.8], [-.2, 2.8], [-1.2, -.7], [-1.2, .7], [-1.4, 2]];
   party.forEach((C, i) => { const [b, s] = OFF[i % 8]; C.pos.set(p[0] + fx * b * gap - fz * s * gap * .8, p[1], p[2] + fz * b * gap + fx * s * gap * .8); C.yaw = camYaw + Math.PI; C.state = 'idle'; C.wave = false; C.root.visible = true; C.lieK = 0; });
   if (party.includes(chars.dad)) leader = chars.dad; mom.root.visible = false; momReset();

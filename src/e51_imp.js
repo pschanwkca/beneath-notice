@@ -74,8 +74,8 @@ function impCardOff() { const el = $('impCard'); if (el) el.classList.remove('on
 // ---------- the round ends ----------
 function impEnd(w, why) {
   if (!NET.host || !IMP.host.length) return;
-  const st = Object.values(IMP.stash).reduce((a, b) => a + b, 0), d = { t: 'impEnd', w, why: why || (w === 'imp' ? 'wipe' : 'chapter'), ids: IMP.host, st, aw: impAwards(w) };
-  if (st) { PROTO += st; IMP.stash = {}; }   // (whatever was stolen comes back to the team, caught or not)
+  const st = Object.values(IMP.stash).reduce((a, b) => a + b.length, 0), d = { t: 'impEnd', w, why: why || (w === 'imp' ? 'wipe' : 'chapter'), ids: IMP.host, st, aw: impAwards(w) };
+  if (st) { for (const k in IMP.stash) impGiveBack(k); IMP.stash = {}; }   // (whatever was stolen goes back to its owners, caught or not)
   if (d.why === 'wipe') { IMP.wipes = IMP.wipes || {}; IMP.wipes[cp] = (IMP.wipes[cp] || 0) + 1;   // (wiped twice on the same stretch: no impostors till it's behind you)
     if (IMP.wipes[cp] >= 2) { IMP.pauseCp = cp; setTimeout(() => { const x = '前拍檔這次放過你們——這段沒有內鬼，過了再抽選'; nsend({ t: 'toast', x, d: 4 }); toast(x, 4); }, 9500); } }
   nsend(d); impShowEnd(d); IMP.host = []; IMP.dealT = 9;   // (dealt again in a few seconds)
@@ -98,7 +98,7 @@ function impTask(k) {
 // somebody's been locked in a jar (host): an impostor gives the Prototypes back; all of them caught → the crew wins
 function impJailed(id, by, imp) {
   if (imp) { if (!IMP.catcher && NET.slots[by]) IMP.catcher = by; if (!IMP.caught.includes(id)) IMP.caught.push(id);
-    const back = IMP.stash[id] || 0; if (back) { PROTO += back; IMP.stash[id] = 0; const x = `${prkWho(chars[id])}偷走的 ${back} 支 Prototype 全部找回了！`; nsend({ t: 'toast', x, d: 3 }); setTimeout(() => toast(x, 3), 1200); }
+    const back = (IMP.stash[id] || []).length; if (back) { impGiveBack(id); IMP.stash[id] = []; const x = `${prkWho(chars[id])}偷走的 ${back} 支 Prototype 全部找回了！`; nsend({ t: 'toast', x, d: 3 }); setTimeout(() => toast(x, 3), 1200); }
     if (IMP.host.every(h => IMP.caught.includes(h))) setTimeout(() => impEnd('crew', 'caught'), 2200); }
   else impSt(id).wrong++;
 }
@@ -121,8 +121,9 @@ function impCrewDown() {
   return crew.length > 0 && crew.every(C => C.frozen);
 }
 // ---------- sabotage ----------
-function impNearCrew(L) { return party.some(C => C !== L && NET.slots[C.id] && !C.frozen && !IMP.ids.includes(C.id) && C.pos.distanceTo(L.pos) < IMP_NEAR); }
-function impAction(L) { return PROTO > 0 && impNearCrew(L) ? 'steal' : 'noise'; }
+function impMark(L) { let b = null, d = IMP_NEAR; for (const C of party) { if (C === L || !C.pv || !NET.slots[C.id] || C.frozen || IMP.ids.includes(C.id) || IMP.host.includes(C.id)) continue; const q = C.pos.distanceTo(L.pos); if (q < d) { d = q; b = C; } } return b; }   // (whose pocket)
+function impGiveBack(id) { for (const v of IMP.stash[id] || []) if (chars[v]) protoSet(chars[v], 1); }
+function impAction(L) { return impMark(L) ? 'steal' : 'noise'; }
 function impPress() {
   const L = leader; if (!IMP.me || STATE !== 'play' || !L || L.frozen || L.jail || GHOST.on) return;
   if (IMP.charge <= 0) { toast(`破壞次數用完——${Math.ceil(IMP_REGEN - IMP.regen)} 秒後回復一次`, 2); return; }
@@ -134,9 +135,9 @@ function impSab(d, from) {   // (host)
   if (!IMP.host.includes(d.id)) return; const C = chars[d.id]; const p = V3(...d.p);
   const back = x => { if (from) nsend({ t: 'toast', x, d: 2.4 }, from); else toast(x, 2.4); };
   if (d.k === 'steal') {
-    if (PROTO <= 0) { back('隊伍沒有 Prototype 可偷'); return; }
-    PROTO--; IMP.stash[d.id] = (IMP.stash[d.id] || 0) + 1; impNote('steal', d.id); back(`偷了一支 Prototype（隊伍還有 ${PROTO} 支）`);
-    setTimeout(() => { const x = `咦？……Prototype 少了一支（還有 ${PROTO} 支）`; nsend({ t: 'toast', x, d: 3 }); toast(x, 3); }, R(2500, 6000));
+    const V = impMark(C); if (!V) { back('身邊的隊友沒有 Prototype 可偷'); return; }
+    protoSet(V, 0); (IMP.stash[d.id] = IMP.stash[d.id] || []).push(V.id); impNote('steal', d.id); back(`偷了${prkWho(V)}的 Prototype`);
+    setTimeout(() => { const x = `咦？……${prkWho(V)}的 Prototype 不見了`; nsend({ t: 'toast', x, d: 3 }); toast(x, 3); }, R(2500, 6000));
   } else {
     noise(p, 1, 1.2); SND.clang(1.2); for (let i = 0; i < 16; i++) emit(V3(p.x, p.y + 1, p.z), V3(R(-30, 30), R(10, 40), R(-30, 30)), new THREE.Color(.5, .45, .4), R(.3, .8), R(.4, .9), 300, 1);
     back('乒——弄跌了東西，有人會過來看');

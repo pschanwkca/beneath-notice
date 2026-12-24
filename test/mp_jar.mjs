@@ -11,7 +11,7 @@ await ctx.route('**/*', async route => {
   if (u.includes('fonts.googleapis') || u.includes('fonts.gstatic')) return route.fulfill({ status: 200, contentType: 'text/css', body: '' });
   return route.continue();
 });
-await ctx.addInitScript(process.env.INIT || 'window.__NR=true;');
+await ctx.addInitScript(process.env.INIT || 'window.__NR=true;window.__NOBRIEF=true;');
 const logs = []; const pages = {};
 for (const n of ['A', 'B']) { const p = await ctx.newPage(); p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') logs.push(n + ' ' + m.type() + ': ' + m.text()); }); p.on('pageerror', e => logs.push(n + ' PAGEERROR: ' + e.message + '\n' + e.stack)); pages[n] = p; }
 const { A, B } = pages; const url = 'file://' + root + '/index.html?net=local#dev';

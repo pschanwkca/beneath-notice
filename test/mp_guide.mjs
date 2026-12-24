@@ -11,7 +11,7 @@ await ctx.route('**/*', async route => {
   if (u.includes('fonts.googleapis') || u.includes('fonts.gstatic')) return route.fulfill({ status: 200, contentType: 'text/css', body: '' });
   return route.continue();
 });
-await ctx.addInitScript(process.env.INIT || 'window.__NR=true;');
+await ctx.addInitScript(process.env.INIT || 'window.__NR=true;window.__NOBRIEF=true;');
 const logs = []; const pages = {};
 for (const n of ['A', 'B']) { const p = await ctx.newPage(); p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') logs.push(n + ' ' + m.type() + ': ' + m.text()); }); p.on('pageerror', e => logs.push(n + ' PAGEERROR: ' + e.message + '\n' + e.stack)); pages[n] = p; }
 const { A, B } = pages; const url = 'file://' + root + '/index.html?net=local#dev';
@@ -73,7 +73,7 @@ await B.bringToFront(); log('chapter 2 B', [await until(B, () => document.getEle
 // impostor safeguards (host): 純合作 deals nobody; the mercy rule; stolen Prototypes come back
 await ev(A, () => { window.__IMPN = 1; window.__bn.NET.impOn = false; window.__bn.impDeal(); }); log('純合作', await ev(A, () => window.__bn.IMP.host));
 await ev(A, () => { window.__bn.NET.impOn = true; window.__bn.impDeal(); }); await wait(500); log('內鬼局', await ev(A, () => window.__bn.IMP.host));
-await ev(A, () => { const b = window.__bn; b.IMP.stash[b.IMP.host[0]] = 2; b.PROTO = 0; b.impEnd('imp'); }); await wait(300);
+await ev(A, () => { const b = window.__bn; b.PROTO = 0; b.IMP.stash[b.IMP.host[0]] = b.party.map(C => C.id); b.impEnd('imp'); }); await wait(300);
 log('returned', await ev(A, () => window.__bn.PROTO));
 await ev(A, () => { const b = window.__bn; b.impDeal(); b.impEnd('imp'); }); await wait(300);
 log('mercy', await ev(A, () => [window.__bn.IMP.pauseCp, window.__bn.cp]));

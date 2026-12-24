@@ -11,7 +11,7 @@ await ctx.route('**/*', async route => {
   if (u.includes('fonts.googleapis') || u.includes('fonts.gstatic')) return route.fulfill({ status: 200, contentType: 'text/css', body: '' });
   return route.continue();
 });
-await ctx.addInitScript(process.env.INIT || 'window.__NR=true;');
+await ctx.addInitScript(process.env.INIT || 'window.__NR=true;window.__NOBRIEF=true;');
 
 // Ten players in one room, each their own character; an eleventh is turned away.
 // (eleven whole games don't fit in this machine: the host and the 11th are real, the other nine are light stand-ins

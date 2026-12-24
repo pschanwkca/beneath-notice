@@ -25,7 +25,8 @@ function filmPlay(F) {
   CINE.hud = $('hud').classList.contains('off'); $('hud').classList.add('off'); if (TOUCH) $('touch').hidden = true;
   const ov = $('cine'); ov.hidden = false; ov.classList.add('out'); void ov.offsetWidth; ov.classList.remove('out'); $('cineFade').style.transition = ''; $('cineFade').style.opacity = F.black ? F.black(0) : 1;
   $('cineFlash').style.opacity = 0; $('cineTitle').classList.remove('on'); $('cineSub').classList.remove('on'); $('cineSkip').classList.remove('on');
-  setTimeout(() => { if (CINE.on && CINE.F === F) $('cineSkip').classList.add('on'); }, 1200);
+  CINE.lock = !!F.canSkip && !F.canSkip(); CINE.lockT = 0; $('cineSkip').textContent = TOUCH ? '跳過 ›' : '空白鍵 跳過 ›'; $('cineSkip').classList.toggle('lock', CINE.lock);   // (a film may have to be watched once first)
+  if (!CINE.lock) setTimeout(() => { if (CINE.on && CINE.F === F) $('cineSkip').classList.add('on'); }, 1200);
   if (F.begin) F.begin();
   return true;
 }
@@ -147,7 +148,9 @@ function cineTick(dt) {
   const now = performance.now(), d = CINE.last ? (now - CINE.last) / 1000 : dt; CINE.last = now;
   if (!CINE.manual) CINE.t += clamp(d, 0, .1);   // real time, so music stays with the pictures on a slow machine
   const t = CINE.t;
-  if (t > .5 && (pressed.Space || pressed.Enter || pressed.Escape || CINE.skipReq)) { filmEnd(true); return; }
+  const ask = pressed.Space || pressed.Enter || pressed.Escape || CINE.skipReq; CINE.skipReq = false;
+  if (t > .5 && ask) { if (!CINE.lock) { filmEnd(true); return; } $('cineSkip').textContent = '看過一次後可跳過'; $('cineSkip').classList.add('on'); CINE.lockT = 1.8; }
+  if (CINE.lockT > 0 && (CINE.lockT -= dt) <= 0) $('cineSkip').classList.remove('on');
   // which shot
   let si = 0; for (let i = 0; i < F.shots.length; i++) if (t >= F.shots[i].t0) si = i;
   if (si !== CINE.shot) { CINE.shot = si; const S = F.shots[si]; S.set(); camera.fov = S.fov; onResize(); LP.snap = true; }
@@ -327,7 +330,7 @@ function cineSfx(k) {
 function cineSay(n, t, c, dur) { $('cineSubN').textContent = n; $('cineSubN').style.color = c; $('cineSubT').textContent = t; $('cineSub').classList.add('on'); CINE.subT = dur; }
 
 // skip: the button, or Space / Enter / Esc (read in cineTick)
-$('cineSkip').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (CINE.on && CINE.t > .5) { audioInit(); filmEnd(true); } });
+$('cineSkip').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (CINE.on && CINE.t > .5) { audioInit(); CINE.skipReq = true; } });
 // dev: jump to a moment of the film (tests)
 function cineAt(t, F) {
   F = F || CINE.F || FILM_OPEN; if (!CINE.on) { if (F === FILM_OPEN) cineStart(); else filmPlay(F); }

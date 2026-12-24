@@ -635,7 +635,7 @@ function toast(t, dur = 2.6) { $('toast').textContent = t; $('toast').classList.
 // online, a portrait carries its player's name (the character's name moves to the small line); the computer's keep theirs
 function partyName(id) { const p = NET.on && NET.slots[id]; if (!p) return SP[id].name; return (p === NET.me ? nameOf(p) || myName() : nameOf(p)) || 'P' + (NET.order.indexOf(p) + 1); }
 function refreshPartyHUD() {
-  for (const id of IDS) { const el = $('pm-' + id); if (!el) continue; const C = chars[id]; { const b = el.querySelector('b'), nm = partyName(id); if (b && b.textContent !== nm) { b.textContent = nm; el.title = NET.on && NET.slots[id] ? `${nm} · ${SP[id].name}` : nm; } } el.classList.toggle('on', leader && leader.id === id); el.classList.toggle('toy', !!C.frozen); const sm = el.querySelector('small'); if (sm && party.includes(C)) sm.textContent = C.frozen ? (C.toyAt === 'box' ? '在玩具箱' : C.toyAt === 'hand' ? '被拿走了' : '變成玩具') : NET.on ? (NET.slots[id] ? SP[id].name : TR('電腦')) + ((C.stamMax || 100) < 100 ? ` · ${C.stamMax}%` : '') : (C.stamMax || 100) < 100 ? `體力 ${C.stamMax}%` : SP[id].role; }
+  for (const id of IDS) { const el = $('pm-' + id); if (!el) continue; const C = chars[id]; { const b = el.querySelector('b'), nm = partyName(id); if (b && b.textContent !== nm) { b.textContent = nm; el.title = NET.on && NET.slots[id] ? `${nm} · ${SP[id].name}` : nm; } } el.classList.toggle('on', leader && leader.id === id); el.classList.toggle('toy', !!C.frozen); el.classList.toggle('pv', !!C.pv); const sm = el.querySelector('small'); if (sm && party.includes(C)) sm.textContent = C.frozen ? (C.toyAt === 'box' ? '在玩具箱' : C.toyAt === 'hand' ? '被拿走了' : '變成玩具') : NET.on ? (NET.slots[id] ? SP[id].name : TR('電腦')) + ((C.stamMax || 100) < 100 ? ` · ${C.stamMax}%` : '') : (C.stamMax || 100) < 100 ? `體力 ${C.stamMax}%` : SP[id].role; }
   if (!leader) return; for (const id of IDS) $('touch').classList.toggle(id, leader.id === id); tbLabel('tbAct', ({ cham: '舌', sq: '抱', hog: '滾', coon: '彈', rab: '跳', frog: '跳', bat: '聲', tort: '殼', mole: '鑽' })[leader.id] || '抱', TB_ACT[leader.id] || TB_ACT.sq); tbLabel('tbScout', leader.id === 'frog' ? '電' : '偵察', leader.id === 'frog' ? TB_ZAP : TB_EYE); $('tbCrouch').classList.toggle('dn', !!leader.crouch); $('an').textContent = leader.S.abil; $('ad').textContent = leader.S.desc; $('cells').style.display = leader.id === 'dad' ? 'flex' : 'none';
 }
 function buildPartyHUD() {
@@ -691,9 +691,9 @@ function updHUD(dt) {
   $('eyet').textContent = LVL.eyeText();
   const cap = (L.stamMax || 100) / 100; const showSt = L.climbing || L.stamina < cap * 100 - .5 || cap < 1;
   $('stcap').style.strokeDasharray = `${(94.25 * (1 - cap)).toFixed(1)} 200`; $('stcap').style.transform = `rotate(${(-90 + 360 * cap).toFixed(1)}deg)`;
-  $('protw').style.display = LVL.toys ? '' : 'none'; $('protn').textContent = PROTO;
+  $('protw').style.display = LVL.toys ? '' : 'none'; $('protn').textContent = `${L.pv ? 1 : 0}/1`; $('protw').classList.toggle('none', !L.pv); const pvS = protoFrom(L);
   const fz = (!L.frozen && protoNearest(L)) || party.find(C => C.frozen && C !== L), pg = fz && !L.frozen ? protoGroup(L) : [];
-  $('touch').classList.toggle('proto', pg.length > 0 && PROTO > 0);
+  $('touch').classList.toggle('proto', pg.length > 0 && !!pvS);
   $('stam').classList.toggle('on', showSt && L.id !== 'gecko'); $('stam').classList.toggle('low', L.stamina < 30);
   if (showSt) { project(V3(L.pos.x, L.pos.y + L.h * .9, L.pos.z), $('stam'), 46, -10); $('stc').style.strokeDashoffset = (94.25 * (1 - L.stamina / 100)).toFixed(1); }
   const mkp = LVL.marker && !GHOST.on ? LVL.marker() : null;   // (a toy can't do the objective: no marker while you're a soul)
@@ -709,8 +709,8 @@ function updHUD(dt) {
   else if (jarHint(L)) h = jarHint(L);
   else if (stackHintK && stackHintText()) h = stackHintText();
   else if (TOY.rescuing) h = `正在搖醒${TOY.rescuing.S.name}…… ${Math.min(99, Math.round(TOY.rescuing.rescueT / 1.4 * 100))}%`;
-  else if (pg.length && PROTO > 0 && !L.climbing) h = `${TOUCH ? '按「復活」' : '<kbd>R</kbd>'} 用 Prototype 救回${pg.length > 1 ? `這裡的 ${pg.length} 個隊友` : pg[0].S.name}（體力上限 -20%）`;
-  else if (fz && !L.climbing && fz.toyAt === 'box') h = PROTO > 0 ? `${fz.S.name}被收進${fz.toyPlace || '某處'}——帶 Prototype 到${fz.toyPlace || '某處'}，一支救回所有人` : `${fz.S.name}被收進${fz.toyPlace || '某處'}——先找 Prototype 藥水`;
+  else if (pg.length && pvS && !L.climbing) h = `${TOUCH ? '按「復活」' : '<kbd>R</kbd>'} 用 Prototype 救回${pg.length > 1 ? `這裡的 ${pg.length} 個隊友` : pg[0].S.name}（體力上限 -20%）`;
+  else if (fz && !L.climbing && fz.toyAt === 'box') h = pvS ? `${fz.S.name}被收進${fz.toyPlace || '某處'}——帶 Prototype 到${fz.toyPlace || '某處'}，一支救回所有人` : `${fz.S.name}被收進${fz.toyPlace || '某處'}——你沒有 Prototype，找一支或請有的隊友去救`;
   else if (fz && !L.climbing && fz.toyAt === 'hand') h = `${fz.S.name}正被拿走！`;
   else if (fz && !L.climbing && fz.toyAt === 'floor') h = `${fz.S.name}變成玩具了——趁未被收走，走近搖醒他`;
   else if (L.id === 'cham' && tongueAim && !L.climbing) h = tongueAim.item ? (TOUCH ? '按「舌」用舌頭拿過來' : '左鍵 用舌頭拿過來') : (TOUCH ? '按「舌」黏住那裡飛過去' : '左鍵 吐舌頭黏住那裡飛過去');
@@ -741,8 +741,9 @@ function updHUD(dt) {
 // ---------- animation ----------
 function animChar(C, dt) {
   if (C.frozen) { C.root.position.copy(C.pos); C.root.rotation.order = 'XYZ'; C.root.rotation.set(C.toyTilt || 0, C.yaw, C.toyRoll || 0); return; }
+  const F = C.film; C.pvBelt.visible = !!C.pv && !F && party.includes(C);   // (their Prototype, on the hip)
   if (C !== leader && C.tumble > 0) C.tumble = Math.max(0, C.tumble - dt);
-  C.t += dt; const k = C.k, b = C.body, st = C.state, spd = C.spd || 0;
+  C.t += dt; const k = C.k, b = C.body, st = F ? 'idle' : C.state, spd = C.spd || 0;
   C.root.position.copy(C !== leader && C.disp && party.includes(C) ? C.disp : C.pos); C.root.rotation.order = 'YXZ'; C.root.rotation.set((C.swTilt || 0) + (C.flRoll || 0), C.yaw, 0);   // (swung round: lifted and tipped outward; flung: head over heels)
   let legA = 0, armA = 0, bob = 0, lean = 0, roll = 0, armZ = 0, legZ = 0, armX = 0, legT = 0, armAlt = 0;
   if (st === 'walk' || st === 'sneak' || st === 'stackwalk') {
@@ -785,6 +786,12 @@ function animChar(C, dt) {
   if (C.S.cham) chamAnim(C, dt);
   if (C.wing) { C.glideK = damp(C.glideK, st === 'glide' ? 1 : 0, 10, dt); for (const w of C.wing) { w.visible = C.glideK > .02; w.scale.y = Math.max(.01, C.glideK); } }
   ncAnim(C, dt, st); if (C.S.roo) rooAnim(C, dt, st); emoAnim(C, dt);
+  if (F) {   // (posed for a film: laid over whatever they're really doing — e67_brief)
+    C.root.position.copy(F.p); C.root.rotation.set(0, F.yaw, 0); C.neck.rotation.y = F.look; C.head.rotation.x = F.nod + Math.sin(C.t * 1.3) * .02;
+    const a = C.arms[1]; if (a && F.arm > .01) { a.rotation.x = -1.95 * F.arm + Math.sin(C.t * 1.7) * .02; a.rotation.z = lerp(a.rotation.z, C.id === 'dad' ? .5 : .1, F.arm);
+      const h = C.pvHand, q = a.rotation.x; if (h) { h.rotation.set(-q, 0, .12); h.position.set(0, (-.92 + Math.cos(q) * .5) * k, (.12 - Math.sin(q) * .5) * k); } }   // (the vial stays upright in the paw)
+    if (C.id === 'dad') for (const e of C.eyes) e.scale.y = Math.min(e.scale.y, .86);
+  }
 }
 
 // ---------- flow ----------
@@ -801,7 +808,7 @@ function startGame(ch = 0) {
   // the prologue starts inside the machine's field (the prep area); walking out drops you on the workbench
   $('start').hidden = true; playT = 0; quest = 0; cp = 0; meter = 0; fails = 0; requestLock(); loadLevel('portal');
 }
-const INTRO = [[.5, '爸爸', '……我、我真的變小了？', '#f5f0e6'], [2.5, '助手', '教授！我們都縮小了——還變成了動物？！', '#e8c9a8'], [4.6, '老友', '這張工作枱怎麼高得像懸崖一樣……', '#d9a675'], [6.6, '爸爸', '先下去。記住：絕不能被人看見，否則縮小態會定型。', '#f5f0e6']];
+const INTRO = [[.5, '爸爸', '……是實驗室的工作枱。', '#f5f0e6'], [2.5, '助手', '教授，從這裡望下去，像懸崖一樣……', '#e8c9a8'], [4.6, '老友', '我們這麼輕，跳下去也沒事。', '#d9a675'], [6.6, '爸爸', '先下到地面，再找路上樓。記住：別被人看見。', '#f5f0e6']];
 function updIntro(dt) {
   introT += dt; const t = introT;
   for (const L of INTRO) if (t - dt < L[0] && t >= L[0]) say(L[1], L[2], L[3], L[0] === 6.6 ? 4.6 : 2.1);

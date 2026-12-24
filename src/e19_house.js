@@ -368,9 +368,8 @@ function fridgeTick(dt) {
     else if (HB.m && HB.m.need) HB.m.need.fridge = Math.max(HB.m.need.fridge || 0, 1.6);
   }
 }
-// the fridge restocks: a fresh Prototype sets once its slot has had a minute's cold with the door shut; food comes back too
-const FSTOCK = { v: [], c: [], vT: 60, cT: 75 };
-const PROTO_COLD = 2;   // Prototypes go off out of the cold: nobody carries more than two from the fridge
+// the fridge restocks: a fresh Prototype sets once its slot has had three minutes' cold with the door shut; food comes back too
+const FSTOCK = { v: [], c: [], vT: 180, cT: 75 };
 function fridgeStock(dt) {
   const shut = KS.doorA < .15;
   for (const S of FSTOCK.v) { const o = VIALS[S.i]; if (!o) continue; if (!o.got) { S.t = 0; continue; } if (shut) S.t += dt;

@@ -135,7 +135,7 @@ function makeChar(id) {
     plain(new THREE.CircleGeometry(.72 * k, 32), new THREE.MeshStandardMaterial({ color: 0xf1ede4, roughness: .4, metalness: .3 }), cap, 0, 0, -.205 * k).rotation.y = Math.PI;
     for (const s of [-1, 1]) plain(new THREE.TorusGeometry(.5 * k, .05 * k, 6, 16, Math.PI), MAT.leather, body, s * .55 * k, 1.1 * k, -.2 * k).rotation.y = Math.PI / 2;
   }
-  crewExtras(C, S, head, body, k, part, plain);
+  crewExtras(C, S, head, body, k, part, plain); C.pv = 1; C.pvBelt = pvMake(body, k);
   return C;
 }
 

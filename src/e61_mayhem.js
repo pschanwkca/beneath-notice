@@ -451,6 +451,6 @@ function mhTick(dt) {
   for (let i = MH_LATER.length - 1; i >= 0; i--) { const J = MH_LATER[i]; J.t -= dt; if (J.t <= 0) { MH_LATER.splice(i, 1); J.fn(); } }
   mhFeedPos();
   const L = leader && STATE === 'play' && !PAUSED ? leader : null;
-  mhFanTick(dt, L); mhTrapTick(dt, L); mhVacTick(dt, L); mhToastTick(dt, L); mhSlices(dt); mhCandyTick(dt, L); mh2Tick(dt, L); mh3Tick(dt, L); mhFxTick(dt); if (L) mhLandTick(dt, L); mhVoiceTick(dt);
+  mhFanTick(dt, L); mhTrapTick(dt, L); mhVacTick(dt, L); mhToastTick(dt, L); mhSlices(dt); mhCandyTick(dt, L); mh2Tick(dt, L); mh3Tick(dt, L); rtTick(dt); mhFxTick(dt); if (L) mhLandTick(dt, L); mhVoiceTick(dt);
   const k = mhChap(); if (k !== MH.chap) { if (MH.chap && STATE === 'play') mhAward(MH.chap); MH.chap = k; }
 }

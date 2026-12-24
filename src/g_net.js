@@ -141,7 +141,7 @@ function netBegin() {
   for (const id of IDS) { const C = chars[id]; C.owner = C.baseOwner = NET.slots[id] || NET.hostId; C.net = null; }
   audioInit(); $('mp').hidden = true; $('start').hidden = true; updChip(); document.documentElement.classList.add('net');
   setTimeout(() => toast(TOUCH ? '近距離語音已開：越近越大聲 · 「聊天」打字' : '近距離語音已開：越近越大聲 · Enter 打字 · M 靜音', 4), 2500);
-  joinCham(); syncParty(); playT = 0; fails = 0; PROTO = 0;
+  joinCham(); syncParty(); playT = 0; fails = 0; protoReset();
   proStart(); if (NET.host) { requestLock(); loadLevel('portal'); } // online games start in the prep area; clients follow the host's level message
 }
 // the four Origin Dynamics characters only come along when a player picks them
@@ -239,7 +239,7 @@ function netInterp(dt) {
 }
 function netSendWorld() {
   syncParty();
-  const w = { t: 'w', lv: LEVEL, q: quest, cp, pr: PROTO, gb: gotBat, cm: cellMax };
+  const w = { t: 'w', lv: LEVEL, q: quest, cp, pv: IDS.map(id => chars[id].pv ? 1 : 0).join(''), gb: gotBat, cm: cellMax };
   w.bat = batteries.map(b => b.got ? 1 : 0); w.vi = VIALS.map(v => v.got ? 1 : 0); w.cr = CRUMBS.map(c => c.got ? 1 : 0);
   w.res = []; resizables.forEach((r, i) => { if (!r.init) return; if (!r.everMoved && (r.gone || r.target !== 1 || Math.abs(r.cx - r.init[0]) + Math.abs(r.cz - r.init[1]) + Math.abs(r.y0 - r.init[2]) > .01)) r.everMoved = true;
     if (r.everMoved) w.res.push([i, +r.cx.toFixed(2), +r.cz.toFixed(2), +r.y0.toFixed(2), +r.target.toFixed(3), r.gone ? 1 : 0]); });   // (only what has ever moved: there are hundreds of things in the house)
@@ -261,7 +261,7 @@ function netRecvWorld(w) {
   syncParty();
   if (STATE === 'loading') return;
   proRecv(w);
-  if (w.q !== quest) setQuest(w.q); cp = w.cp; PROTO = w.pr; gotBat = w.gb; if (w.cm !== cellMax) { cellMax = w.cm; cells = cellMax; }
+  if (w.q !== quest) setQuest(w.q); cp = w.cp; if (w.pv) IDS.forEach((id, i) => protoSet(chars[id], w.pv[i] === '1')); gotBat = w.gb; if (w.cm !== cellMax) { cellMax = w.cm; cells = cellMax; }
   const hide = o => { o.got = true; if (o.g) o.g.visible = false; if (o.halo) o.halo.visible = false; };
   w.bat.forEach((g, i) => { if (g && batteries[i] && !batteries[i].got) hide(batteries[i]); });
   const back = o => { o.got = false; if (o.g) o.g.visible = true; if (o.halo) o.halo.visible = true; };   // (the fridge restocks)
@@ -358,6 +358,7 @@ function netMsg(d, from) {
     case 'freed': if (!NET.host) jarFreed(d); break;
     case 'chq': chanSquawk(); break;   // (陳伯's bird saw someone — e57_chanhouse)
     case 'ring': noiseRing(V3(...d.p)); if (d.v) { SND.clang(d.v); for (let i = 0; i < 16; i++) emit(V3(d.p[0], d.p[1] + 1, d.p[2]), V3(R(-30, 30), R(10, 40), R(-30, 30)), new THREE.Color(.5, .45, .4), R(.3, .8), R(.4, .9), 300, 1); } break;
+    case 'rt': rtFx(RT.list[d.i]); break;   // (a rescue trap sprung — e66_restrap)
     case 'mh': mhNet(d); break;   // (hazards, sweets, who died how — e61_mayhem)
     case 'fling': { const C = chars[d.id]; if (!C) break; if (NET.host && d.by) impNote('sw', d.by, d.id); flingApplyAny(C, V3(...d.p), V3(...d.v), d.by); } break;   // (thrown by someone else: whoever owns them flies them — e52_swing)
     case 'grab': { const C = chars[d.id]; if (!C) break; if (NET.host) impNote(d.on ? 'grab' : 'ungrab', d.by, d.id); C.heldBy = d.on ? d.by : null; if (!d.on) { C.swTilt = 0; C.swTh = null; }
@@ -400,9 +401,9 @@ function hostGet(d) {
     if (batteries.every(q => q.got)) unlockKey('bat6');
     for (let i = 0; i < 30; i++) emit(V3(b.x, b.y + 1.4, b.z), V3(R(-10, 10), R(4, 20), R(-10, 10)), new THREE.Color(.5, 2, 1.9), R(.15, .35), R(.4, 1), 30, 2);
   } else if (d.k === 'vial') {
-    const v = VIALS[d.i]; if (!v || v.got || (v.cold && PROTO >= PROTO_COLD)) return; v.got = true; v.g.visible = false; v.halo.visible = false; PROTO++; SND.pick(); toyBurst(V3(v.x, v.y + 1.6, v.z));
-    if (v.cold) toastW(`${NET.on ? C.S.name : ''}從雪櫃拿了一支 Prototype（共 ${PROTO} 支）。關門冷凍 ${FSTOCK.vT} 秒才有新的`, 3.8);
-    else toastW(`${NET.on ? C.S.name : ''}拾到一支 Prototype！（共 ${PROTO} 支）隊友變成玩具時按 ${TOUCH ? '「復活」' : 'R'} 救回`, 3.6);
+    const v = VIALS[d.i]; const W = v && !v.got ? protoTaker(C) : null; if (!W) return; protoSet(W, 1); v.got = true; v.g.visible = false; v.halo.visible = false; SND.pick(); toyBurst(V3(v.x, v.y + 1.6, v.z));
+    if (v.cold) toastW(`${NET.on || W !== C ? W.S.name : ''}從雪櫃拿了一支 Prototype。關門冷凍 ${FSTOCK.vT} 秒才有新的`, 3.8);
+    else toastW(`${NET.on || W !== C ? W.S.name : ''}拾到一支 Prototype！隊友變成玩具時按 ${TOUCH ? '「復活」' : 'R'} 救回`, 3.6);
   } else if (d.k === 'crumb') {
     const c = CRUMBS[d.i]; const cap = C.stamMax || 100; if (!c || c.got || cap >= 100) return;
     c.got = true; c.g.visible = false; c.halo.visible = false; const nm = Math.min(100, cap + c.v); stamGive(C, nm, 30); SND.pick();
@@ -416,8 +417,8 @@ function hostGet(d) {
     toastW(team ? '巨型曲奇！全隊一起吃，體力上限 +25%' : `${C.S.name}吃了曲奇，體力上限 +20%`, 3.4);
     if (team) sayW(C.S.name, '放大曲奇真是天才！', C.S.col, 2.2);
   } else if (d.k === 'core') {
-    if (KS.coreGot) return; KS.coreGot = true; KS.carried = true; KS.carrier = NET.on ? C.id : null; PROTO++; SND.pick(); setQuest(2);
-    toastW(`拿到核心了！旁邊還有一支 Prototype（共 ${PROTO} 支）。核心會發光，帶着它較易被看見`, 4.2);
+    if (KS.coreGot) return; KS.coreGot = true; KS.carried = true; KS.carrier = NET.on ? C.id : null; const W = protoTaker(C); if (W) protoSet(W, 1); SND.pick(); setQuest(2);
+    toastW(W ? `拿到核心了！旁邊還有一支 Prototype，${W.S.name}收下了。核心會發光，帶着它較易被看見` : '拿到核心了！核心會發光，帶着它較易被看見', 4.2);
     sayW(C.S.name, C.id === 'dad' ? '找到了……光比之前弱。我們得快點。' : '核心找到了！光比之前弱，快點！', C.S.col, 3);
   } else if (d.k === 'part' || d.k === 'remote') { livingGet(d, C);
   } else if (d.k === 'cdrop') {

@@ -149,8 +149,9 @@ function mpSaveTick() {
   const f = [LIV.open, LIV.remoteGot, LIV.ventOpen, GS.camBroken, GS.latch, YS.chip, PK.chipOn, PK.charged, PK.chipGot].map(v => v ? 1 : 0).join('');
   const parts = LIV.parts.map(p => p.got ? 1 : 0).join('');
   const pkc = PK.chipOn && !PK.charged ? Math.floor(PK.chip * 10) : 0;
-  const sig = [PRO.on ? 1 : 0, quest, cp, gotBat, PROTO, parts, f, pkc].join('|'); if (sig === _svSig) return; _svSig = sig;
-  const S = { v: 1, at: Date.now(), pro: PRO.on ? 1 : 0, q: quest, cp, zone: LEVEL, gb: gotBat, cm: cellMax, pr: PROTO, parts, f, pk: pkc,
+  const pv = IDS.map(id => chars[id].pv ? 1 : 0).join('');
+  const sig = [PRO.on ? 1 : 0, quest, cp, gotBat, pv, parts, f, pkc].join('|'); if (sig === _svSig) return; _svSig = sig;
+  const S = { v: 1, at: Date.now(), pro: PRO.on ? 1 : 0, q: quest, cp, zone: LEVEL, gb: gotBat, cm: cellMax, pv, parts, f, pk: pkc,
     bat: batteries.map(b => b.got ? 1 : 0).join(''), vi: VIALS.map(v => v.got ? 1 : 0).join(''), cr: CRUMBS.map(c => c.got ? 1 : 0).join('') };
   try { localStorage.setItem(MPS_KEY, JSON.stringify(S)); } catch (e) { }
 }
@@ -162,7 +163,7 @@ function mpApplySave(S) {
   [...(S.vi || '')].forEach((g, i) => { if (g === '1' && VIALS[i]) hide(VIALS[i]); });
   [...(S.cr || '')].forEach((g, i) => { if (g === '1' && CRUMBS[i]) hide(CRUMBS[i]); });
   [...(S.parts || '')].forEach((g, i) => { const p = LIV.parts[i]; if (g === '1' && p) { p.got = true; p.g.visible = false; p.halo.visible = false; } }); LIV.partsGot = LIV.parts.filter(p => p.got).length;
-  gotBat = S.gb || 0; cellMax = S.cm || cellMax; cells = cellMax; PROTO = Math.max(PROTO, S.pr || 0);
+  gotBat = S.gb || 0; cellMax = S.cm || cellMax; cells = cellMax; if (S.pv) IDS.forEach((id, i) => { chars[id].pv = S.pv[i] === '0' ? 0 : 1; });
   const f = S.f || '';
   if (f[0] === '1' && !LIV.open) { LIV.open = true; const w = LIV.wedge; if (w && !w.gone) { w.cx -= 34; applyResize(w); } }
   if (f[1] === '1' && !LIV.remoteGot) { LIV.remoteGot = true; const r = LIV.remote; if (r && r.bat) r.bat.visible = false; }

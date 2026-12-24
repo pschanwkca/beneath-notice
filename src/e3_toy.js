@@ -7,7 +7,32 @@
 //  Food crumbs restore the stamina cap.
 // =====================================================================
 const TOY = { box: null, fetchQ: [], fetch: null, focus: null };
-let PROTO = 0; const VIALS = [], CRUMBS = [];
+const VIALS = [], CRUMBS = [];
+// ---------- everyone carries one Prototype, and only one (C.pv) ----------
+//  · one each at the start; used up when you free someone; a new chapter gives one back to whoever has none,
+//    and there are some to find on the way. Never more than one on anybody
+//  · a teammate the computer moves, close by, uses theirs when you have none — and picks one up for themselves when you're full
+const PCH = { yard: 1, road: 2, park: 3, school: 4 }; let protoCh = 0;
+function protoReset(lv) { for (const id in chars) chars[id].pv = 1; protoCh = PCH[lv] || 0; }
+const protoAI = C => !NET.on || !NET.slots[C.id];
+function protoNear(by, has, d) { let b = null; for (const C of party) { if (C === by || !!C.pv !== has || C.frozen || C.jail || !protoAI(C)) continue; const q = C.pos.distanceTo(by.pos); if (q < d) { d = q; b = C; } } return b; }
+function protoFrom(by) { return by.pv ? by : protoNear(by, true, 40); }    // whose Prototype gets used
+function protoTaker(by) { return by.pv ? protoNear(by, false, 60) : by; }   // who can take the one just found
+function protoSet(C, v) { if (!!C.pv === !!v) return; C.pv = v ? 1 : 0; refreshPartyHUD(); }
+function protoChapter(i) {   // a new chapter (host, or alone): everyone's back to one
+  if (NET.client || i <= protoCh) return; protoCh = i; const none = party.filter(C => !C.pv); if (!none.length) return;
+  for (const C of none) C.pv = 1; refreshPartyHUD(); setTimeout(() => { if (STATE === 'play') toastW('到達新一章：用掉 Prototype 的隊友，每人補回一支', 3.4); }, 5200);
+}
+// the vial itself: worn at the back of the hip, so you can see who still has theirs (in the hand for the briefing — e67)
+let _pvM = null;
+function pvMake(parent, k, hand) {
+  if (!_pvM) _pvM = { glass: new THREE.MeshPhysicalMaterial({ color: 0xdff4f4, roughness: .06, transparent: true, opacity: .32, clearcoat: 1, depthWrite: false }), liq: new THREE.MeshStandardMaterial({ color: 0x5ff2e6, emissive: 0x2ad8cc, emissiveIntensity: 1.7, roughness: .2 }), cap: new THREE.MeshStandardMaterial({ color: 0xd8dde2, metalness: 1, roughness: .25 }),
+    gG: new THREE.CapsuleGeometry(.3, 1.05, 6, 18), gL: new THREE.CapsuleGeometry(.235, .62, 6, 16), gC: new THREE.CylinderGeometry(.35, .35, .34, 18) };
+  const g = new THREE.Group(), add = (geo, m, y) => { const q = new THREE.Mesh(geo, m); q.position.y = y; q.castShadow = m === _pvM.cap; g.add(q); };
+  add(_pvM.gL, _pvM.liq, -.2); add(_pvM.gC, _pvM.cap, .82); add(_pvM.gG, _pvM.glass, 0); g.scale.setScalar(k * (hand ? .8 : .62)); g.visible = false; parent.add(g);
+  if (!hand) { g.position.set(-.66 * k, .28 * k, -.92 * k); g.rotation.set(.18, 0, .5); }
+  return g;
+}
 const PLASTIC = new Map();
 function toyLook(C, on) {
   C.root.traverse(o => {
@@ -135,15 +160,15 @@ function protoGroup(by) {
 function protoNearest(by) { let best = null, bd = 1e9; for (const C of party) { if (!C.frozen || C === by || C.toyAt === 'hand') continue; const d = C.pos.distanceTo(by.pos); if (d < bd) { bd = d; best = C; } } return best; }
 function protoTry(by) {
   const fz = party.filter(C => C.frozen && C !== by);
-  if (!fz.length) return PROTO ? '隊友都沒事，Prototype 留着之後用' : '沒有 Prototype';
+  const src = protoFrom(by); if (!fz.length) return src ? '隊友都沒事，Prototype 留着之後用' : '沒有 Prototype';
   const g = protoGroup(by);
-  if (!PROTO) return g.length && g.every(C => C.toyAt === 'floor') ? '沒有 Prototype——站在他旁邊一會就能搖醒他' : '沒有 Prototype——先去找 Prototype 藥水';
+  if (!src) return g.length && g.every(C => C.toyAt === 'floor') ? '沒有 Prototype——站在他旁邊一會就能搖醒他' : '沒有 Prototype——找一支，或到下一章補回';
   if (!g.length) {
     const n = protoNearest(by); if (!n) return `${fz[0].S.name}正被拿走——等放下了再救`;
     const m = (Math.hypot(n.pos.x - by.pos.x, n.pos.z - by.pos.z) / 100).toFixed(1);
     return n.toyAt === 'box' ? `Prototype 要在${n.toyPlace || '玩具箱'}才能用——帶過去（還有 ${m} m）` : `Prototype 要在${n.S.name}身邊才能用（還有 ${m} m）`;
   }
-  PROTO--; protoAll(by, g); return '';
+  protoSet(src, 0); protoAll(by, g); if (src !== by) sayW(src.S.name, '用我這支！', src.S.col, 2.4); return '';
 }
 function protoAll(by, fz = protoGroup(by)) {
   if (!fz.length) return 0; const place = fz[0].toyAt === 'box' ? fz[0].toyPlace : null;
@@ -159,7 +184,7 @@ function protoHud(mkp) {
   if (!n || protoReach(L, n) || (mkp && mkp.distanceTo(n.pos) < 12)) { el.classList.remove('on'); return; }
   project(V3(n.pos.x, n.pos.y + n.h + 4, n.pos.z), el, 0, -16, true); el.classList.add('on');
   const box = n.toyAt === 'box', k = box ? party.filter(C => C.frozen && C !== L && C.toyAt === 'box' && C.toyPlace === n.toyPlace).length : 1;
-  const need = box && !PROTO; el.classList.toggle('no', need);
+  const need = box && !protoFrom(L); el.classList.toggle('no', need);
   $('mkrd').textContent = `${need ? '未有 Prototype · ' : ''}${box ? (n.toyPlace || '玩具箱') + ' · ' : ''}${k > 1 ? k + ' 人' : n.S.name} · ${(Math.hypot(n.pos.x - L.pos.x, n.pos.z - L.pos.z) / 100).toFixed(1)} m`;
 }
 function toyUnfreezeAll() { for (const C of party) if (C.frozen) { C.frozen = false; C.toyAt = null; toyLook(C, false); C.root.rotation.set(0, C.yaw, 0); } TOY.fetch = null; TOY.fetchQ = []; }
@@ -223,7 +248,7 @@ function updToys(dt) {
   for (const v of VIALS) {
     if (v.got) continue; v.g.rotation.y += dt * 1.6; v.g.position.y = v.y + 1.6 + Math.sin(T * 2.2 + v.x) * .35; v.halo.position.set(v.x, v.g.position.y, v.z); v.halo.lookAt(camera.position);
     if (STATE === 'play' && !L.frozen && mine(L) && Math.hypot(L.pos.x - v.x, L.pos.y + 1 - v.y - 1.6, L.pos.z - v.z) < 3.6) {
-      if (v.cold && PROTO >= PROTO_COLD) { if (!v.full || T - v.full > 6) { v.full = T; toast(`已有 ${PROTO} 支 Prototype——離開雪櫃太久會失效，用完再來拿`, 3.4); } }
+      if (!protoTaker(L)) { if (!v.full || T - v.full > 6) { v.full = T; toast('每人只能帶一支 Prototype——留給用掉了的隊友', 3); } }
       else netGet('vial', VIALS.indexOf(v)); }
   }
   // crumbs restore the stamina cap
